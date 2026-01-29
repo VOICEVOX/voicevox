@@ -21,12 +21,19 @@
 </template>
 
 <script setup lang="ts">
-import { watch, onMounted, ref, computed, toRaw, watchEffect } from "vue";
+import {
+  computed,
+  defineAsyncComponent,
+  onMounted,
+  ref,
+  toRaw,
+  watch,
+  watchEffect,
+} from "vue";
 import { useGtm } from "@gtm-support/vue-gtm";
 import { TooltipProvider } from "reka-ui";
+import LoadingEditor from "./LoadingEditor.vue";
 import { useCommonMenuBarData } from "./Menu/MenuBar/useCommonMenuBarData";
-import TalkEditor from "./Talk/TalkEditor.vue";
-import SongEditor from "./Song/SongEditor.vue";
 import ErrorBoundary from "./ErrorBoundary.vue";
 import AllDialog from "./Dialog/AllDialog.vue";
 import MenuBar from "./Menu/MenuBar/MenuBar.vue";
@@ -42,6 +49,17 @@ import { useStore } from "@/store";
 import type { EngineId } from "@/type/preload";
 
 const store = useStore();
+
+const TalkEditor = defineAsyncComponent({
+  loader: () => import("./Talk/TalkEditor.vue"),
+  loadingComponent: LoadingEditor,
+  delay: 0,
+});
+const SongEditor = defineAsyncComponent({
+  loader: () => import("./Song/SongEditor.vue"),
+  loadingComponent: LoadingEditor,
+  delay: 0,
+});
 
 // TODO: useMenuBarData系の関数をcomposableじゃなくする
 const commonMenuBarData = useCommonMenuBarData(store);
