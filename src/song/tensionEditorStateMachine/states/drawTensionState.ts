@@ -161,7 +161,7 @@ export class DrawTensionState implements State<
         context.getEditableFrameRanges(),
       );
       if (countVolumeEditDataPoints(maskedPreviewData) >= 2) {
-        void context.store.actions.COMMAND_SET_TENSION_EDIT_DATA({
+        void context.store.actions.COMMAND_UPDATE_TENSION_EDIT_DATA_RANGE({
           tensionArray: maskedPreviewData,
           startFrame: context.previewEdit.value.startFrame,
           trackId: this.trackId,

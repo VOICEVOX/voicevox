@@ -34,7 +34,7 @@ export type TensionEditorPartialStore = {
   readonly getters: Pick<Store["getters"], "SELECTED_TRACK_ID">;
   readonly actions: Pick<
     Store["actions"],
-    "COMMAND_SET_TENSION_EDIT_DATA" | "COMMAND_ERASE_TENSION_EDIT_DATA"
+    "COMMAND_UPDATE_TENSION_EDIT_DATA_RANGE" | "COMMAND_ERASE_TENSION_EDIT_DATA"
   >;
 };
 

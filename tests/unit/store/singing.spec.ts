@@ -558,7 +558,7 @@ describe("COMMAND_ERASE_VOLUME_EDIT_DATA", () => {
   test("複数範囲を1コマンドで削除し範囲外のデータを保持する", async () => {
     const trackId = store.state.trackOrder[0];
     const volumeEditData = [-6, -3, 0, 3, 6, 9, 12];
-    store.mutations.SET_VOLUME_EDIT_DATA({
+    store.mutations.UPDATE_VOLUME_EDIT_DATA_RANGE({
       volumeArray: volumeEditData,
       startFrame: 0,
       trackId,
@@ -584,8 +584,16 @@ describe("テンポを変更したときの編集データの変換", () => {
   const setUpEditData = () => {
     const trackId = store.state.trackOrder[0];
     store.mutations.SET_TEMPOS({ tempos: [{ position: 0, bpm: 120 }] });
-    store.mutations.SET_PITCH_EDIT_DATA({ pitchArray, startFrame, trackId });
-    store.mutations.SET_VOLUME_EDIT_DATA({ volumeArray, startFrame, trackId });
+    store.mutations.UPDATE_PITCH_EDIT_DATA_RANGE({
+      pitchArray,
+      startFrame,
+      trackId,
+    });
+    store.mutations.UPDATE_VOLUME_EDIT_DATA_RANGE({
+      volumeArray,
+      startFrame,
+      trackId,
+    });
     return trackId;
   };
 
