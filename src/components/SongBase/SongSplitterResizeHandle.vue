@@ -12,7 +12,7 @@
 <script setup lang="ts">
 import { inject } from "vue";
 import { SplitterResizeHandle } from "reka-ui";
-import { songSplitterGroupInjectionKey } from "./SongSplitterGroup.vue";
+import { resizeEndSenderInjectionKey } from "./SongSplitterGroup.vue";
 
 withDefaults(
   defineProps<{
@@ -26,20 +26,21 @@ withDefaults(
   },
 );
 
-const group = inject(songSplitterGroupInjectionKey);
-if (group == undefined) {
+const sendResizeEnd = inject(resizeEndSenderInjectionKey);
+if (sendResizeEnd == undefined) {
   throw new Error(
     "SongSplitterResizeHandle must be used within SongSplitterGroup",
   );
 }
 
+// ドラッグ終了時に、リサイズ完了をGroupを介してPanelへ通知する
 const onDragging = (isDragging: boolean) => {
   if (!isDragging) {
-    group.commit();
+    sendResizeEnd();
   }
 };
 
-// キー操作ではdraggingが出ないので、キーを離したときに確定させる
+// キー操作ではdraggingが出ないので、キーを離したときもリサイズ完了を通知する
 const RESIZE_KEYS = [
   "ArrowUp",
   "ArrowDown",
@@ -50,7 +51,7 @@ const RESIZE_KEYS = [
 ];
 const onKeyup = (event: KeyboardEvent) => {
   if (RESIZE_KEYS.includes(event.key)) {
-    group.commit();
+    sendResizeEnd();
   }
 };
 
@@ -70,6 +71,8 @@ const hitAreaMargins = { coarse: 0, fine: 0 };
 
   position: relative;
   z-index: 1;
+  // NOTE: Quasarがaria-controlsを持つ要素にcursor: pointerを付けるため、それを打ち消す
+  cursor: auto;
   @include song-mixin.focus-ring;
 
   &.start {

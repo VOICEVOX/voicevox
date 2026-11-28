@@ -27,10 +27,10 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
-import SequencerVolumeEditor from "@/components/Song/SequencerVolumeEditor/Container.vue";
+import SequencerVolumeEditor from "./SequencerVolumeEditor/Container.vue";
+import SequencerPhonemeTimingEditor from "./SequencerPhonemeTimingEditor.vue";
+import ParameterPanelEditToolBar from "./EditToolBar/ParameterPanelEditToolBar/Container.vue";
 import { useStore } from "@/store";
-import ParameterPanelEditToolBar from "@/components/Song/EditToolBar/ParameterPanelEditToolBar/Container.vue";
-import SequencerPhonemeTimingEditor from "@/components/Song/SequencerPhonemeTimingEditor.vue";
 import type { ViewportInfo } from "@/song/viewHelper";
 
 defineProps<{ viewportInfo: ViewportInfo }>();
