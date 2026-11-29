@@ -23,6 +23,7 @@ import { SEQUENCER_KEYS_WIDTH } from "@/song/viewHelper";
   $border-width: 1px;
 
   display: grid;
+  // 左右列の幅によらず、中央列がツールバー全体の中央になるようにする
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   column-gap: song-vars.$space-8;
@@ -43,6 +44,7 @@ import { SEQUENCER_KEYS_WIDTH } from "@/song/viewHelper";
 
 .start {
   justify-self: start;
+  // 鍵盤分の余白は、中央列がずれないよう左側の列でとる
   padding-left: calc(
     v-bind("`${SEQUENCER_KEYS_WIDTH}px`") + #{song-vars.$space-8} -
       #{song-vars.$space-12}
