@@ -17,6 +17,50 @@ class WelcomeIpcMainHandleManager {
     const configManager = getConfigManager();
 
     return {
+      INSTALL_LOCAL_VVPP_ENGINE: async (_, { engineId }) => {
+        const windowManager = getWelcomeWindowManager();
+        const selection = await windowManager.showOpenDialog({
+          title: "VVPPファイルを選択",
+          filters: [{ name: "VVPP", extensions: ["vvpp", "vvppp"] }],
+          properties: ["openFile"],
+        });
+        if (selection.canceled) return false;
+        const [vvppPath] = selection.filePaths;
+
+        const confirmation = await windowManager.showMessageBox({
+          type: "warning",
+          title: "エンジン追加の確認",
+          message:
+            "この操作はコンピュータに損害を与える可能性があります。エンジンの配布元が信頼できない場合は追加しないでください。",
+          buttons: ["追加", "キャンセル"],
+          noLink: true,
+          cancelId: 1,
+          defaultId: 1,
+        });
+        if (confirmation.response !== 0) return false;
+
+        windowManager.ipc.UPDATE_ENGINE_DOWNLOAD_PROGRESS({
+          engineId,
+          type: "install",
+          progress: 0,
+        });
+        await engineAndVvppController.installVvppEngine({
+          vvppPath,
+          asDefaultVvppEngine: true,
+          expectedEngineId: engineId,
+          immediate: true,
+          callbacks: {
+            onProgress: ({ progress }) => {
+              windowManager.ipc.UPDATE_ENGINE_DOWNLOAD_PROGRESS({
+                engineId,
+                type: "install",
+                progress,
+              });
+            },
+          },
+        });
+        return true;
+      },
       INSTALL_ENGINE: async (_, obj) => {
         const welcomeWindowManager = getWelcomeWindowManager();
         const status =

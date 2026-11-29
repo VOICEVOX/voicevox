@@ -27,21 +27,22 @@
     >
       {{ cardState.latestInfoMessage }}
     </div>
-    <div
-      v-if="cardState.type === 'fetched' && cardState.status !== 'idle'"
-      class="engine-progress"
-    >
+    <div v-if="engineState.progress.type !== 'idle'" class="engine-progress">
       <div class="engine-progress-label">
-        {{ cardState.status === "download" ? "ダウンロード" : "インストール" }}
+        {{
+          engineState.progress.type === "download"
+            ? "ダウンロード"
+            : "インストール"
+        }}
       </div>
       <div class="engine-progress-bar">
         <div
           class="engine-progress-fill"
-          :style="{ width: `${cardState.progress}%` }"
+          :style="{ width: `${engineState.progress.progress}%` }"
         ></div>
       </div>
       <div class="engine-progress-value">
-        {{ Math.floor(cardState.progress) }}%
+        {{ Math.floor(engineState.progress.progress) }}%
       </div>
     </div>
     <EngineRuntimeTargetSelect
@@ -52,7 +53,7 @@
       :disabled="cardState.status !== 'idle'"
       @update:modelValue="handleRuntimeTargetChange"
     />
-    <div v-if="cardState.type !== 'loading'" class="engine-actions">
+    <div class="engine-actions">
       <div v-if="cardState.type === 'fetchError'" class="engine-fetch-error">
         最新情報の取得に失敗しました。
       </div>
@@ -70,9 +71,24 @@
           @click="store.fetchEngineLatestInfo(props.engineId)"
         />
         <BaseButton
+          :label="
+            store.isInstallingLocalEngine.value
+              ? 'インストール中...'
+              : 'VVPPファイルからインストール'
+          "
+          :disabled="
+            store.isInstallingLocalEngine.value ||
+            store.isDownloadingEngine.value
+          "
+          @click="store.installLocalVvppEngine(props.engineId)"
+        />
+        <BaseButton
           v-if="cardState.type === 'fetched'"
           :label="cardState.installationButton.label"
-          :disabled="cardState.installationButton.disabled"
+          :disabled="
+            cardState.installationButton.disabled ||
+            store.isInstallingLocalEngine.value
+          "
           :variant="cardState.installationButton.variant"
           @click="handleInstallEngine"
         />
@@ -154,7 +170,7 @@ const cardState = computed<EngineCardState>(() => {
     engine.currentInfo,
     selectedRuntimeTargetInfo.packageInfo,
     hasJustCompletedInstallation.value,
-    latestInfo.progress.type !== "idle",
+    engine.progress.type !== "idle",
   );
   const fetchedCardData = {
     availableRuntimeTargets,
@@ -162,7 +178,7 @@ const cardState = computed<EngineCardState>(() => {
     installationButton: display.installationButton,
   };
 
-  if (latestInfo.progress.type === "idle") {
+  if (engine.progress.type === "idle") {
     return {
       ...fetchedCardData,
       type: "fetched",
@@ -174,8 +190,8 @@ const cardState = computed<EngineCardState>(() => {
   return {
     ...fetchedCardData,
     type: "fetched",
-    status: latestInfo.progress.type,
-    progress: latestInfo.progress.progress,
+    status: engine.progress.type,
+    progress: engine.progress.progress,
   };
 });
 
@@ -333,6 +349,7 @@ const handleInstallEngine = async () => {
 .engine-action-buttons {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: vars.$gap-1;
 }
 

@@ -60,6 +60,7 @@ export class EngineAndVvppController {
   async installVvppEngine(params: {
     vvppPath: string;
     asDefaultVvppEngine: boolean;
+    expectedEngineId?: EngineId;
     immediate: boolean;
     callbacks?: { onProgress?: ProgressCallback };
   }) {
@@ -71,9 +72,16 @@ export class EngineAndVvppController {
         callbacks,
       );
 
-      const isDefaultEngine = this.engineInfoManager.isDefaultEngine(
-        extractedEngineFiles.getManifest().uuid,
-      );
+      const engineId = extractedEngineFiles.getManifest().uuid;
+      if (
+        params.expectedEngineId != undefined &&
+        engineId !== params.expectedEngineId
+      ) {
+        throw new DisplayableError(
+          "選択したVVPPファイルのエンジンIDがこのエンジンのIDと一致しません。",
+        );
+      }
+      const isDefaultEngine = this.engineInfoManager.isDefaultEngine(engineId);
       if (asDefaultVvppEngine && !isDefaultEngine) {
         throw new DisplayableError("これはデフォルトエンジンではありません。");
       }
