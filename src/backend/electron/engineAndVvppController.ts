@@ -7,6 +7,7 @@ import { getRuntimeInfoManager } from "./manager/RuntimeInfoManager";
 import { getVvppManager } from "./manager/vvppManager";
 import { getMainWindowManager } from "./manager/windowManager/main";
 import { MultiDownloader } from "./multiDownloader";
+import type { ExtractedEngineFiles } from "./ExtractedEngineFiles";
 import {
   type EngineId,
   type EngineInfo,
@@ -66,8 +67,9 @@ export class EngineAndVvppController {
   }) {
     const { vvppPath, asDefaultVvppEngine, immediate, callbacks } = params;
 
+    let extractedEngineFiles: ExtractedEngineFiles | undefined = undefined;
     try {
-      const extractedEngineFiles = await this.vvppManager.extract(
+      extractedEngineFiles = await this.vvppManager.extract(
         vvppPath,
         callbacks,
       );
@@ -93,6 +95,9 @@ export class EngineAndVvppController {
 
       await this.vvppManager.install({ extractedEngineFiles, immediate });
     } catch (e) {
+      if (extractedEngineFiles != undefined) {
+        await extractedEngineFiles.cleanup();
+      }
       throw new DisplayableError(
         `${vvppPath} をインストールできませんでした。`,
         { cause: e },
