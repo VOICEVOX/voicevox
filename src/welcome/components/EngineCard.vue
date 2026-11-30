@@ -71,15 +71,8 @@
           @click="store.fetchEngineLatestInfo(props.engineId)"
         />
         <BaseButton
-          :label="
-            store.isInstallingLocalEngine.value
-              ? 'インストール中...'
-              : 'VVPPファイルからインストール'
-          "
-          :disabled="
-            store.isInstallingLocalEngine.value ||
-            store.isDownloadingEngine.value
-          "
+          label="VVPPファイルからインストール"
+          :disabled="store.isEngineInstallationInProgress.value"
           @click="store.installEngineFromLocalVvpp(props.engineId)"
         />
         <BaseButton
@@ -87,7 +80,7 @@
           :label="cardState.installationButton.label"
           :disabled="
             cardState.installationButton.disabled ||
-            store.isInstallingLocalEngine.value
+            store.isEngineInstallationInProgress.value
           "
           :variant="cardState.installationButton.variant"
           @click="handleDownloadAndInstallEngine"

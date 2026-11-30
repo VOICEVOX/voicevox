@@ -43,11 +43,6 @@ class WelcomeIpcMainHandleManager {
         });
         if (confirmation.response !== 0) return false;
 
-        windowManager.ipc.UPDATE_ENGINE_DOWNLOAD_PROGRESS({
-          engineId,
-          type: "install",
-          progress: 0,
-        });
         await engineAndVvppController.installVvppEngine({
           vvppPath,
           asDefaultVvppEngine: true,

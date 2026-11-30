@@ -53,12 +53,11 @@ export type LaunchEditorState =
   { enabled: true } | { enabled: false; reason: string };
 
 function createWelcomeStore() {
-  const isInstallingLocalEngine = ref(false);
   const allEngineState = ref<AllEngineState>({
     type: "uninitialized",
   });
 
-  const isDownloadingEngine = computed(() => {
+  const isEngineInstallationInProgress = computed(() => {
     const state = allEngineState.value;
     return (
       state.type === "loaded" &&
@@ -69,7 +68,7 @@ function createWelcomeStore() {
   });
 
   const launchEditorState = computed<LaunchEditorState>(() => {
-    if (isInstallingLocalEngine.value || isDownloadingEngine.value) {
+    if (isEngineInstallationInProgress.value) {
       return { enabled: false, reason: "エンジンをインストール中です。" };
     }
     if (
@@ -229,7 +228,7 @@ function createWelcomeStore() {
   const downloadAndInstallEngine = async (
     engineId: EngineId,
   ): Promise<"succeeded" | "failed"> => {
-    if (isInstallingLocalEngine.value) return "failed";
+    if (isEngineInstallationInProgress.value) return "failed";
     const target = getSelectedRuntimeTarget(engineId);
     setEngineProgress(engineId, { type: "download", progress: 0 });
     try {
@@ -259,8 +258,8 @@ function createWelcomeStore() {
   };
 
   const installEngineFromLocalVvpp = async (engineId: EngineId) => {
-    if (isInstallingLocalEngine.value || isDownloadingEngine.value) return;
-    isInstallingLocalEngine.value = true;
+    if (isEngineInstallationInProgress.value) return;
+    setEngineProgress(engineId, { type: "install", progress: 0 });
     try {
       if (await window.welcomeBackend.installEngineFromLocalVvpp(engineId)) {
         await fetchCurrentEngineInfo(engineId);
@@ -270,7 +269,6 @@ function createWelcomeStore() {
       await showErrorDialog("エンジンのインストールに失敗しました", error);
     } finally {
       setEngineProgress(engineId, { type: "idle" });
-      isInstallingLocalEngine.value = false;
     }
   };
 
@@ -286,7 +284,6 @@ function createWelcomeStore() {
    * 条件は、エンジン未インストールで、候補が１つで、最新情報が取得できていること。
    */
   const autoInstallEngineAndLaunchMainWindow = async () => {
-    if (isInstallingLocalEngine.value) return;
     if (allEngineState.value.type !== "loaded") {
       throw new UnreachableError();
     }
@@ -349,8 +346,7 @@ function createWelcomeStore() {
   };
 
   return {
-    isInstallingLocalEngine,
-    isDownloadingEngine,
+    isEngineInstallationInProgress,
     installEngineFromLocalVvpp,
     allEngineState,
     launchEditorState,
