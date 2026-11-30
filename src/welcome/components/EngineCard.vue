@@ -80,7 +80,7 @@
             store.isInstallingLocalEngine.value ||
             store.isDownloadingEngine.value
           "
-          @click="store.installLocalVvppEngine(props.engineId)"
+          @click="store.installEngineFromLocalVvpp(props.engineId)"
         />
         <BaseButton
           v-if="cardState.type === 'fetched'"
@@ -90,7 +90,7 @@
             store.isInstallingLocalEngine.value
           "
           :variant="cardState.installationButton.variant"
-          @click="handleInstallEngine"
+          @click="handleDownloadAndInstallEngine"
         />
       </div>
     </div>
@@ -254,8 +254,8 @@ const handleRuntimeTargetChange = (value: RuntimeTarget) => {
   hasJustCompletedInstallation.value = false;
 };
 
-const handleInstallEngine = async () => {
-  const result = await store.installEngine(props.engineId);
+const handleDownloadAndInstallEngine = async () => {
+  const result = await store.downloadAndInstallEngine(props.engineId);
   hasJustCompletedInstallation.value = result === "succeeded";
 };
 </script>

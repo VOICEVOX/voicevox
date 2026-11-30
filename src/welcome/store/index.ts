@@ -228,7 +228,7 @@ function createWelcomeStore() {
     setThemeToCss(theme);
   };
 
-  const installEngine = async (
+  const downloadAndInstallEngine = async (
     engineId: EngineId,
   ): Promise<"succeeded" | "failed"> => {
     if (isInstallingLocalEngine.value) return "failed";
@@ -238,7 +238,10 @@ function createWelcomeStore() {
       window.welcomeBackend.logInfo(
         `Engine package ${engineId} installation started.`,
       );
-      await window.welcomeBackend.installEngine({ engineId, target });
+      await window.welcomeBackend.downloadAndInstallEngine({
+        engineId,
+        target,
+      });
       window.welcomeBackend.logInfo(
         `Engine package ${engineId} installation completed.`,
       );
@@ -257,11 +260,11 @@ function createWelcomeStore() {
     return "succeeded";
   };
 
-  const installLocalVvppEngine = async (engineId: EngineId) => {
+  const installEngineFromLocalVvpp = async (engineId: EngineId) => {
     if (isInstallingLocalEngine.value || isDownloadingEngine.value) return;
     isInstallingLocalEngine.value = true;
     try {
-      if (await window.welcomeBackend.installLocalVvppEngine(engineId)) {
+      if (await window.welcomeBackend.installEngineFromLocalVvpp(engineId)) {
         hasInstalledLocalEngine.value = true;
         if (allEngineState.value.type === "loaded") {
           await fetchCurrentEngineInfo(engineId);
@@ -326,7 +329,7 @@ function createWelcomeStore() {
       return;
     }
 
-    const result = await installEngine(engineId);
+    const result = await downloadAndInstallEngine(engineId);
     if (result === "succeeded") {
       await window.welcomeBackend.launchMainWindow();
     }
@@ -353,13 +356,13 @@ function createWelcomeStore() {
   return {
     isInstallingLocalEngine,
     isDownloadingEngine,
-    installLocalVvppEngine,
+    installEngineFromLocalVvpp,
     allEngineState,
     launchEditorState,
     setSelectedRuntimeTarget,
     getEngineState,
     fetchEngineLatestInfo,
-    installEngine,
+    downloadAndInstallEngine,
     switchToMainWindow,
     startup,
   };

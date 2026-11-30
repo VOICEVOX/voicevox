@@ -7,8 +7,8 @@ import type { EngineId } from "@/type/preload";
 import type { RuntimeTarget } from "@/domain/defaultEngine/latestDefaultEngine";
 
 export interface WelcomeSandbox {
-  installLocalVvppEngine(engineId: EngineId): Promise<boolean>;
-  installEngine(obj: {
+  installEngineFromLocalVvpp(engineId: EngineId): Promise<boolean>;
+  downloadAndInstallEngine(obj: {
     engineId: EngineId;
     target: RuntimeTarget;
   }): Promise<void>;

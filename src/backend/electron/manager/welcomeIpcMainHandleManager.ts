@@ -17,7 +17,7 @@ class WelcomeIpcMainHandleManager {
     const configManager = getConfigManager();
 
     return {
-      INSTALL_LOCAL_VVPP_ENGINE: async (_, { engineId }) => {
+      INSTALL_ENGINE_FROM_LOCAL_VVPP: async (_, { engineId }) => {
         const windowManager = getWelcomeWindowManager();
         const selection = await windowManager.showOpenDialog({
           title: "VVPPファイルを選択",
@@ -65,7 +65,7 @@ class WelcomeIpcMainHandleManager {
         });
         return true;
       },
-      INSTALL_ENGINE: async (_, obj) => {
+      DOWNLOAD_AND_INSTALL_ENGINE: async (_, obj) => {
         const welcomeWindowManager = getWelcomeWindowManager();
         const status =
           await engineAndVvppController.fetchEnginePackageLatestInfo(
