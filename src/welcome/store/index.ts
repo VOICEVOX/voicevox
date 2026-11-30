@@ -54,7 +54,6 @@ export type LaunchEditorState =
 
 function createWelcomeStore() {
   const isInstallingLocalEngine = ref(false);
-  const hasInstalledLocalEngine = ref(false);
   const allEngineState = ref<AllEngineState>({
     type: "uninitialized",
   });
@@ -73,7 +72,6 @@ function createWelcomeStore() {
     if (isInstallingLocalEngine.value || isDownloadingEngine.value) {
       return { enabled: false, reason: "エンジンをインストール中です。" };
     }
-    if (hasInstalledLocalEngine.value) return { enabled: true };
     if (
       allEngineState.value.type === "uninitialized" ||
       allEngineState.value.type === "loading"
@@ -265,10 +263,7 @@ function createWelcomeStore() {
     isInstallingLocalEngine.value = true;
     try {
       if (await window.welcomeBackend.installEngineFromLocalVvpp(engineId)) {
-        hasInstalledLocalEngine.value = true;
-        if (allEngineState.value.type === "loaded") {
-          await fetchCurrentEngineInfo(engineId);
-        }
+        await fetchCurrentEngineInfo(engineId);
       }
     } catch (error) {
       window.welcomeBackend.logError("Local engine installation failed", error);
@@ -291,7 +286,7 @@ function createWelcomeStore() {
    * 条件は、エンジン未インストールで、候補が１つで、最新情報が取得できていること。
    */
   const autoInstallEngineAndLaunchMainWindow = async () => {
-    if (isInstallingLocalEngine.value || hasInstalledLocalEngine.value) return;
+    if (isInstallingLocalEngine.value) return;
     if (allEngineState.value.type !== "loaded") {
       throw new UnreachableError();
     }
