@@ -121,7 +121,7 @@ export class EngineAndVvppController {
     reloadCallback?: () => void; // 再読み込みが必要な場合のコールバック
   }) {
     const windowManager = getMainWindowManager();
-    const result = windowManager.showMessageBoxSync({
+    const result = await windowManager.showMessageBox({
       type: "warning",
       title: "エンジン追加の確認",
       message: `この操作はコンピュータに損害を与える可能性があります。エンジンの配布元が信頼できない場合は追加しないでください。`,
@@ -129,7 +129,7 @@ export class EngineAndVvppController {
       noLink: true,
       cancelId: 1,
     });
-    if (result == 1) {
+    if (result.response !== 0) {
       return;
     }
 
