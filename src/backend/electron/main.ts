@@ -35,6 +35,11 @@ if (isDevelopment && !isTest) {
   app.commandLine.appendSwitch("remote-debugging-port", "9222");
 }
 
+if (isMac) {
+  // NOTE: macOSではコマンドラインスイッチで無効化しないと実際に使用していなくても位置情報サービスに表示される
+  app.commandLine.appendSwitch("disable-geolocation");
+}
+
 let suffix = "";
 if (isTest) {
   suffix = "-test";
