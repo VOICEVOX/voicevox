@@ -1,8 +1,8 @@
 <template>
-  <div ref="sequencerKeys" class="sequencer-keys">
+  <div class="sequencer-keys">
     <svg
       xmlns="http://www.w3.org/2000/svg"
-      :width
+      width="100%"
       :height
       shape-rendering="crispEdges"
     >
@@ -10,7 +10,7 @@
       <rect
         x="0"
         :y="-offset"
-        :width
+        width="100%"
         :height="height + offset"
         class="white-key-background"
       />
@@ -20,7 +20,7 @@
         :key="`white-key-border-${index}`"
         :x1="0"
         :y1="whiteKeyRects[index].y - offset"
-        :x2="width"
+        x2="100%"
         :y2="whiteKeyRects[index].y - offset"
         class="key-border"
       />
@@ -34,7 +34,7 @@
         <rect
           :x="whiteKeyRects[index].x"
           :y="whiteKeyRects[index].y - offset"
-          :width="whiteKeyRects[index].width"
+          width="100%"
           :height="whiteKeyRects[index].height"
           :title="whiteKeyInfo.name"
           :class="
@@ -47,7 +47,8 @@
         <text
           v-if="whiteKeyInfo.pitch === 'C'"
           font-size="10"
-          :x="whiteKeyRects[index].x + whiteKeyRects[index].width - 17"
+          x="100%"
+          dx="-17"
           :y="whiteKeyRects[index].y + whiteKeyRects[index].height - 6 - offset"
           class="pitchname"
         >
@@ -76,10 +77,11 @@
       />
       <!-- 右端の罫線 -->
       <line
-        :x1="width - 0.5"
+        x1="100%"
         :y1="-offset"
-        :x2="width - 0.5"
+        x2="100%"
         :y2="height"
+        transform="translate(-0.5 0)"
         class="keys-right-border"
       />
     </svg>
@@ -89,11 +91,7 @@
 <script setup lang="ts">
 import { computed, ref, onMounted, onUnmounted } from "vue";
 import { useStore } from "@/store";
-import {
-  keyInfos,
-  getKeyBaseHeight,
-  SEQUENCER_KEYS_WIDTH,
-} from "@/song/viewHelper";
+import { keyInfos, getKeyBaseHeight } from "@/song/viewHelper";
 
 const props = withDefaults(
   defineProps<{
@@ -106,7 +104,6 @@ const props = withDefaults(
   },
 );
 const store = useStore();
-const width = ref(SEQUENCER_KEYS_WIDTH);
 const zoomY = computed(() => store.state.sequencerZoomY);
 const keyBaseHeight = getKeyBaseHeight();
 const whiteKeyInfos = keyInfos.filter((value) => value.color === "white");
@@ -134,7 +131,6 @@ const whiteKeyRects = computed(() => {
     return {
       x: 0,
       y: Math.round(value * zoomY.value),
-      width: width.value,
       height:
         Math.round(nextValue * zoomY.value) -
         Math.round(value * zoomY.value) +
@@ -154,9 +150,6 @@ const blackKeyRects = computed(() => {
   });
 });
 const noteNumberOfKeyBeingPressed = ref<number | undefined>();
-
-const sequencerKeys = ref<HTMLElement | null>(null);
-let resizeObserver: ResizeObserver | undefined;
 
 const onMouseDown = (noteNumber: number) => {
   noteNumberOfKeyBeingPressed.value = noteNumber;
@@ -185,28 +178,10 @@ const onMouseEnter = (noteNumber: number) => {
 };
 
 onMounted(() => {
-  const sequencerKeysElement = sequencerKeys.value;
-  if (!sequencerKeysElement) {
-    throw new Error("sequencerKeysElement is null.");
-  }
-  resizeObserver = new ResizeObserver((entries) => {
-    let inlineSize = 0;
-    for (const entry of entries) {
-      for (const borderBoxSize of entry.borderBoxSize) {
-        inlineSize = borderBoxSize.inlineSize;
-      }
-    }
-    if (inlineSize > 0 && inlineSize !== width.value) {
-      width.value = inlineSize;
-    }
-  });
-  resizeObserver.observe(sequencerKeysElement);
-
   document.addEventListener("mouseup", onMouseUp);
 });
 
 onUnmounted(() => {
-  resizeObserver?.disconnect();
   document.removeEventListener("mouseup", onMouseUp);
 });
 </script>
