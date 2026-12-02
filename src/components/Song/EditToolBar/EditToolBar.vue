@@ -19,7 +19,7 @@
   $border-width: 1px;
 
   display: grid;
-  // 左右の列は中身より狭くなれるようにし、中央の列を常にツールバーの中央に置く
+  // 左右列の幅によらず、中央列がツールバー全体の中央になるようにする
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
   column-gap: song-vars.$space-8;
