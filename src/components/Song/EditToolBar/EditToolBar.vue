@@ -12,10 +12,6 @@
   </div>
 </template>
 
-<script setup lang="ts">
-import { SEQUENCER_KEYS_WIDTH } from "@/song/viewHelper";
-</script>
-
 <style scoped lang="scss">
 @use "@/styles/v2/song-variables" as song-vars;
 
@@ -23,15 +19,18 @@ import { SEQUENCER_KEYS_WIDTH } from "@/song/viewHelper";
   $border-width: 1px;
 
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  // 左右列の幅によらず、中央列がツールバー全体の中央になるようにする
+  // 溢れた場合は、左列と中央列をなるべく残したまま、右列から見切れていく
+  grid-template-columns: minmax(max-content, 1fr) auto minmax(0, 1fr);
   align-items: center;
   column-gap: song-vars.$space-8;
   height: calc(
     song-vars.$size-control-small + song-vars.$space-4 * 2 + $border-width
   );
-  padding: song-vars.$space-4 song-vars.$space-12;
+  padding-block: song-vars.$space-4;
   border-bottom: $border-width solid var(--scheme-color-song-divider);
   background-color: var(--scheme-color-surface-container-highest);
+  overflow: hidden;
 }
 
 .start,
@@ -41,12 +40,9 @@ import { SEQUENCER_KEYS_WIDTH } from "@/song/viewHelper";
   align-items: center;
 }
 
-.start {
-  justify-self: start;
-  padding-left: calc(
-    v-bind("`${SEQUENCER_KEYS_WIDTH}px`") + #{song-vars.$space-8} -
-      #{song-vars.$space-12}
-  );
+.end {
+  min-width: 0;
+  overflow: hidden;
 }
 
 .center {
@@ -54,6 +50,6 @@ import { SEQUENCER_KEYS_WIDTH } from "@/song/viewHelper";
 }
 
 .end {
-  justify-self: end;
+  justify-content: flex-end;
 }
 </style>

@@ -1,7 +1,7 @@
 <template>
   <EditToolBar>
     <template #start>
-      <SongToggleGroup v-model="editTarget" type="single">
+      <SongToggleGroup v-model="editTarget" class="edit-target" type="single">
         <SongToggleGroupItem label="ボリューム" value="VOLUME" />
         <SongToggleGroupItem label="音素タイミング" value="PHONEME_TIMING" />
       </SongToggleGroup>
@@ -49,6 +49,7 @@ import EditToolBar from "../EditToolBar.vue";
 import SongToggleGroup from "@/components/SongBase/SongToggleGroup.vue";
 import SongToggleGroupItem from "@/components/SongBase/SongToggleGroupItem.vue";
 import SongIconButton from "@/components/SongBase/SongIconButton.vue";
+import { SEQUENCER_KEYS_WIDTH } from "@/song/viewHelper";
 import type {
   ParameterPanelEditTarget,
   PhonemeTimingEditTool,
@@ -70,3 +71,13 @@ const phonemeTimingTool = defineModel<PhonemeTimingEditTool>(
   { required: true },
 );
 </script>
+
+<style scoped lang="scss">
+@use "@/styles/v2/song-variables" as song-vars;
+
+.edit-target {
+  margin-left: calc(
+    v-bind("`${SEQUENCER_KEYS_WIDTH}px`") + #{song-vars.$space-8}
+  );
+}
+</style>
