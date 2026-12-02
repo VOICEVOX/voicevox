@@ -20,7 +20,8 @@
 
   display: grid;
   // 左右列の幅によらず、中央列がツールバー全体の中央になるようにする
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  // 溢れた場合は、左列と中央列をなるべく残したまま、右列から見切れていく
+  grid-template-columns: minmax(max-content, 1fr) auto minmax(0, 1fr);
   align-items: center;
   column-gap: song-vars.$space-8;
   height: calc(
@@ -29,6 +30,7 @@
   padding-block: song-vars.$space-4;
   border-bottom: $border-width solid var(--scheme-color-song-divider);
   background-color: var(--scheme-color-surface-container-highest);
+  overflow: hidden;
 }
 
 .start,
@@ -38,7 +40,6 @@
   align-items: center;
 }
 
-.start,
 .end {
   min-width: 0;
   overflow: hidden;
