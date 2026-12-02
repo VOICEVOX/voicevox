@@ -1,7 +1,7 @@
 <template>
   <EditToolBar>
     <template #start>
-      <SongToggleGroup v-model="editTarget" type="single">
+      <SongToggleGroup v-model="editTarget" class="edit-target" type="single">
         <SongToggleGroupItem label="ノート" value="NOTE" />
         <SongToggleGroupItem label="ピッチ" value="PITCH" />
       </SongToggleGroup>
@@ -42,14 +42,16 @@
       </template>
     </template>
     <template #end>
-      <SongSelect v-model="snapType" label="スナップ">
-        <SongSelectItem
-          v-for="option in snapTypeOptions"
-          :key="option.value"
-          :label="option.label"
-          :value="option.value"
-        />
-      </SongSelect>
+      <div class="snap-type">
+        <SongSelect v-model="snapType" label="スナップ">
+          <SongSelectItem
+            v-for="option in snapTypeOptions"
+            :key="option.value"
+            :label="option.label"
+            :value="option.value"
+          />
+        </SongSelect>
+      </div>
     </template>
   </EditToolBar>
 </template>
@@ -63,6 +65,7 @@ import SongIconButton from "@/components/SongBase/SongIconButton.vue";
 import SongSelect from "@/components/SongBase/SongSelect.vue";
 import SongSelectItem from "@/components/SongBase/SongSelectItem.vue";
 import { isTriplet } from "@/song/music";
+import { SEQUENCER_KEYS_WIDTH } from "@/song/viewHelper";
 import type {
   NoteEditTool,
   PitchEditTool,
@@ -101,3 +104,17 @@ const snapTypeOptions = computed(() =>
     })),
 );
 </script>
+
+<style scoped lang="scss">
+@use "@/styles/v2/song-variables" as song-vars;
+
+.edit-target {
+  margin-left: calc(
+    v-bind("`${SEQUENCER_KEYS_WIDTH}px`") + #{song-vars.$space-8}
+  );
+}
+
+.snap-type {
+  margin-right: song-vars.$space-12;
+}
+</style>
