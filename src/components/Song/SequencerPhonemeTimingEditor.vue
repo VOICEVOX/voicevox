@@ -38,22 +38,23 @@
 
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from "vue";
-import {
-  getXInBorderBox,
-  getYInBorderBox,
-  type ViewportInfo,
-} from "@/song/viewHelper";
-import { useStore } from "@/store";
-import { usePhonemeTimingEditorStateMachine } from "@/composables/usePhonemeTimingEditorStateMachine";
+import SequencerParameterGrid from "./SequencerParameterGrid.vue";
+import SequencerPhonemeTimings from "./SequencerPhonemeTimings.vue";
+import SequencerNoteTimings from "./SequencerNoteTimings.vue";
+import SequencerPhonemeTimingToolPalette from "./SequencerPhonemeTimingToolPalette.vue";
+import { getPhonemeTimingLayout } from "./SequencerPhonemeTimingEditor/style";
 import {
   onMountedOrActivated,
   onUnmountedOrDeactivated,
 } from "@/composables/onMountOrActivate";
-import SequencerParameterGrid from "@/components/Song/SequencerParameterGrid.vue";
-import SequencerPhonemeTimings from "@/components/Song/SequencerPhonemeTimings.vue";
-import SequencerNoteTimings from "@/components/Song/SequencerNoteTimings.vue";
-import SequencerPhonemeTimingToolPalette from "@/components/Song/SequencerPhonemeTimingToolPalette.vue";
-import { getPhonemeTimingLayout } from "@/components/Song/SequencerPhonemeTimingEditor/style";
+import { usePhonemeTimingEditorStateMachine } from "@/composables/usePhonemeTimingEditorStateMachine";
+import { useStore } from "@/store";
+import {
+  getXInBorderBox,
+  getYInBorderBox,
+  SEQUENCER_KEYS_WIDTH,
+  type ViewportInfo,
+} from "@/song/viewHelper";
 import { assertNonNullable } from "@/type/utility";
 import {
   computePhonemeTimingInfos,
@@ -293,7 +294,7 @@ onUnmountedOrDeactivated(() => {
   overflow: hidden;
 
   display: grid;
-  grid-template-columns: 48px 1fr;
+  grid-template-columns: v-bind("`${SEQUENCER_KEYS_WIDTH}px`") 1fr;
 }
 
 .axis-area {

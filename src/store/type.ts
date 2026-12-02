@@ -1,6 +1,7 @@
 import type { Patch } from "immer";
 import { z } from "zod";
 import type { Project as UfProject } from "@sevenc-nanashi/utaformatix-ts";
+import { createCommandMutationTree, type PayloadRecipeTree } from "./command";
 import type {
   MutationTree,
   MutationsBase,
@@ -11,7 +12,6 @@ import type {
   Store,
   DotNotationActionContext,
 } from "./vuex";
-import { createCommandMutationTree, type PayloadRecipeTree } from "./command";
 import type { WavStream } from "@/domain/wavStream";
 import type {
   AccentPhrase,
@@ -82,6 +82,7 @@ import type {
 } from "@/domain/project/type";
 import type { LatestProjectType } from "@/infrastructures/projectFile/type";
 import type { WavFormat } from "@/helpers/fileDataGenerator";
+import type { Result } from "@/type/result";
 
 /**
  * エディタ用のAudioQuery
@@ -397,10 +398,6 @@ export type AudioStoreTypes = {
     }): Promise<AccentPhrase[]>;
   };
 
-  DEFAULT_PROJECT_FILE_BASE_NAME: {
-    getter: string;
-  };
-
   DEFAULT_AUDIO_FILE_NAME: {
     getter(audioKey: AudioKey): string;
   };
@@ -430,6 +427,28 @@ export type AudioStoreTypes = {
 
   IS_STREAMING_SYNTHESIS_SUPPORTED: {
     getter: (audioItem: AudioItem) => boolean;
+  };
+
+  /**
+   * 音声と、それに対応するlab・テキストを生成する。ファイルへの書き出しは行わない。
+   */
+  GENERATE_AUDIO: {
+    action(payload: {
+      audioKey: AudioKey;
+      /** labの開始時刻。音声を繋げて書き出すときに、1つ前の音声のlabの終了時刻を渡す。 */
+      // TODO: labをずらす処理を呼び出し側に移動する
+      // ref: https://github.com/VOICEVOX/voicevox/issues/3227
+      labOffset?: number;
+    }): Promise<
+      Result<
+        {
+          audio: Blob;
+          lab: string;
+          text: string;
+        },
+        "engine"
+      >
+    >;
   };
 
   GENERATE_AND_SAVE_AUDIO_FILE: {
@@ -2056,6 +2075,10 @@ export type ProjectStoreTypes = {
 
   PROJECT_NAME: {
     getter: string | undefined;
+  };
+
+  DEFAULT_PROJECT_FILE_BASE_NAME: {
+    getter: string;
   };
 
   SET_PROJECT_FILEPATH: {

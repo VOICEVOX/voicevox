@@ -249,21 +249,22 @@ import {
   watch,
   provide,
 } from "vue";
-import SequencerParameterPanel from "@/components/Song/SequencerParameterPanel.vue";
-import SequencerGridSpacer from "@/components/Song/SequencerGridSpacer.vue";
+import SequencerGridSpacer from "./SequencerGridSpacer.vue";
+import SequencerParameterPanel from "./SequencerParameterPanel.vue";
+import SequencerGrid from "./SequencerGrid/Container.vue";
+import SequencerRuler from "./SequencerRuler/Container.vue";
+import SequencerKeys from "./SequencerKeys.vue";
+import SequencerNote from "./SequencerNote.vue";
+import SequencerShadowNote from "./SequencerShadowNote.vue";
+import SequencerPhraseIndicator from "./SequencerPhraseIndicator.vue";
+import CharacterPortrait from "./CharacterPortrait.vue";
+import SequencerPitch from "./SequencerPitch.vue";
+import SequencerLyricInput from "./SequencerLyricInput.vue";
+import SequencerToolPalette from "./SequencerToolPalette.vue";
 import ContextMenu, {
   type ContextMenuItemData,
 } from "@/components/Menu/ContextMenu/Container.vue";
-import { useStore } from "@/store";
-import type { Note } from "@/domain/project/type";
-import {
-  getNoteDuration,
-  getTimeSignaturePositions,
-  noteNumberToFrequency,
-  tickToMeasureNumber,
-  tickToSecond,
-} from "@/song/music";
-import { getEndTicksOfPhrase, getStartTicksOfPhrase } from "@/song/domain";
+import { clamp, getLast } from "@/song/utility";
 import {
   tickToBaseX,
   baseXToTick,
@@ -277,18 +278,18 @@ import {
   ZOOM_Y_STEP,
   PREVIEW_SOUND_DURATION,
   SEQUENCER_MIN_NUM_MEASURES,
+  SEQUENCER_KEYS_WIDTH,
 } from "@/song/viewHelper";
-import { clamp, getLast } from "@/song/utility";
-import SequencerGrid from "@/components/Song/SequencerGrid/Container.vue";
-import SequencerRuler from "@/components/Song/SequencerRuler/Container.vue";
-import SequencerKeys from "@/components/Song/SequencerKeys.vue";
-import SequencerNote from "@/components/Song/SequencerNote.vue";
-import SequencerShadowNote from "@/components/Song/SequencerShadowNote.vue";
-import SequencerPhraseIndicator from "@/components/Song/SequencerPhraseIndicator.vue";
-import CharacterPortrait from "@/components/Song/CharacterPortrait.vue";
-import SequencerPitch from "@/components/Song/SequencerPitch.vue";
-import SequencerLyricInput from "@/components/Song/SequencerLyricInput.vue";
-import SequencerToolPalette from "@/components/Song/SequencerToolPalette.vue";
+import { getEndTicksOfPhrase, getStartTicksOfPhrase } from "@/song/domain";
+import {
+  getNoteDuration,
+  getTimeSignaturePositions,
+  noteNumberToFrequency,
+  tickToMeasureNumber,
+  tickToSecond,
+} from "@/song/music";
+import { useStore } from "@/store";
+import type { Note } from "@/domain/project/type";
 import { isOnCommandOrCtrlKeyDown } from "@/store/utility";
 import { createLogger } from "@/helpers/log";
 import { useHotkeyManager } from "@/plugins/hotkeyPlugin";
@@ -1234,7 +1235,7 @@ const contextMenuData = computed<ContextMenuItemData[]>(() => {
   backface-visibility: hidden;
   display: grid;
   grid-template-rows: 40px 1fr;
-  grid-template-columns: 48px 1fr;
+  grid-template-columns: v-bind("`${SEQUENCER_KEYS_WIDTH}px`") 1fr;
   position: relative;
 }
 
