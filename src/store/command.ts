@@ -94,7 +94,7 @@ export const commandStoreState: CommandStoreState = {
 
 /**
  * 消えたテキスト欄の近くに残っているテキスト欄を探す。
- * テキスト欄を削除したときと同じく、消えたテキスト欄から上方向に探し、なければ下方向に探す。
+ * 消えたテキスト欄から上方向に探し、なければ下方向に探す。
  */
 export const findNearestRemainingAudioKey = (
   previousAudioKeys: AudioKey[],
