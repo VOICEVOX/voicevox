@@ -218,6 +218,16 @@ function createInstallationCardDisplay(
       latestInfoMessage: `最新バージョン ${latestVersion} にアップデートできます。`,
     };
   }
+  if (semver.gt(currentInfo.installedVersion, latestVersion)) {
+    return {
+      installationButton: {
+        label: `ダウングレード（${humanReadableSize}）`,
+        variant: "default",
+        disabled: isBusy,
+      },
+      latestInfoMessage: `最新バージョン ${latestVersion} よりも新しいバージョン ${currentInfo.installedVersion} がインストールされています。`,
+    };
+  }
   if (hasJustCompletedInstallation) {
     return {
       installationButton: {
