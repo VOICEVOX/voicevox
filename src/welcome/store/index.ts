@@ -267,6 +267,7 @@ function createWelcomeStore() {
       await showErrorDialog("エンジンのインストールに失敗しました", error);
     } finally {
       setEngineProgress(engineId, { type: "idle" });
+      void fetchCurrentEngineInfo(engineId);
     }
   };
 
