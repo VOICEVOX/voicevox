@@ -125,7 +125,7 @@ type EngineCardState =
       installationButton: InstallationButton;
     } & (
       | { status: "idle"; latestInfoMessage: string }
-      | { status: "download" | "install"; progress: number }
+      | { status: "download" | "install" }
     ))
   | { type: "fetchError"; error: unknown };
 
@@ -184,7 +184,6 @@ const cardState = computed<EngineCardState>(() => {
     ...fetchedCardData,
     type: "fetched",
     status: engine.progress.type,
-    progress: engine.progress.progress,
   };
 });
 
