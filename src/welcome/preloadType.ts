@@ -26,7 +26,7 @@ export interface WelcomeSandbox {
   getCurrentTheme(): Promise<string>;
   displayReady(): Promise<void>;
   registerIpcHandler(listeners: {
-    updateEngineDownloadProgress?: (obj: {
+    updateEngineInstallProgress?: (obj: {
       engineId: EngineId;
       progress: number;
       type: "download" | "install";

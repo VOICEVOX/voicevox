@@ -329,7 +329,7 @@ function createWelcomeStore() {
 
   const startup = async () => {
     window.welcomeBackend.registerIpcHandler({
-      updateEngineDownloadProgress: ({ engineId, progress, type }) => {
+      updateEngineInstallProgress: ({ engineId, progress, type }) => {
         setEngineProgress(engineId, { progress, type });
       },
     });

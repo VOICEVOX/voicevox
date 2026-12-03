@@ -64,15 +64,15 @@ const api: WelcomeSandbox = {
   },
   registerIpcHandler: (listeners) => {
     const {
-      updateEngineDownloadProgress,
+      updateEngineInstallProgress,
       detectMaximized,
       detectUnmaximized,
       detectEnterFullscreen,
       detectLeaveFullscreen,
     } = listeners;
-    if (updateEngineDownloadProgress) {
-      ipcRenderer.on("UPDATE_ENGINE_DOWNLOAD_PROGRESS", (_, args) => {
-        updateEngineDownloadProgress(
+    if (updateEngineInstallProgress) {
+      ipcRenderer.on("UPDATE_ENGINE_INSTALL_PROGRESS", (_, args) => {
+        updateEngineInstallProgress(
           args as {
             engineId: EngineId;
             progress: number;

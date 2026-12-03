@@ -73,7 +73,7 @@ export type WelcomeIpcIHData = {
  * send, on
  */
 export type WelcomeIpcSOData = {
-  UPDATE_ENGINE_DOWNLOAD_PROGRESS: {
+  UPDATE_ENGINE_INSTALL_PROGRESS: {
     args: [
       obj: {
         engineId: EngineId;

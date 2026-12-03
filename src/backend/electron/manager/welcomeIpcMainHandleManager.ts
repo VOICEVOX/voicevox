@@ -50,7 +50,7 @@ class WelcomeIpcMainHandleManager {
           immediate: true,
           callbacks: {
             onProgress: ({ progress }) => {
-              windowManager.ipc.UPDATE_ENGINE_DOWNLOAD_PROGRESS({
+              windowManager.ipc.UPDATE_ENGINE_INSTALL_PROGRESS({
                 engineId,
                 type: "install",
                 progress,
@@ -85,7 +85,7 @@ class WelcomeIpcMainHandleManager {
             onProgress: ({ type, progress }) => {
               if (Date.now() - lastUpdateTime > 100) {
                 lastUpdateTime = Date.now();
-                welcomeWindowManager.ipc.UPDATE_ENGINE_DOWNLOAD_PROGRESS({
+                welcomeWindowManager.ipc.UPDATE_ENGINE_INSTALL_PROGRESS({
                   engineId: obj.engineId,
                   progress,
                   type,
