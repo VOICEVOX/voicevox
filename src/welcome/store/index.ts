@@ -228,7 +228,6 @@ function createWelcomeStore() {
   const downloadAndInstallEngine = async (
     engineId: EngineId,
   ): Promise<"succeeded" | "failed"> => {
-    if (isEngineInstallationInProgress.value) throw new UnreachableError();
     const target = getSelectedRuntimeTarget(engineId);
     setEngineProgress(engineId, { type: "download", progress: 0 });
     try {
@@ -258,7 +257,6 @@ function createWelcomeStore() {
   };
 
   const installEngineFromLocalVvpp = async (engineId: EngineId) => {
-    if (isEngineInstallationInProgress.value) throw new UnreachableError();
     setEngineProgress(engineId, { type: "install", progress: 0 });
     try {
       if (await window.welcomeBackend.installEngineFromLocalVvpp(engineId)) {
