@@ -95,6 +95,7 @@ export class EngineAndVvppController {
 
       await this.vvppManager.install({ extractedEngineFiles, immediate });
     } catch (e) {
+      // TODO: ExtractedEngineFilesに[Symbol.asyncDispose]が実装されたら、using構文を使って自動的にcleanupするようにする
       if (extractedEngineFiles != undefined) {
         await extractedEngineFiles.cleanup();
       }
