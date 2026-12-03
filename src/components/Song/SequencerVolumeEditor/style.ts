@@ -1,5 +1,7 @@
+import { SEQUENCER_KEYS_WIDTH } from "@/song/viewHelper";
+
 export const VOLUME_EDITOR_LAYOUT = {
-  keyColumnWidthPx: 48,
+  keyColumnWidthPx: SEQUENCER_KEYS_WIDTH,
   tooltipMinWidthPx: 56,
   tooltipClampWidthPx: 80,
   tooltipHeightPx: 28,
