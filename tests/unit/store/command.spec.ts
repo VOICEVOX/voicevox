@@ -73,3 +73,20 @@ test("Undoでアクティブなテキスト欄が残っていれば、アクテ�
 
   expect(store.getters.ACTIVE_AUDIO_KEY).toBe(a);
 });
+
+test("Redoでアクティブなテキスト欄が消えたら、近くのテキスト欄がアクティブになる", async () => {
+  const a = AudioKey(uuid4());
+  const b = AudioKey(uuid4());
+  const c = AudioKey(uuid4());
+  await store.actions.COMMAND_SET_AUDIO_KEYS({ audioKeys: [a, b, c] });
+  await store.actions.COMMAND_SET_AUDIO_KEYS({ audioKeys: [a, b] });
+  await store.actions.UNDO({ editor: "talk" });
+  await store.actions.SET_ACTIVE_AUDIO_KEY({ audioKey: c });
+  await store.actions.SET_SELECTED_AUDIO_KEYS({ audioKeys: [c] });
+
+  await store.actions.REDO({ editor: "talk" });
+
+  expect(store.state.audioKeys).toEqual([a, b]);
+  expect(store.getters.ACTIVE_AUDIO_KEY).toBe(b);
+  expect(store.getters.SELECTED_AUDIO_KEYS).toEqual([b]);
+});
