@@ -116,6 +116,7 @@ const contextMenuData = computed<ContextMenuItemData[]>(() => {
 
 <style scoped lang="scss">
 @use "@/styles/v2/song-variables" as song-vars;
+@use "@/styles/v2/song-mixin" as song-mixin;
 
 .playhead-position {
   display: flex;
@@ -124,6 +125,10 @@ const contextMenuData = computed<ContextMenuItemData[]>(() => {
   font-size: 22px;
   font-variant-numeric: tabular-nums;
   color: var(--scheme-color-on-surface);
+}
+
+.playhead-position > div {
+  @include song-mixin.text-box-trim;
 }
 
 .millisec,
