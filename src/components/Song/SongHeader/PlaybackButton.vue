@@ -50,7 +50,7 @@ const label = computed(() => (props.playing ? "停止" : "再生"));
   @include song-mixin.focus-ring;
 
   .song-icon {
-    font-size: 24px;
+    font-size: 28px;
   }
 }
 </style>
