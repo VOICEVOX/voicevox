@@ -28,10 +28,6 @@
           :activeNoteId="activePhoneme?.noteId"
         />
       </template>
-      <SequencerPhonemeTimingToolPalette
-        :sequencerPhonemeTimingTool
-        @update:sequencerPhonemeTimingTool="setSequencerPhonemeTimingTool"
-      />
     </div>
   </div>
 </template>
@@ -41,7 +37,6 @@ import { computed, onMounted, onUnmounted, ref } from "vue";
 import SequencerParameterGrid from "./SequencerParameterGrid.vue";
 import SequencerPhonemeTimings from "./SequencerPhonemeTimings.vue";
 import SequencerNoteTimings from "./SequencerNoteTimings.vue";
-import SequencerPhonemeTimingToolPalette from "./SequencerPhonemeTimingToolPalette.vue";
 import { getPhonemeTimingLayout } from "./SequencerPhonemeTimingEditor/style";
 import {
   onMountedOrActivated,
@@ -60,20 +55,9 @@ import {
   computePhonemeTimingInfos,
   getPhraseInfosForTrack,
 } from "@/song/phonemeTimingEditorStateMachine/common";
-import type { PhonemeTimingEditTool } from "@/store/type";
 import { isOnCommandOrCtrlKeyDown } from "@/store/utility";
 
 const store = useStore();
-const sequencerPhonemeTimingTool = computed(
-  () => store.state.sequencerPhonemeTimingTool,
-);
-
-const setSequencerPhonemeTimingTool = (tool: PhonemeTimingEditTool) => {
-  void store.actions.SET_SEQUENCER_PHONEME_TIMING_TOOL({
-    sequencerPhonemeTimingTool: tool,
-  });
-};
-
 const props = defineProps<{
   viewportInfo: ViewportInfo;
 }>();
