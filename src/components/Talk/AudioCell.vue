@@ -122,6 +122,7 @@ import ContextMenu from "@/components/Menu/ContextMenu/Container.vue";
 import { useStore } from "@/store";
 import type { AudioKey, SplitTextWhenPasteType, Voice } from "@/type/preload";
 import { SelectionHelperForQInput } from "@/helpers/SelectionHelperForQInput";
+import { findNearestRemainingAudioKey } from "@/store/command";
 import { isOnCommandOrCtrlKeyDown } from "@/store/utility";
 import {
   useShiftKey,
@@ -464,35 +465,19 @@ const removeCell = async () => {
     willRemove.value = true;
 
     if (audioKeysToDelete.includes(props.audioKey)) {
-      // 選択するAudioKeyを決定する。
-      // - 削除ボタンが押されたAudioCellから開始
-      // - 残るAudioCellを上方向に探す
-      // - 上方向になかったら下方向に探す
-      // - なかったらエラー（Unreachable）
-      const startIndex = audioKeys.value.indexOf(props.audioKey);
-      let willNextFocusIndex = -1;
-      for (let i = startIndex; i >= 0; i--) {
-        if (!audioKeysToDelete.includes(audioKeys.value[i])) {
-          willNextFocusIndex = i;
-          break;
-        }
-      }
-      if (willNextFocusIndex === -1) {
-        for (let i = startIndex; i < audioKeys.value.length; i++) {
-          if (!audioKeysToDelete.includes(audioKeys.value[i])) {
-            willNextFocusIndex = i;
-            break;
-          }
-        }
-      }
-      if (willNextFocusIndex === -1) {
+      const nextAudioKey = findNearestRemainingAudioKey(
+        audioKeys.value,
+        props.audioKey,
+        audioKeys.value.filter(
+          (audioKey) => !audioKeysToDelete.includes(audioKey),
+        ),
+      );
+      if (nextAudioKey == undefined) {
         throw new Error(
           "次に選択するaudioKeyが見付かりませんでした（unreachable）",
         );
       }
-      emit("focusCell", {
-        audioKey: audioKeys.value[willNextFocusIndex],
-      });
+      emit("focusCell", { audioKey: nextAudioKey });
     }
 
     void store.actions.COMMAND_MULTI_REMOVE_AUDIO_ITEM({
