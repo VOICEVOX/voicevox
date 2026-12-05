@@ -53,3 +53,8 @@
   font-variant-numeric: tabular-nums;
   @include font-medium;
 }
+
+// 文字の上下には字形の外の余白がフォントごとに違う量あり、そのまま中央に置くと上下にずれて見えるので、大文字の上端とベースラインで切り詰める
+@mixin text-box-trim {
+  text-box: trim-both cap alphabetic;
+}

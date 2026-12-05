@@ -89,12 +89,14 @@ const open = defineModel<boolean>("open");
 
 .label {
   font-size: song-vars.$font-size-caption;
+  @include song-mixin.text-box-trim;
 }
 
 .value {
   color: var(--scheme-color-on-surface);
   font-size: song-vars.$font-size-control;
   font-variant-numeric: tabular-nums;
+  @include song-mixin.text-box-trim;
 }
 
 :deep(.song-select-content) {

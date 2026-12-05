@@ -31,6 +31,7 @@ defineProps<{
   cursor: pointer;
   @include song-mixin.state-layer;
   @include song-mixin.focus-ring;
+  @include song-mixin.text-box-trim;
   @include song-mixin.disabled;
 
   &[aria-pressed="true"] {
