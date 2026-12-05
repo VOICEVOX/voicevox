@@ -259,15 +259,21 @@ function createWelcomeStore() {
   const installEngineFromLocalVvpp = async (engineId: EngineId) => {
     setEngineProgress(engineId, { type: "install", progress: 0 });
     try {
-      if (await window.welcomeBackend.installEngineFromLocalVvpp(engineId)) {
-        await fetchCurrentEngineInfo(engineId);
-      }
+      await window.welcomeBackend.installEngineFromLocalVvpp(engineId);
     } catch (error) {
       window.welcomeBackend.logError("Local engine installation failed", error);
       await showErrorDialog("エンジンのインストールに失敗しました", error);
     } finally {
-      setEngineProgress(engineId, { type: "idle" });
-      void fetchCurrentEngineInfo(engineId);
+      try {
+        await fetchCurrentEngineInfo(engineId);
+      } catch (error) {
+        window.welcomeBackend.logError(
+          `Engine package ${engineId} current info refresh failed`,
+          error,
+        );
+      } finally {
+        setEngineProgress(engineId, { type: "idle" });
+      }
     }
   };
 
