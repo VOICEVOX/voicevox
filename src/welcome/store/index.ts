@@ -57,27 +57,19 @@ function createWelcomeStore() {
     type: "uninitialized",
   });
 
-  const isEngineInstallationInProgress = computed(() => {
-    const state = allEngineState.value;
-    return (
-      state.type === "loaded" &&
-      state.engineIds.some(
-        (engineId) => state.engineStates[engineId].progress.type !== "idle",
-      )
-    );
-  });
-
   const launchEditorState = computed<LaunchEditorState>(() => {
-    if (isEngineInstallationInProgress.value) {
-      return { enabled: false, reason: "エンジンをインストール中です。" };
-    }
-    if (
-      allEngineState.value.type === "uninitialized" ||
-      allEngineState.value.type === "loading"
-    ) {
+    const allEngineStateLoaded = allEngineState.value;
+    if (allEngineStateLoaded.type !== "loaded") {
       return { enabled: false, reason: "エンジンの情報を読み込み中です。" };
     }
-    const allEngineStateLoaded = allEngineState.value;
+    if (
+      allEngineStateLoaded.engineIds.some(
+        (engineId) =>
+          allEngineStateLoaded.engineStates[engineId].progress.type !== "idle",
+      )
+    ) {
+      return { enabled: false, reason: "エンジンをインストール中です。" };
+    }
     if (
       allEngineStateLoaded.engineIds.every((engineId) => {
         const currentInfo =
@@ -351,7 +343,6 @@ function createWelcomeStore() {
   };
 
   return {
-    isEngineInstallationInProgress,
     installEngineFromLocalVvpp,
     allEngineState,
     launchEditorState,

@@ -72,16 +72,13 @@
         />
         <BaseButton
           label="VVPPファイルからインストール"
-          :disabled="store.isEngineInstallationInProgress.value"
+          :disabled="engineState.progress.type !== 'idle'"
           @click="store.installEngineFromLocalVvpp(props.engineId)"
         />
         <BaseButton
           v-if="cardState.type === 'fetched'"
           :label="cardState.installationButton.label"
-          :disabled="
-            cardState.installationButton.disabled ||
-            store.isEngineInstallationInProgress.value
-          "
+          :disabled="cardState.installationButton.disabled"
           :variant="cardState.installationButton.variant"
           @click="handleDownloadAndInstallEngine"
         />
