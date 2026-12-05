@@ -27,10 +27,13 @@
     >
       {{ cardState.latestInfoMessage }}
     </div>
-    <div v-if="engineState.progress.type !== 'idle'" class="engine-progress">
+    <div
+      v-if="engineState.installState.type !== 'idle'"
+      class="engine-progress"
+    >
       <div class="engine-progress-label">
         {{
-          engineState.progress.type === "download"
+          engineState.installState.type === "download"
             ? "ダウンロード"
             : "インストール"
         }}
@@ -38,11 +41,11 @@
       <div class="engine-progress-bar">
         <div
           class="engine-progress-fill"
-          :style="{ width: `${engineState.progress.progress}%` }"
+          :style="{ width: `${engineState.installState.progress}%` }"
         ></div>
       </div>
       <div class="engine-progress-value">
-        {{ Math.floor(engineState.progress.progress) }}%
+        {{ Math.floor(engineState.installState.progress) }}%
       </div>
     </div>
     <EngineRuntimeTargetSelect
@@ -72,7 +75,7 @@
         />
         <BaseButton
           label="VVPPファイルからインストール"
-          :disabled="engineState.progress.type !== 'idle'"
+          :disabled="engineState.installState.type !== 'idle'"
           @click="store.installEngineFromLocalVvpp(props.engineId)"
         />
         <BaseButton
@@ -160,7 +163,7 @@ const cardState = computed<EngineCardState>(() => {
     engine.currentInfo,
     selectedRuntimeTargetInfo.packageInfo,
     hasJustCompletedInstallation.value,
-    engine.progress.type !== "idle",
+    engine.installState.type !== "idle",
   );
   const fetchedCardData = {
     availableRuntimeTargets,
@@ -168,7 +171,7 @@ const cardState = computed<EngineCardState>(() => {
     installationButton: display.installationButton,
   };
 
-  if (engine.progress.type === "idle") {
+  if (engine.installState.type === "idle") {
     return {
       ...fetchedCardData,
       type: "fetched",
@@ -180,7 +183,7 @@ const cardState = computed<EngineCardState>(() => {
   return {
     ...fetchedCardData,
     type: "fetched",
-    status: engine.progress.type,
+    status: engine.installState.type,
   };
 });
 
