@@ -15,10 +15,10 @@
 
 <script setup lang="ts">
 import { ref, computed } from "vue";
+import { useStore } from "@/store";
 import ContextMenu, {
   type ContextMenuItemData,
 } from "@/components/Menu/ContextMenu/Container.vue";
-import { useStore } from "@/store";
 import {
   getTimeSignaturePositions,
   type MeasuresBeats,
@@ -115,24 +115,21 @@ const contextMenuData = computed<ContextMenuItemData[]>(() => {
 </script>
 
 <style scoped lang="scss">
-@use "@/styles/v2/variables" as vars;
-@use "@/styles/colors" as colors;
+@use "@/styles/v2/song-variables" as song-vars;
 
 .playhead-position {
-  align-items: center;
   display: flex;
+  align-items: baseline;
   font-weight: 700;
-  font-size: 28px;
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
   color: var(--scheme-color-on-surface);
 }
 
-.millisec {
-  font-size: 16px;
-  margin: 10px 0 0 2px;
-}
-
+.millisec,
 .beats-fractional-part {
-  font-size: 16px;
-  margin: 10px 0 0 2px;
+  font-size: song-vars.$font-size-value;
+  font-weight: 500;
+  color: var(--scheme-color-song-on-surface-sub);
 }
 </style>

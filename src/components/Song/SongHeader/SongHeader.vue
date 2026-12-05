@@ -1,140 +1,124 @@
 <template>
-  <QToolbar class="song-toolbar">
-    <!-- configs for entire song -->
-    <div class="song-configs">
-      <QBtn
-        class="q-mr-sm"
-        :icon="isSidebarOpen ? 'menu_open' : 'menu'"
-        round
-        flat
-        @click="toggleSidebar"
-      />
+  <header class="song-header">
+    <div class="start">
+      <div class="sidebar-toggle">
+        <SongIconButton
+          :icon="isSidebarOpen ? 'menu_open' : 'menu'"
+          label="サイドバー"
+          @click="toggleSidebar"
+        />
+      </div>
       <SingerRow :trackId="selectedTrackId" />
-      <QInput
-        type="number"
-        :modelValue="currentBpm"
-        dense
-        hideBottomSpace
-        outlined
-        unelevated
-        label="テンポ"
-        class="song-tempo"
-        padding="0"
-        @change="setBpm"
-      />
-      <QField
-        hideBottomSpace
-        dense
-        class="song-time-signature-field"
-        label="拍子"
-        stackLabel
-        outlined
-      >
-        <template #control>
-          <div class="song-beats">
-            <QSelect
-              :modelValue="currentTimeSignature.beats"
-              :options="beatsOptions"
-              hideBottomSpace
-              hideDropdownIcon
-              dense
-              userInputs
-              unelevated
-              optionsDense
-              transitionShow="none"
-              transitionHide="none"
-              class="song-time-signature beats"
-              @update:modelValue="setBeats"
-            />
-            <div class="song-beats-separator">/</div>
-            <QSelect
-              :modelValue="currentTimeSignature.beatType"
-              :options="beatTypeOptions"
-              hideBottomSpace
-              hideDropdownIcon
-              dense
-              userInputs
-              unelevated
-              optionsDense
-              transitionShow="none"
-              transitionHide="none"
-              class="song-time-signature beat-type"
-              @update:modelValue="setBeatType"
-            />
-          </div>
-        </template>
-      </QField>
     </div>
-    <!-- player -->
-    <div class="song-player">
-      <QBtn
-        flat
-        round
-        class="song-transport-button"
-        icon="skip_previous"
-        @click="goToZero"
-      />
-      <QBtn
-        v-if="!nowPlaying"
-        round
-        class="song-playback-button song-playback-play"
-        icon="play_arrow"
-        @click="play"
-      />
-      <QBtn
-        v-else
-        round
-        class="song-playback-button song-playback-stop"
-        icon="stop"
-        @click="stop"
-      />
-      <QBtn
-        flat
-        round
-        size="sm"
-        class="song-playback-button song-playback-loop"
-        :class="{ 'song-playback-loop-enabled': isLoopEnabled }"
-        icon="loop"
-        @click="toggleLoop"
-      />
-      <PlayheadPositionDisplay class="song-playhead-position" />
+    <div class="center">
+      <PlayheadPositionDisplay class="playhead-position" />
+      <div class="transport">
+        <SongIconButton icon="skip_previous" label="先頭へ" @click="goToZero" />
+        <PlaybackButton
+          :playing="nowPlaying"
+          @click="nowPlaying ? stop() : play()"
+        />
+        <SongIconButton
+          icon="repeat"
+          label="ループ"
+          variant="primary"
+          :pressed="isLoopEnabled"
+          @click="toggleLoop"
+        />
+      </div>
+      <div class="song-settings">
+        <div ref="tempo" class="tempo">
+          <SongNumberInput
+            v-if="isEditingTempo"
+            :modelValue="currentBpm"
+            label="テンポ"
+            :min="MIN_BPM"
+            @update:modelValue="setBpm"
+            @focusout="onTempoFocusout"
+            @keydown.enter="onTempoEnter"
+            @keydown.esc="isEditingTempo = false"
+          />
+          <SongTooltip v-else label="テンポ">
+            <button
+              type="button"
+              class="tempo-button"
+              aria-label="テンポ"
+              @click="startEditingTempo"
+            >
+              <SongIcon name="music_note" size="small" filled />
+              {{ currentBpm }}
+            </button>
+          </SongTooltip>
+        </div>
+        <div class="time-signature">
+          <SongSelect
+            class="time-signature-select"
+            :modelValue="currentTimeSignature.beats"
+            aria-label="拍子の分子"
+            @update:modelValue="setBeats"
+          >
+            <SongSelectItem
+              v-for="beats in beatsOptions"
+              :key="beats"
+              :label="String(beats)"
+              :value="beats"
+            />
+          </SongSelect>
+          <span class="time-signature-separator">/</span>
+          <SongSelect
+            class="time-signature-select"
+            :modelValue="currentTimeSignature.beatType"
+            aria-label="拍子の分母"
+            @update:modelValue="setBeatType"
+          >
+            <SongSelectItem
+              v-for="beatType in BEAT_TYPES"
+              :key="beatType"
+              :label="String(beatType)"
+              :value="beatType"
+            />
+          </SongSelect>
+        </div>
+      </div>
     </div>
-    <!-- settings for edit controls -->
-    <div class="song-controls">
-      <QBtn
-        flat
-        dense
-        round
-        class="song-undo-button"
-        :disable="!canUndo"
+    <div class="end">
+      <SongIconButton
+        icon="undo"
+        label="元に戻す"
+        :disabled="!canUndo"
         @click="undo"
-      >
-        <QIcon name="undo" size="24px" />
-      </QBtn>
-      <QBtn
-        flat
-        dense
-        round
-        class="song-redo-button"
-        :disable="!canRedo"
+      />
+      <SongIconButton
+        icon="redo"
+        label="やり直す"
+        :disabled="!canRedo"
         @click="redo"
-      >
-        <QIcon name="redo" size="24px" />
-      </QBtn>
-      <QIcon name="volume_up" size="xs" class="song-volume-icon" />
-      <QSlider v-model.number="volume" trackSize="2px" class="song-volume" />
+      />
+      <div class="master-volume">
+        <SongIcon name="volume_up" filled />
+        <SongSlider v-model="volume" label="全体の音量" />
+      </div>
     </div>
-  </QToolbar>
+  </header>
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, nextTick, ref, useTemplateRef } from "vue";
 import PlayheadPositionDisplay from "../PlayheadPositionDisplay.vue";
 import SingerRow from "../TrackCard/SingerRow.vue";
+import PlaybackButton from "./PlaybackButton.vue";
 import { useStore } from "@/store";
+import SongIcon from "@/components/SongBase/SongIcon.vue";
+import SongIconButton from "@/components/SongBase/SongIconButton.vue";
+import SongNumberInput from "@/components/SongBase/SongNumberInput.vue";
+import SongSelect from "@/components/SongBase/SongSelect.vue";
+import SongSelectItem from "@/components/SongBase/SongSelectItem.vue";
+import SongSlider from "@/components/SongBase/SongSlider.vue";
+import SongTooltip from "@/components/SongBase/SongTooltip.vue";
 
 import {
   BEAT_TYPES,
+  MIN_BPM,
   getMeasureDuration,
   getNoteDuration,
   getTimeSignaturePositions,
@@ -142,6 +126,7 @@ import {
   isValidBeatType,
   isValidBpm,
 } from "@/song/music";
+import { SEQUENCER_KEYS_WIDTH } from "@/song/viewHelper";
 import { useHotkeyManager } from "@/plugins/hotkeyPlugin";
 import { UnreachableError } from "@/type/utility";
 
@@ -212,17 +197,7 @@ const snapTicks = computed(() => {
   return getNoteDuration(store.state.sequencerSnapType, tpqn.value);
 });
 
-const beatsOptions = computed(() => {
-  return Array.from({ length: 32 }, (_, i) => ({
-    label: (i + 1).toString(),
-    value: i + 1,
-  }));
-});
-
-const beatTypeOptions = BEAT_TYPES.map((beatType) => ({
-  label: beatType.toString(),
-  value: beatType,
-}));
+const beatsOptions = Array.from({ length: 32 }, (_, i) => i + 1);
 
 const currentTimeSignature = computed(() => {
   const maybeTimeSignature = timeSignatures.value.findLast(
@@ -234,36 +209,35 @@ const currentTimeSignature = computed(() => {
   return maybeTimeSignature;
 });
 
-const setBeats = (beats: { label: string; value: number }) => {
-  if (!isValidBeats(beats.value)) {
+const setBeats = (beats: number | undefined) => {
+  if (beats == undefined || !isValidBeats(beats)) {
     return;
   }
 
   void store.actions.COMMAND_SET_TIME_SIGNATURE({
     timeSignature: {
       measureNumber: currentTimeSignature.value.measureNumber,
-      beats: beats.value,
+      beats,
       beatType: currentTimeSignature.value.beatType,
     },
   });
 };
 
-const setBeatType = (beatType: { label: string; value: number }) => {
-  if (!isValidBeatType(beatType.value)) {
+const setBeatType = (beatType: number | undefined) => {
+  if (beatType == undefined || !isValidBeatType(beatType)) {
     return;
   }
   void store.actions.COMMAND_SET_TIME_SIGNATURE({
     timeSignature: {
       measureNumber: currentTimeSignature.value.measureNumber,
       beats: currentTimeSignature.value.beats,
-      beatType: beatType.value,
+      beatType,
     },
   });
 };
 
-const setBpm = (bpm: string | number | null) => {
-  const bpmValue = Number(bpm);
-  if (!isValidBpm(bpmValue)) {
+const setBpm = (bpm: number) => {
+  if (!isValidBpm(bpm)) {
     return;
   }
   const position = tempos.value.findLast(
@@ -275,9 +249,38 @@ const setBpm = (bpm: string | number | null) => {
   void store.actions.COMMAND_SET_TEMPO({
     tempo: {
       position,
-      bpm: bpmValue,
+      bpm,
     },
   });
+};
+
+const tempoElement = useTemplateRef<HTMLElement>("tempo");
+const isEditingTempo = ref(false);
+
+const startEditingTempo = async () => {
+  isEditingTempo.value = true;
+  await nextTick();
+  const input = tempoElement.value?.querySelector("input");
+  input?.focus();
+  input?.select();
+};
+
+// Enterでは値を確定してから閉じたいので、フォーカスを外してchangeを起こす
+const onTempoEnter = (event: KeyboardEvent) => {
+  if (event.target instanceof HTMLInputElement) {
+    event.target.blur();
+  }
+};
+
+const onTempoFocusout = (event: FocusEvent) => {
+  if (
+    event.currentTarget instanceof Node &&
+    event.relatedTarget instanceof Node &&
+    event.currentTarget.contains(event.relatedTarget)
+  ) {
+    return;
+  }
+  isEditingTempo.value = false;
 };
 
 const currentBpm = computed(() => {
@@ -373,245 +376,147 @@ const volume = computed({
 </script>
 
 <style scoped lang="scss">
-@use "@/styles/v2/variables" as vars;
-@use "@/styles/colors" as colors;
+@use "@/styles/v2/song-variables" as song-vars;
+@use "@/styles/v2/song-mixin" as song-mixin;
 
-// テキストフィールドのデフォルト
-:deep(.q-field__native) {
+.song-header {
+  $border-width: 1px;
+
+  container: song-header / inline-size;
+  display: grid;
+  // 左右の列は中身より狭くなれるようにし、再生ボタンを常にヘッダーの中央に置く
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: song-vars.$space-16;
+  height: calc(64px + #{$border-width});
+  border-bottom: $border-width solid var(--scheme-color-song-divider);
+  background-color: var(--scheme-color-surface-container-highest);
   color: var(--scheme-color-on-surface);
-  text-align: center;
-  font-size: 14px;
-  font-weight: 400;
 }
 
-/* QInput のアウトラインをoutline-variantにする */
-:deep(.q-input .q-field__control:before, .q-select .q-field__control:before) {
-  border: 1px solid var(--scheme-color-outline-variant);
-}
-
-:deep(.q-field--outlined .q-field__control) {
-  padding-right: 8px;
-  padding-left: 8px;
-}
-
-// ラベルのフォントサイズを小さくする()
-:deep(.q-input .q-field__label, .q-select .q-field__label) {
-  font-size: 12px;
-  color: var(--scheme-color-on-surface-variant);
-}
-
-// 数字入力のテキストフィールド
-:deep(.q-field__native[type="number"]) {
-  &::-webkit-inner-spin-button,
-  &::-webkit-outer-spin-button {
-    cursor: pointer;
-  }
-
-  // スピンボタンのホバー状態
-  &:hover::-webkit-inner-spin-button,
-  &:hover::-webkit-outer-spin-button {
-    background: var(--scheme-color-surface-container-highest);
-  }
-
-  // スピンボタンのアクティブ状態
-  &:active::-webkit-inner-spin-button,
-  &:active::-webkit-outer-spin-button {
-    background: var(--scheme-color-surface-container-low);
-  }
-}
-
-:deep(
-  .q-input .q-field__control:hover:before,
-  .q-select .q-field__control:hover:before
-) {
-  border: 1px solid var(--scheme-color-outline);
-}
-
-// オプションメニュー全体の背景色
-:deep(.q-menu) {
-  background: var(--scheme-color-surface-container);
-}
-
-// TODO: アクティブ色が効かないので修正したい
-:deep(.q-menu .q-item--active) {
-  //background-color: var(--scheme-color-secondary-container);
-  color: var(--scheme-color-primary);
-}
-
-.song-toolbar {
-  background: var(--scheme-color-song-toolbar-container);
-  align-items: center;
+.start,
+.end,
+.transport,
+.song-settings,
+.time-signature,
+.master-volume {
   display: flex;
-  justify-content: space-between;
-  min-height: 64px;
-  padding: 8px 12px 8px 8px;
-  width: 100%;
-  letter-spacing: 0.01em;
+  align-items: center;
 }
 
-.song-configs {
-  align-items: center;
+.start,
+.end {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.start {
+  justify-self: start;
+}
+
+.sidebar-toggle {
   display: flex;
-  flex: 1;
-}
-
-.song-player {
-  align-items: center;
   justify-content: center;
-  display: flex;
-  flex: 1;
+  width: v-bind("`${SEQUENCER_KEYS_WIDTH}px`");
 }
 
-.song-tempo {
-  margin-left: 16px;
-  margin-right: 4px;
-  width: 60px;
+.center {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  column-gap: song-vars.$space-16;
 }
 
-.song-time-signature-field {
-  height: 40px;
-
-  :deep(.q-field__control) {
-    height: 40px;
-    padding: 0 2px;
-  }
-
-  :deep(.q-field__label) {
-    font-size: 9px;
-    top: 5.5px;
-    margin-left: 6px;
-    transform: translateY(0) !important;
-    color: var(--scheme-color-on-surface-variant);
-    opacity: 0.9;
-  }
-
-  :deep(.q-field__control:before) {
-    border-color: var(--scheme-color-outline-variant);
-  }
-
-  :deep(.q-field__control:hover:before) {
-    border-color: var(--scheme-color-outline);
-  }
+.playhead-position {
+  justify-self: end;
 }
 
-.song-time-signature.beats {
-  :deep(.q-field__control) {
-    padding: 0 4px 0 8px;
-  }
+.transport {
+  gap: song-vars.$space-8;
 }
 
-.song-time-signature.beat-type {
-  :deep(.q-field__control) {
-    padding: 0 8px 0 4px;
-  }
+.song-settings {
+  justify-self: start;
+  gap: song-vars.$space-2;
+  // テンポのボタンの余白の分だけ左に寄せ、時刻側と見た目の間隔を揃える
+  margin-left: calc(-1 * #{song-vars.$space-6});
 }
 
-.song-beats {
+.tempo-button {
   display: flex;
   align-items: center;
-  height: 40px;
-  margin-top: -14px;
+  gap: song-vars.$space-4;
+  height: song-vars.$size-control;
+  padding: 0 song-vars.$space-6;
+  border: none;
+  border-radius: song-vars.$radius-6;
+  background-color: transparent;
+  cursor: text;
+  @include song-mixin.value-text;
+  @include song-mixin.state-layer;
+  @include song-mixin.focus-ring;
 
-  &:deep(.q-field__control:before) {
-    border: 1px solid transparent;
-  }
-
-  &:deep(.q-field__control) {
-    background: transparent;
-    padding: 0 4px;
-  }
-
-  &:deep(.q-field__control:hover:before) {
-    border-color: transparent;
-  }
-}
-
-.song-beats-separator {
-  font-weight: 400;
-  color: var(--scheme-color-outline);
-  pointer-events: none;
-  transform: translateY(6px);
-}
-
-.song-transport-button {
-  color: var(--scheme-color-on-surface-variant);
-  margin-right: 0.25rem;
-}
-
-.song-playback-button {
-  background: var(--scheme-color-song-playback-button-container);
-  color: var(--scheme-color-song-on-playback-button-container);
-  &:before {
-    box-shadow: none;
-  }
-
-  &.song-playback-play .q-btn__wrapper .q-icon {
-    transform: translateX(-0.5px);
-  }
-
-  &.song-playback-stop .q-btn__wrapper .q-icon {
-    transform: translateX(-0.5px);
+  .song-icon {
+    color: var(--scheme-color-song-on-surface-sub);
   }
 }
 
-.song-playback-loop {
-  margin-left: 8px;
-  color: var(--scheme-color-on-surface-variant);
-  background: transparent;
+.time-signature :deep(.time-signature-select) {
+  height: song-vars.$size-control;
+  padding: 0 song-vars.$space-4;
+  border-radius: song-vars.$radius-6;
 
-  &-enabled {
-    color: var(--scheme-color-primary);
-    background: var(--scheme-color-secondary-container);
+  .value {
+    @include song-mixin.value-text;
+  }
+
+  .song-icon {
+    display: none;
   }
 }
 
-.song-playhead-position {
-  margin-left: 16px;
+.time-signature-separator {
+  color: var(--scheme-color-song-on-surface-sub);
 }
 
-.song-controls {
-  align-items: center;
-  justify-content: flex-end;
-  display: flex;
-  flex: 1;
+.end {
+  justify-self: end;
+  gap: song-vars.$space-2;
+  padding-right: song-vars.$space-12;
 }
 
-.song-undo-button {
-  margin-left: 24px;
-}
+.master-volume {
+  gap: song-vars.$space-8;
+  margin-left: song-vars.$space-8;
+  color: var(--scheme-color-song-on-surface-sub);
 
-.song-undo-button,
-.song-redo-button {
-  color: var(--scheme-color-on-surface-variant);
-  width: 40px;
-  height: 40px;
-  &.disabled {
-    opacity: 0.38 !important;
-  }
-}
-.song-redo-button {
-  margin-right: 8px;
-}
-
-.song-volume-icon {
-  margin-right: 8px;
-
-  :deep() {
-    color: var(--scheme-color-outline);
+  .song-slider {
+    width: 72px;
   }
 }
 
-.song-volume {
-  margin-right: 16px;
-  width: 72px;
+// 幅が足りないときは、中央の再生ボタンに重ならないよう、優先度の低いものから隠す
+@container song-header (max-width: 1080px) {
+  .start :deep(.settings-zone) {
+    display: none;
+  }
+}
 
-  :deep(.q-slider__track) {
-    background-color: var(--scheme-color-surface-variant);
-    color: var(--scheme-color-primary-fixed-dim);
+@container song-header (max-width: 840px) {
+  .start :deep(.singer-zone) {
+    width: auto;
   }
 
-  :deep(.q-slider__thumb) {
-    color: var(--scheme-color-primary-fixed-dim);
+  .start :deep(.singer-info),
+  .master-volume {
+    display: none;
+  }
+}
+
+@container song-header (max-width: 620px) {
+  .playhead-position,
+  .song-settings {
+    display: none;
   }
 }
 </style>
