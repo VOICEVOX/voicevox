@@ -82,18 +82,20 @@
       </div>
     </div>
     <div class="end">
-      <SongIconButton
-        icon="undo"
-        label="元に戻す"
-        :disabled="!canUndo"
-        @click="undo"
-      />
-      <SongIconButton
-        icon="redo"
-        label="やり直す"
-        :disabled="!canRedo"
-        @click="redo"
-      />
+      <div class="history">
+        <SongIconButton
+          icon="undo"
+          label="元に戻す"
+          :disabled="!canUndo"
+          @click="undo"
+        />
+        <SongIconButton
+          icon="redo"
+          label="やり直す"
+          :disabled="!canRedo"
+          @click="redo"
+        />
+      </div>
       <div class="master-volume">
         <SongIcon name="volume_up" filled />
         <SongSlider v-model="volume" label="全体の音量" />
@@ -485,6 +487,16 @@ const volume = computed({
   justify-content: flex-end;
   gap: song-vars.$space-2;
   padding-right: song-vars.$space-12;
+}
+
+.history {
+  display: flex;
+  gap: song-vars.$space-2;
+
+  // 矢印の重さが下側の線に寄っていて、中央に置くと下にずれて見えるので、少し上に寄せる
+  :deep(.song-icon) {
+    transform: translateY(-1px);
+  }
 }
 
 .master-volume {
