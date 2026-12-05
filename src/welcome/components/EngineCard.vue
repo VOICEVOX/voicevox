@@ -27,21 +27,22 @@
     >
       {{ cardState.latestInfoMessage }}
     </div>
-    <div
-      v-if="cardState.type === 'fetched' && cardState.status !== 'idle'"
-      class="engine-progress"
-    >
+    <div v-if="engineState.progress.type !== 'idle'" class="engine-progress">
       <div class="engine-progress-label">
-        {{ cardState.status === "download" ? "ダウンロード" : "インストール" }}
+        {{
+          engineState.progress.type === "download"
+            ? "ダウンロード"
+            : "インストール"
+        }}
       </div>
       <div class="engine-progress-bar">
         <div
           class="engine-progress-fill"
-          :style="{ width: `${cardState.progress}%` }"
+          :style="{ width: `${engineState.progress.progress}%` }"
         ></div>
       </div>
       <div class="engine-progress-value">
-        {{ Math.floor(cardState.progress) }}%
+        {{ Math.floor(engineState.progress.progress) }}%
       </div>
     </div>
     <EngineRuntimeTargetSelect
@@ -52,7 +53,7 @@
       :disabled="cardState.status !== 'idle'"
       @update:modelValue="handleRuntimeTargetChange"
     />
-    <div v-if="cardState.type !== 'loading'" class="engine-actions">
+    <div class="engine-actions">
       <div v-if="cardState.type === 'fetchError'" class="engine-fetch-error">
         最新情報の取得に失敗しました。
       </div>
@@ -70,11 +71,19 @@
           @click="store.fetchEngineLatestInfo(props.engineId)"
         />
         <BaseButton
+          label="VVPPファイルからインストール"
+          :disabled="store.isEngineInstallationInProgress.value"
+          @click="store.installEngineFromLocalVvpp(props.engineId)"
+        />
+        <BaseButton
           v-if="cardState.type === 'fetched'"
           :label="cardState.installationButton.label"
-          :disabled="cardState.installationButton.disabled"
+          :disabled="
+            cardState.installationButton.disabled ||
+            store.isEngineInstallationInProgress.value
+          "
           :variant="cardState.installationButton.variant"
-          @click="handleInstallEngine"
+          @click="handleDownloadAndInstallEngine"
         />
       </div>
     </div>
@@ -116,7 +125,7 @@ type EngineCardState =
       installationButton: InstallationButton;
     } & (
       | { status: "idle"; latestInfoMessage: string }
-      | { status: "download" | "install"; progress: number }
+      | { status: "download" | "install" }
     ))
   | { type: "fetchError"; error: unknown };
 
@@ -154,7 +163,7 @@ const cardState = computed<EngineCardState>(() => {
     engine.currentInfo,
     selectedRuntimeTargetInfo.packageInfo,
     hasJustCompletedInstallation.value,
-    latestInfo.progress.type !== "idle",
+    engine.progress.type !== "idle",
   );
   const fetchedCardData = {
     availableRuntimeTargets,
@@ -162,7 +171,7 @@ const cardState = computed<EngineCardState>(() => {
     installationButton: display.installationButton,
   };
 
-  if (latestInfo.progress.type === "idle") {
+  if (engine.progress.type === "idle") {
     return {
       ...fetchedCardData,
       type: "fetched",
@@ -174,8 +183,7 @@ const cardState = computed<EngineCardState>(() => {
   return {
     ...fetchedCardData,
     type: "fetched",
-    status: latestInfo.progress.type,
-    progress: latestInfo.progress.progress,
+    status: engine.progress.type,
   };
 });
 
@@ -209,6 +217,16 @@ function createInstallationCardDisplay(
       latestInfoMessage: `最新バージョン ${latestVersion} にアップデートできます。`,
     };
   }
+  if (semver.gt(currentInfo.installedVersion, latestVersion)) {
+    return {
+      installationButton: {
+        label: `ダウングレード（${humanReadableSize}）`,
+        variant: "default",
+        disabled: isBusy,
+      },
+      latestInfoMessage: `最新バージョン ${latestVersion} よりも新しいバージョン ${currentInfo.installedVersion} がインストールされています。`,
+    };
+  }
   if (hasJustCompletedInstallation) {
     return {
       installationButton: {
@@ -238,8 +256,8 @@ const handleRuntimeTargetChange = (value: RuntimeTarget) => {
   hasJustCompletedInstallation.value = false;
 };
 
-const handleInstallEngine = async () => {
-  const result = await store.installEngine(props.engineId);
+const handleDownloadAndInstallEngine = async () => {
+  const result = await store.downloadAndInstallEngine(props.engineId);
   hasJustCompletedInstallation.value = result === "succeeded";
 };
 </script>
@@ -333,6 +351,7 @@ const handleInstallEngine = async () => {
 .engine-action-buttons {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: vars.$gap-1;
 }
 

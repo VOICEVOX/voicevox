@@ -7,6 +7,7 @@ import { getRuntimeInfoManager } from "./manager/RuntimeInfoManager";
 import { getVvppManager } from "./manager/vvppManager";
 import { getMainWindowManager } from "./manager/windowManager/main";
 import { MultiDownloader } from "./multiDownloader";
+import type { ExtractedEngineFiles } from "./ExtractedEngineFiles";
 import {
   type EngineId,
   type EngineInfo,
@@ -60,20 +61,29 @@ export class EngineAndVvppController {
   async installVvppEngine(params: {
     vvppPath: string;
     asDefaultVvppEngine: boolean;
+    expectedEngineId?: EngineId;
     immediate: boolean;
     callbacks?: { onProgress?: ProgressCallback };
   }) {
     const { vvppPath, asDefaultVvppEngine, immediate, callbacks } = params;
 
+    let extractedEngineFiles: ExtractedEngineFiles | undefined = undefined;
     try {
-      const extractedEngineFiles = await this.vvppManager.extract(
+      extractedEngineFiles = await this.vvppManager.extract(
         vvppPath,
         callbacks,
       );
 
-      const isDefaultEngine = this.engineInfoManager.isDefaultEngine(
-        extractedEngineFiles.getManifest().uuid,
-      );
+      const engineId = extractedEngineFiles.getManifest().uuid;
+      if (
+        params.expectedEngineId != undefined &&
+        engineId !== params.expectedEngineId
+      ) {
+        throw new DisplayableError(
+          "選択したVVPPファイルのエンジンIDがこのエンジンのIDと一致しません。",
+        );
+      }
+      const isDefaultEngine = this.engineInfoManager.isDefaultEngine(engineId);
       if (asDefaultVvppEngine && !isDefaultEngine) {
         throw new DisplayableError("これはデフォルトエンジンではありません。");
       }
@@ -85,6 +95,10 @@ export class EngineAndVvppController {
 
       await this.vvppManager.install({ extractedEngineFiles, immediate });
     } catch (e) {
+      // TODO: ExtractedEngineFilesに[Symbol.asyncDispose]が実装されたら、using構文を使って自動的にcleanupするようにする
+      if (extractedEngineFiles != undefined) {
+        await extractedEngineFiles.cleanup();
+      }
       throw new DisplayableError(
         `${vvppPath} をインストールできませんでした。`,
         { cause: e },
@@ -108,7 +122,7 @@ export class EngineAndVvppController {
     reloadCallback?: () => void; // 再読み込みが必要な場合のコールバック
   }) {
     const windowManager = getMainWindowManager();
-    const result = windowManager.showMessageBoxSync({
+    const result = await windowManager.showMessageBox({
       type: "warning",
       title: "エンジン追加の確認",
       message: `この操作はコンピュータに損害を与える可能性があります。エンジンの配布元が信頼できない場合は追加しないでください。`,
@@ -116,7 +130,7 @@ export class EngineAndVvppController {
       noLink: true,
       cancelId: 1,
     });
-    if (result == 1) {
+    if (result.response !== 0) {
       return;
     }
 
