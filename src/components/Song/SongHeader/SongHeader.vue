@@ -45,7 +45,7 @@
               aria-label="テンポ"
               @click="startEditingTempo"
             >
-              <SongIcon name="music_note" size="small" filled />
+              <SongIcon name="music_note" filled />
               {{ currentBpm }}
             </button>
           </SongTooltip>
