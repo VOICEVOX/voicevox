@@ -68,11 +68,9 @@ const tooltipStyle = computed(() => {
 </script>
 
 <style scoped lang="scss">
-@use "@/styles/v2/variables" as vars;
-
 .volume-value-tooltip {
   position: absolute;
-  z-index: calc(#{vars.$z-index-song-tool-palette} + 1);
+  z-index: 3;
   box-sizing: border-box;
   min-width: v-bind("`${VOLUME_EDITOR_LAYOUT.tooltipMinWidthPx}px`");
   height: v-bind("`${VOLUME_EDITOR_LAYOUT.tooltipHeightPx}px`");
