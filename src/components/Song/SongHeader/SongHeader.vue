@@ -444,7 +444,7 @@ const volume = computed({
 .tempo-button {
   display: flex;
   align-items: center;
-  gap: song-vars.$space-4;
+  gap: song-vars.$space-2;
   height: song-vars.$size-control;
   padding: 0 song-vars.$space-6;
   border: none;
