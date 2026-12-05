@@ -384,14 +384,16 @@ const volume = computed({
 
   container: song-header / inline-size;
   display: grid;
-  // 左右の列は中身より狭くなれるようにし、再生ボタンを常にヘッダーの中央に置く
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  // 左右列の幅によらず、中央列がヘッダー全体の中央になるようにする
+  // 溢れた場合は、左列と中央列をなるべく残したまま、右列から見切れていく
+  grid-template-columns: minmax(max-content, 1fr) auto minmax(0, 1fr);
   align-items: center;
   column-gap: song-vars.$space-16;
   height: calc(64px + #{$border-width});
   border-bottom: $border-width solid var(--scheme-color-song-divider);
   background-color: var(--scheme-color-surface-container-highest);
   color: var(--scheme-color-on-surface);
+  overflow: hidden;
 }
 
 .start,
@@ -404,14 +406,9 @@ const volume = computed({
   align-items: center;
 }
 
-.start,
 .end {
   min-width: 0;
   overflow: hidden;
-}
-
-.start {
-  justify-self: start;
 }
 
 .sidebar-toggle {
@@ -480,7 +477,7 @@ const volume = computed({
 }
 
 .end {
-  justify-self: end;
+  justify-content: flex-end;
   gap: song-vars.$space-2;
   padding-right: song-vars.$space-12;
 }
@@ -495,19 +492,8 @@ const volume = computed({
   }
 }
 
-// 幅が足りないときは、中央の再生ボタンに重ならないよう、優先度の低いものから隠す
-@container song-header (max-width: 1080px) {
-  .start :deep(.settings-zone) {
-    display: none;
-  }
-}
-
+// 幅が足りないときは、優先度の低いものから隠す
 @container song-header (max-width: 840px) {
-  .start :deep(.singer-zone) {
-    width: auto;
-  }
-
-  .start :deep(.singer-info),
   .master-volume {
     display: none;
   }
