@@ -249,16 +249,8 @@ function createWelcomeStore() {
       window.welcomeBackend.logError("Local engine installation failed", error);
       await showErrorDialog("エンジンのインストールに失敗しました", error);
     } finally {
-      try {
-        await fetchCurrentEngineInfo(engineId);
-      } catch (error) {
-        window.welcomeBackend.logError(
-          `Engine package ${engineId} current info refresh failed`,
-          error,
-        );
-      } finally {
-        setEngineInstallState(engineId, { type: "idle" });
-      }
+      setEngineInstallState(engineId, { type: "idle" });
+      void fetchCurrentEngineInfo(engineId);
     }
   };
 
