@@ -369,7 +369,8 @@ const toggleLoop = async () => {
 
 const volume = computed({
   get() {
-    return store.state.volume * 100;
+    // 0.56 * 100 が 56.00000000000001 になるような誤差を表示に出さないよう、整数に丸める
+    return Math.round(store.state.volume * 100);
   },
   set(value: number) {
     void store.actions.SET_VOLUME({ volume: value / 100 });
