@@ -52,6 +52,7 @@ import { useStore } from "@/store";
 import {
   getXInBorderBox,
   getYInBorderBox,
+  SEQUENCER_KEYS_WIDTH,
   type ViewportInfo,
 } from "@/song/viewHelper";
 import { assertNonNullable } from "@/type/utility";
@@ -293,7 +294,7 @@ onUnmountedOrDeactivated(() => {
   overflow: hidden;
 
   display: grid;
-  grid-template-columns: 48px 1fr;
+  grid-template-columns: v-bind("`${SEQUENCER_KEYS_WIDTH}px`") 1fr;
 }
 
 .axis-area {

@@ -36,6 +36,11 @@ if (isDevelopment && !isTest) {
   app.commandLine.appendSwitch("remote-debugging-port", "9222");
 }
 
+if (isMac) {
+  // NOTE: macOSではコマンドラインスイッチで無効化しないと実際に使用していなくても位置情報サービスに表示される
+  app.commandLine.appendSwitch("disable-geolocation");
+}
+
 let suffix = "";
 if (isTest) {
   suffix = "-test";
@@ -174,7 +179,19 @@ void app.whenReady().then(() => {
           parsedUrl.protocol === "app:" &&
           parsedRequestingUrl.protocol === "app:";
       }
-      return callback(isAllowedResource);
+      if (!isAllowedResource) {
+        return callback(false);
+      }
+      let isAllowedPermission = true;
+      switch (permission) {
+        case "geolocation":
+        case "geolocation-approximate":
+          // NOTE: macOSは`disable-geolocation`コマンドラインスイッチでも無効化している
+          log.error("Geolocation APIは無効です。");
+          isAllowedPermission = false;
+          break;
+      }
+      return callback(isAllowedPermission);
     },
   );
 });
