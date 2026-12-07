@@ -16,6 +16,7 @@ import {
   type MinimumEngineManifestType,
 } from "@/type/preload";
 import { DisplayableError } from "@/helpers/errorHelper";
+import { isWindows } from "@/helpers/platform";
 import type { ProgressCallback } from "@/helpers/progressHelper";
 import { createLogger } from "@/helpers/log";
 import { assertNonNullable } from "@/type/utility";
@@ -127,8 +128,16 @@ export class VvppFileExtractor {
     const manifest = await this.readManifest();
     const [command] = shlex.split(manifest.command);
     const commandPath = path.resolve(this.outputDir, command);
-    const existsCommand = await fs.promises
-      .access(commandPath)
+    const commandPathsArray = [commandPath];
+    if (isWindows) {
+      const pathExt = process.env.PATHEXT ?? "";
+      for (const ext of pathExt.split(";")) {
+        commandPathsArray.push(commandPath + ext);
+      }
+    }
+    const existsCommand = await Promise.any(
+      commandPathsArray.map((command) => fs.promises.access(command)),
+    )
       .then(() => true)
       .catch(() => false);
     if (!existsCommand || !isPathWithinDirectory(this.outputDir, commandPath)) {
