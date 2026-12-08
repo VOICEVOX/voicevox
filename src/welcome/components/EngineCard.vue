@@ -48,44 +48,70 @@
         {{ Math.floor(engineState.installState.progress) }}%
       </div>
     </div>
-    <EngineRuntimeTargetSelect
-      v-if="cardState.type === 'fetched'"
-      :engineId="props.engineId"
-      :availableRuntimeTargets="cardState.availableRuntimeTargets"
-      :modelValue="cardState.selectedRuntimeTarget"
-      :disabled="cardState.status !== 'idle'"
-      @update:modelValue="handleRuntimeTargetChange"
-    />
-    <div class="engine-actions">
-      <div v-if="cardState.type === 'fetchError'" class="engine-fetch-error">
-        最新情報の取得に失敗しました。
-      </div>
-      <div class="engine-action-buttons">
-        <BaseButton
-          v-if="cardState.type === 'fetchError'"
-          label="エラー詳細"
-          variant="default"
-          @click="showErrorDetailDialog(cardState.error)"
-        />
-        <BaseButton
-          v-if="cardState.type === 'fetchError'"
-          label="再試行"
-          variant="default"
-          @click="store.fetchEngineLatestInfo(props.engineId)"
-        />
-        <BaseButton
-          label="VVPPファイルからインストール"
-          :disabled="engineState.installState.type !== 'idle'"
-          @click="store.installEngineFromLocalVvpp(props.engineId)"
-        />
-        <BaseButton
+    <div class="engine-install-section">
+      <QRadio
+        v-model="selectedInstallType"
+        val="downloadAndInstall"
+        label="ダウンロードしてインストール"
+      />
+      <template v-if="selectedInstallType === 'downloadAndInstall'">
+        インターネットからエンジンをダウンロードしてインストールします。
+        安定したインターネット接続環境での利用を推奨します。
+
+        <EngineRuntimeTargetSelect
           v-if="cardState.type === 'fetched'"
-          :label="cardState.installationButton.label"
-          :disabled="cardState.installationButton.disabled"
-          :variant="cardState.installationButton.variant"
-          @click="handleDownloadAndInstallEngine"
+          :engineId="props.engineId"
+          :availableRuntimeTargets="cardState.availableRuntimeTargets"
+          :modelValue="cardState.selectedRuntimeTarget"
+          :disabled="cardState.status !== 'idle'"
+          @update:modelValue="handleRuntimeTargetChange"
         />
-      </div>
+        <div class="engine-actions">
+          <div
+            v-if="cardState.type === 'fetchError'"
+            class="engine-fetch-error"
+          >
+            最新情報の取得に失敗しました。
+          </div>
+          <div class="engine-action-buttons">
+            <BaseButton
+              v-if="cardState.type === 'fetchError'"
+              label="エラー詳細"
+              variant="default"
+              @click="showErrorDetailDialog(cardState.error)"
+            />
+            <BaseButton
+              v-if="cardState.type === 'fetchError'"
+              label="再試行"
+              variant="default"
+              @click="store.fetchEngineLatestInfo(props.engineId)"
+            />
+            <BaseButton
+              v-if="cardState.type === 'fetched'"
+              :label="cardState.installationButton.label"
+              :disabled="cardState.installationButton.disabled"
+              :variant="cardState.installationButton.variant"
+              @click="handleDownloadAndInstallEngine"
+            />
+          </div>
+        </div>
+      </template>
+    </div>
+    <div class="engine-install-section">
+      <QRadio
+        v-model="selectedInstallType"
+        val="installFromVvpp"
+        label="VVPPファイルからインストール"
+      />
+      <template v-if="selectedInstallType === 'installFromVvpp'">
+        事前にダウンロードしたVVPPファイルからエンジンをインストールします。
+        <div class="engine-actions">
+          <BaseButton
+            label="VVPPファイルからインストール"
+            :disabled="engineState.installState.type !== 'idle'"
+            @click="store.installEngineFromLocalVvpp(props.engineId)"
+          /></div
+      ></template>
     </div>
   </section>
 </template>
@@ -93,6 +119,7 @@
 <script setup lang="ts">
 import semver from "semver";
 import { computed, ref } from "vue";
+import { QRadio } from "quasar";
 import { useStore } from "../store";
 import EngineRuntimeTargetSelect from "./EngineRuntimeTargetSelect.vue";
 import BaseButton from "@/components/Base/BaseButton.vue";
@@ -134,6 +161,10 @@ const props = defineProps<{
 }>();
 
 const store = useStore();
+
+const selectedInstallType = ref<"downloadAndInstall" | "installFromVvpp">(
+  "downloadAndInstall",
+);
 
 /**
  * インストール直後かどうか。
@@ -338,6 +369,16 @@ const handleDownloadAndInstallEngine = async () => {
 .engine-progress-label {
   font-size: 0.75rem;
   color: colors.$display-sub;
+}
+
+.engine-install-section {
+  display: flex;
+  flex-direction: column;
+  gap: vars.$gap-1;
+  padding: vars.$padding-2;
+  border-radius: vars.$radius-1;
+  border: 1px solid colors.$border;
+  background-color: colors.$control;
 }
 
 .engine-actions {
