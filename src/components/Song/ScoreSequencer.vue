@@ -497,7 +497,6 @@ onUnmounted(() => {
   sequencerResizeObserver?.disconnect();
 });
 
-// ビューポートの上下左右をこの幅だけ広げた範囲に、一部でも重なるノートを描画する
 const NOTE_RENDER_MARGIN = 100;
 
 const noteIsVisible = (note: Note) => {
