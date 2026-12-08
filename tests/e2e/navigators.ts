@@ -21,6 +21,9 @@ export async function navigateToMain(page: Page) {
     await page.waitForTimeout(100);
     await page.getByRole("button", { name: "許可" }).click();
     await page.waitForTimeout(100);
+    await expect(page.locator(".waiting-engine")).not.toBeVisible({
+      timeout: 90 * 1000,
+    });
   });
 }
 
