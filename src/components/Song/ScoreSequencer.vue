@@ -87,14 +87,12 @@
           <!-- undefinedだと警告が出るのでnullを渡す -->
           <!-- TODO: ちゃんとしたトラックIDを渡す -->
           <SequencerShadowNote
-            v-for="note in notesInOtherTracks"
+            v-for="note in visibleNotesInOtherTracks"
             :key="note.id"
             :note
           />
           <SequencerNote
-            v-for="note in editTarget === 'NOTE'
-              ? notesInSelectedTrackWithPreview
-              : notesInSelectedTrack"
+            v-for="note in visibleNotesInSelectedTrack"
             :key="note.id"
             class="sequencer-note"
             :note
@@ -228,6 +226,7 @@ import {
   ref,
   nextTick,
   onMounted,
+  onUnmounted,
   onActivated,
   onDeactivated,
   watch,
@@ -254,6 +253,7 @@ import {
   baseXToTick,
   noteNumberToBaseY,
   baseYToNoteNumber,
+  getKeyBaseHeight,
   ZOOM_X_MIN,
   ZOOM_X_MAX,
   ZOOM_X_STEP,
@@ -476,6 +476,55 @@ const setParameterPanelHeight = async (height: number) => {
 const scrollBarWidth = ref(12);
 const sequencerBody = ref<HTMLElement | null>(null);
 const parameterPanelNeedsAutoScroll = ref(false);
+
+// 描画するノートをビューポート付近のものに絞り込む
+const sequencerSize = ref({ width: 0, height: 0 });
+let sequencerResizeObserver: ResizeObserver | undefined;
+
+onMounted(() => {
+  const sequencerBodyElement = sequencerBody.value;
+  assertNonNullable(sequencerBodyElement);
+  sequencerResizeObserver = new ResizeObserver(([entry]) => {
+    sequencerSize.value = {
+      width: entry.contentRect.width,
+      height: entry.contentRect.height,
+    };
+  });
+  sequencerResizeObserver.observe(sequencerBodyElement);
+});
+
+onUnmounted(() => {
+  sequencerResizeObserver?.disconnect();
+});
+
+// ビューポートの上下左右をこの幅だけ広げた範囲に、一部でも重なるノートを描画する
+const NOTE_RENDER_MARGIN = 100;
+
+const noteIsVisible = (note: Note) => {
+  const x = tickToBaseX(note.position, tpqn.value) * zoomX.value;
+  const endX =
+    tickToBaseX(note.position + note.duration, tpqn.value) * zoomX.value;
+  const y = noteNumberToBaseY(note.noteNumber + 0.5) * zoomY.value;
+  const endY = y + getKeyBaseHeight() * zoomY.value;
+  return (
+    x <= scrollX.value + sequencerSize.value.width + NOTE_RENDER_MARGIN &&
+    endX >= scrollX.value - NOTE_RENDER_MARGIN &&
+    y <= scrollY.value + sequencerSize.value.height + NOTE_RENDER_MARGIN &&
+    endY >= scrollY.value - NOTE_RENDER_MARGIN
+  );
+};
+
+const visibleNotesInSelectedTrack = computed(() => {
+  const notes =
+    editTarget.value === "NOTE"
+      ? notesInSelectedTrackWithPreview.value
+      : notesInSelectedTrack.value;
+  return notes.filter(noteIsVisible);
+});
+
+const visibleNotesInOtherTracks = computed(() =>
+  notesInOtherTracks.value.filter(noteIsVisible),
+);
 
 // ステートマシン
 const {
