@@ -301,8 +301,7 @@ export const migrateProjectFileObject = async (
     }
   }
 
-  // TODO: 仮で0.26.0としているが、音素単位のシード値を導入するバージョンが確定したら条件を更新する。
-  if (semver.satisfies(projectAppVersion, "<0.26.0", semverSatisfiesOptions)) {
+  if (semver.satisfies(projectAppVersion, "<0.27.0", semverSatisfiesOptions)) {
     // 音素単位のシード値のソースの追加
     for (const trackId in projectData.song.tracks) {
       for (const note of projectData.song.tracks[trackId].notes) {
