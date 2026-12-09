@@ -18,19 +18,10 @@
         </span>
       </div>
     </div>
-    <div v-if="cardState.type === 'loading'" class="engine-meta">
-      （読み込み中）
+    <div v-if="engineState.installState.type === 'idle'" class="engine-meta">
+      {{ engineMetaMessage }}
     </div>
-    <div
-      v-if="cardState.type === 'fetched' && cardState.status === 'idle'"
-      class="engine-meta"
-    >
-      {{ cardState.latestInfoMessage }}
-    </div>
-    <div
-      v-if="engineState.installState.type !== 'idle'"
-      class="engine-progress"
-    >
+    <div v-else class="engine-progress">
       <div class="engine-progress-label">
         {{
           engineState.installState.type === "download"
@@ -229,6 +220,19 @@ const cardState = computed<EngineCardState>(() => {
     type: "fetched",
     status: engine.installState.type,
   };
+});
+
+const engineMetaMessage = computed(() => {
+  if (cardState.value.type === "loading") {
+    return "最新情報を取得中...";
+  }
+  if (cardState.value.type === "fetched" && cardState.value.status === "idle") {
+    return cardState.value.latestInfoMessage;
+  }
+  if (engineState.value.currentInfo.status === "notInstalled") {
+    return "このエンジンは未インストールです。";
+  }
+  return `バージョン ${engineState.value.currentInfo.installedVersion} がインストール済みです。`;
 });
 
 function createInstallationCardDisplay(
