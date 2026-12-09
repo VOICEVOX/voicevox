@@ -66,7 +66,7 @@
       :disable="uiLocked"
       :error="audioTextBuffer.length >= 80"
       :modelValue="audioTextBuffer"
-      :aria-label="`${textLineNumberIndex}行目`"
+      :aria-label="t('talk.lineLabel', { line: textLineNumberIndex })"
       @update:modelValue="setAudioTextBuffer"
       @focus="
         clearInputSelection();
@@ -77,8 +77,7 @@
       @keydown.prevent.enter.exact="pushAudioTextIfNeeded"
     >
       <template #error>
-        文章が長いと正常に動作しない可能性があります。
-        句読点の位置で文章を分割してください。
+        {{ t("talk.textTooLong") }}
       </template>
       <template #after>
         <div
@@ -95,7 +94,7 @@
           icon="delete_outline"
           size="0.8rem"
           :disable="uiLocked"
-          :aria-label="`${textLineNumberIndex}行目を削除`"
+          :aria-label="t('talk.deleteLine', { line: textLineNumberIndex })"
           @click="removeCell"
         />
       </template>
@@ -120,6 +119,7 @@ import CharacterButton from "@/components/CharacterButton.vue";
 import type { MenuItemButton, MenuItemSeparator } from "@/components/Menu/type";
 import ContextMenu from "@/components/Menu/ContextMenu/Container.vue";
 import { useStore } from "@/store";
+import { t } from "@/i18n";
 import type { AudioKey, SplitTextWhenPasteType, Voice } from "@/type/preload";
 import { SelectionHelperForQInput } from "@/helpers/SelectionHelperForQInput";
 import { findNearestRemainingAudioKey } from "@/store/command";
@@ -535,7 +535,7 @@ const contextMenudata = ref<
   // NOTE: audioTextBuffer.value の変更が nativeEl.value に反映されるのはnextTick。
   {
     type: "button",
-    label: "切り取り",
+    label: t("menu.cut"),
     onClick: async () => {
       contextMenu.value?.hide();
       if (textFieldSelection.isEmpty) return;
@@ -551,7 +551,7 @@ const contextMenudata = ref<
   },
   {
     type: "button",
-    label: "コピー",
+    label: t("menu.copy"),
     onClick: () => {
       contextMenu.value?.hide();
       if (textFieldSelection.isEmpty) return;
@@ -562,7 +562,7 @@ const contextMenudata = ref<
   },
   {
     type: "button",
-    label: "貼り付け",
+    label: t("menu.paste"),
     onClick: async () => {
       contextMenu.value?.hide();
       void paste();
@@ -572,7 +572,7 @@ const contextMenudata = ref<
   { type: "separator" },
   {
     type: "button",
-    label: "全選択",
+    label: t("talk.selectAllText"),
     onClick: async () => {
       contextMenu.value?.hide();
       textField.value?.select();
@@ -582,7 +582,7 @@ const contextMenudata = ref<
   { type: "separator" },
   {
     type: "button",
-    label: "読みを変えずに適用",
+    label: t("talk.applyWithoutReading"),
     onClick: async () => {
       contextMenu.value?.hide();
       isChangeFlag.value = false;
@@ -604,12 +604,17 @@ const startContextMenuOperation = () => {
   willFocusOrBlur.value = true;
 };
 const readyForContextMenu = () => {
-  const getMenuItemButton = (label: string) => {
-    const item = contextMenudata.value.find((item) => item.label === label);
-    if (item?.type !== "button")
-      throw new Error("コンテキストメニューアイテムの取得に失敗しました。");
-    return item;
-  };
+  // Lấy mục menu theo vị trí trong contextMenudata.
+  // (Trước đây tìm theo label tiếng Nhật, nhưng label giờ thay đổi theo ngôn ngữ nên không dùng để tìm được nữa)
+  const [cutItem, copyItem, pasteItem, , selectAllItem, , applyItem] =
+    contextMenudata.value;
+  // contextMenudata là ref thường, label không tự đổi khi đổi ngôn ngữ
+  // → cập nhật lại label mỗi lần mở menu
+  cutItem.label = t("menu.cut");
+  copyItem.label = t("menu.copy");
+  pasteItem.label = t("menu.paste");
+  selectAllItem.label = t("talk.selectAllText");
+  applyItem.label = t("talk.applyWithoutReading");
 
   const MAX_HEADER_LENGTH = 15;
   const SHORTED_HEADER_FRAGMENT_LENGTH = 5;
@@ -633,12 +638,12 @@ const readyForContextMenu = () => {
 
   if (textFieldSelection.isEmpty) {
     isRangeSelected.value = false;
-    getMenuItemButton("切り取り").disabled = true;
-    getMenuItemButton("コピー").disabled = true;
+    cutItem.disabled = true;
+    copyItem.disabled = true;
   } else {
     isRangeSelected.value = true;
-    getMenuItemButton("切り取り").disabled = false;
-    getMenuItemButton("コピー").disabled = false;
+    cutItem.disabled = false;
+    copyItem.disabled = false;
   }
 };
 const endContextMenuOperation = async () => {

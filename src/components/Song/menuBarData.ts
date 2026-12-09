@@ -7,6 +7,7 @@ import type {
 import type { Store } from "@/store";
 import { useRootMiscSetting } from "@/composables/useRootMiscSetting";
 import type { ExportSongProjectFileType } from "@/store/type";
+import { t } from "@/i18n";
 
 export const useMenuBarData = (store: Store): MaybeComputedMenuBarContent => {
   const uiLocked = computed(() => store.getters.UI_LOCKED);
@@ -64,7 +65,7 @@ export const useMenuBarData = (store: Store): MaybeComputedMenuBarContent => {
     audioExport: [
       {
         type: "button",
-        label: "音声書き出し",
+        label: t("menu.exportAudio"),
         onClick: () => {
           void exportAudioFile();
         },
@@ -72,7 +73,7 @@ export const useMenuBarData = (store: Store): MaybeComputedMenuBarContent => {
       },
       {
         type: "button",
-        label: "labファイルを書き出し",
+        label: t("menu.exportLab"),
         onClick: () => {
           void exportLabelFile();
         },
@@ -82,7 +83,7 @@ export const useMenuBarData = (store: Store): MaybeComputedMenuBarContent => {
     externalProject: [
       {
         type: "button",
-        label: "プロジェクトをインポート",
+        label: t("menu.importSongProject"),
         onClick: () => {
           void importExternalSongProject();
         },
@@ -90,7 +91,7 @@ export const useMenuBarData = (store: Store): MaybeComputedMenuBarContent => {
       },
       {
         type: "root",
-        label: "プロジェクトをエクスポート",
+        label: t("menu.exportSongProject"),
         subMenu: (
           [
             ["smf", "MIDI (SMF)"],
@@ -116,7 +117,7 @@ export const useMenuBarData = (store: Store): MaybeComputedMenuBarContent => {
     copyPaste: [
       {
         type: "button",
-        label: "コピー",
+        label: t("menu.copy"),
         onClick: () => {
           if (uiLocked.value) return;
           void store.actions.COPY_NOTES_TO_CLIPBOARD();
@@ -126,7 +127,7 @@ export const useMenuBarData = (store: Store): MaybeComputedMenuBarContent => {
       },
       {
         type: "button",
-        label: "切り取り",
+        label: t("menu.cut"),
         onClick: () => {
           if (uiLocked.value) return;
           void store.actions.COMMAND_CUT_NOTES_TO_CLIPBOARD();
@@ -136,7 +137,7 @@ export const useMenuBarData = (store: Store): MaybeComputedMenuBarContent => {
       },
       {
         type: "button",
-        label: "貼り付け",
+        label: t("menu.paste"),
         onClick: () => {
           if (uiLocked.value) return;
           void store.actions.COMMAND_PASTE_NOTES_FROM_CLIPBOARD();
@@ -147,7 +148,7 @@ export const useMenuBarData = (store: Store): MaybeComputedMenuBarContent => {
     select: [
       {
         type: "button",
-        label: "すべて選択",
+        label: t("menu.selectAll"),
         onClick: () => {
           if (uiLocked.value) return;
           void store.actions.SELECT_ALL_NOTES_IN_TRACK({
@@ -158,7 +159,7 @@ export const useMenuBarData = (store: Store): MaybeComputedMenuBarContent => {
       },
       {
         type: "button",
-        label: "選択解除",
+        label: t("menu.deselect"),
         onClick: () => {
           if (uiLocked.value) return;
           void store.actions.DESELECT_ALL_NOTES();
@@ -169,7 +170,7 @@ export const useMenuBarData = (store: Store): MaybeComputedMenuBarContent => {
     misc: [
       {
         type: "button",
-        label: "クオンタイズ",
+        label: t("menu.quantize"),
         onClick: () => {
           if (uiLocked.value) return;
           void store.actions.COMMAND_QUANTIZE_SELECTED_NOTES();
@@ -187,8 +188,8 @@ export const useMenuBarData = (store: Store): MaybeComputedMenuBarContent => {
       {
         type: "button",
         label: showSongCharacterPortrait.value
-          ? "立ち絵を非表示"
-          : "立ち絵を表示",
+          ? t("menu.hidePortrait")
+          : t("menu.showPortrait"),
         onClick: () => {
           setShowSongCharacterPortrait(!showSongCharacterPortrait.value);
         },

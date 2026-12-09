@@ -12,8 +12,8 @@
     dense
     toggleColor="primary"
     :options="[
-      { label: 'トーク', value: 'talk' },
-      { label: 'ソング', value: 'song' },
+      { label: t('titleBar.talk'), value: 'talk' },
+      { label: t('titleBar.song'), value: 'song' },
     ]"
     @update:modelValue="switchEditor"
   />
@@ -22,6 +22,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useStore } from "@/store";
+import { t } from "@/i18n";
 import type { EditorType } from "@/type/preload";
 
 const store = useStore();

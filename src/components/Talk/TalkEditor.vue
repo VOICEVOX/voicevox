@@ -99,7 +99,7 @@
                           color="primary"
                           textColor="display-on-primary"
                           :disable="uiLocked"
-                          aria-label="テキストを追加"
+                          :aria-label="t('talk.addText')"
                           @click="addAudioItem"
                         ></QBtn>
                       </div>
@@ -148,6 +148,7 @@ import ToolBar from "./ToolBar.vue";
 import EngineStartupOverlay from "@/components/EngineStartupOverlay.vue";
 import ProgressView from "@/components/ProgressView.vue";
 import { useStore } from "@/store";
+import { t } from "@/i18n";
 import type { AudioItem } from "@/store/type";
 import type {
   AudioKey,
@@ -626,7 +627,7 @@ watch(
       if (!altPort) return;
 
       void store.actions.SHOW_NOTIFY_AND_NOT_SHOW_AGAIN_BUTTON({
-        message: `${defaultPort}番ポートが使用中であるため ${engineName} は、${altPort}番ポートで起動しました`,
+        message: t("talk.altPortNotify", { defaultPort, engineName, altPort }),
         icon: "compare_arrows",
         tipName: "engineStartedOnAltPort",
       });
@@ -666,9 +667,8 @@ const loadDroppedFile = async (event: {
 
     default:
       void store.actions.SHOW_ALERT_DIALOG({
-        title: "対応していないファイルです",
-        message:
-          "テキストファイル (.txt) とVOICEVOXプロジェクトファイル (.vvproj) に対応しています。",
+        title: t("talk.unsupportedFileTitle"),
+        message: t("talk.unsupportedFileMessage"),
       });
   }
 };

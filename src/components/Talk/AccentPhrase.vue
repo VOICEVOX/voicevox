@@ -125,15 +125,16 @@
           :delay="500"
           transitionShow="jump-up"
           transitionHide="jump-down"
-          >イ段とウ段以外の音は無声化できません</QTooltip
+          >{{ t("talk.cannotDevoice") }}</QTooltip
         >
         <QTooltip
           v-if="selectedDetail === 'length'"
           :delay="500"
           transitionShow="jump-up"
           transitionHide="jump-down"
-          >読みの変更はアクセント項目でのみ、<br />無声化はイントネーション項目でのみ操作できます</QTooltip
-        >
+          ><!-- eslint-disable-next-line vue/no-v-html -- chuỗi dịch cố định do mình viết, có <br /> -->
+          <span v-html="t('talk.readingAndDevoiceHint')"></span
+        ></QTooltip>
         <span class="text-cell-inner">
           {{ getHoveredText(mora, moraIndex) }}
         </span>
@@ -153,7 +154,7 @@
               width: `${scope.value.length + 1}em`,
               minWidth: '50px',
             }"
-            :aria-label="`${index + 1}番目のアクセント区間の読み`"
+            :aria-label="t('talk.accentPhraseReading', { index: index + 1 })"
             autofocus
             outlined
             @keyup.enter="scope.set"
@@ -184,15 +185,16 @@
           :delay="500"
           transitionShow="jump-up"
           transitionHide="jump-down"
-          >イ段とウ段以外の音は無声化できません</QTooltip
+          >{{ t("talk.cannotDevoice") }}</QTooltip
         >
         <QTooltip
           v-if="selectedDetail === 'length'"
           :delay="500"
           transitionShow="jump-up"
           transitionHide="jump-down"
-          >読みの変更はアクセント項目でのみ、<br />無声化はイントネーション項目でのみ操作できます</QTooltip
-        >
+          ><!-- eslint-disable-next-line vue/no-v-html -- chuỗi dịch cố định do mình viết, có <br /> -->
+          <span v-html="t('talk.readingAndDevoiceHint')"></span
+        ></QTooltip>
         <span class="text-cell-inner">
           {{ accentPhrase.pauseMora.text }}
         </span>
@@ -213,6 +215,7 @@ import AudioParameter from "./AudioParameter.vue";
 import type { MenuItemButton, MenuItemSeparator } from "@/components/Menu/type";
 import ContextMenu from "@/components/Menu/ContextMenu/Container.vue";
 import { useStore } from "@/store";
+import { t } from "@/i18n";
 import type { AudioKey, MoraDataType } from "@/type/preload";
 import type { Mora } from "@/openapi/models/Mora";
 import type { AccentPhrase } from "@/openapi";
@@ -248,9 +251,9 @@ const resetMenuItem = computed<MenuItemButton>(() => {
   const type =
     props.selectedDetail === "accent" ? "both" : props.selectedDetail;
   const label = {
-    pitch: "イントネーションをリセット",
-    length: "長さをリセット",
-    both: "イントネーションと長さをリセット",
+    pitch: t("talk.resetPitch"),
+    length: t("talk.resetLength"),
+    both: t("talk.resetPitchAndLength"),
   }[type];
 
   return {
@@ -273,7 +276,7 @@ const contextMenudata = computed<(MenuItemButton | MenuItemSeparator)[]>(() => [
   { type: "separator" } as const,
   {
     type: "button",
-    label: "削除",
+    label: t("talk.delete"),
     onClick: () => {
       void store.actions.COMMAND_DELETE_ACCENT_PHRASE({
         audioKey: props.audioKey,

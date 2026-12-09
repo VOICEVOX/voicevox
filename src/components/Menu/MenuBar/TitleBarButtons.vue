@@ -15,11 +15,11 @@
       icon="push_pin"
       color="teal"
       class="title-bar-buttons"
-      aria-label="最前面固定を解除"
+      :aria-label="t('titleBar.unpin')"
       @click="changePinWindow()"
     >
       <QTooltip :delay="500" class="text-body2" :offset="[11, 11]">
-        最前面固定を解除
+        {{ t("titleBar.unpin") }}
       </QTooltip>
     </QBtn>
     <QBtn
@@ -31,11 +31,11 @@
       icon="push_pin"
       color="display"
       class="title-bar-buttons rotate-45"
-      aria-label="最前面に固定"
+      :aria-label="t('titleBar.pin')"
       @click="changePinWindow()"
     >
       <QTooltip :delay="500" class="text-body2" :offset="[11, 11]">
-        最前面に固定
+        {{ t("titleBar.pin") }}
       </QTooltip>
     </QBtn>
   </QBadge>
@@ -55,11 +55,11 @@
       icon="push_pin"
       color="teal"
       class="title-bar-buttons"
-      aria-label="最前面固定を解除"
+      :aria-label="t('titleBar.unpin')"
       @click="changePinWindow()"
     >
       <QTooltip :delay="500" class="text-body2" :offset="[11, 11]">
-        最前面固定を解除
+        {{ t("titleBar.unpin") }}
       </QTooltip>
     </QBtn>
     <QBtn
@@ -70,11 +70,11 @@
       round
       icon="push_pin"
       class="title-bar-buttons rotate-45"
-      aria-label="最前面に固定"
+      :aria-label="t('titleBar.pin')"
       @click="changePinWindow()"
     >
       <QTooltip :delay="500" class="text-body2" :offset="[11, 11]">
-        最前面に固定
+        {{ t("titleBar.pin") }}
       </QTooltip>
     </QBtn>
   </QBadge>
@@ -85,6 +85,7 @@
 import { computed } from "vue";
 import { useQuasar } from "quasar";
 import MinMaxCloseButtons from "./MinMaxCloseButtons.vue";
+import { t } from "@/i18n";
 import { useStore } from "@/store";
 
 const $q = useQuasar();

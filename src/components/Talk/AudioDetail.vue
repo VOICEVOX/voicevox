@@ -7,17 +7,17 @@
       <div class="side">
         <div class="detail-selector">
           <QTabs v-model="selectedDetail" dense vertical class="text-display">
-            <QTab name="accent" label="ｱｸｾﾝﾄ" />
+            <QTab name="accent" :label="t('talk.tabAccent')" />
             <QTab
               name="pitch"
-              label="ｲﾝﾄﾈｰｼｮﾝ"
+              :label="t('talk.tabPitch')"
               :disable="
                 !(supportedFeatures && supportedFeatures.adjustMoraPitch)
               "
             />
             <QTab
               name="length"
-              label="長さ"
+              :label="t('talk.tabLength')"
               :disable="
                 !(supportedFeatures && supportedFeatures.adjustPhonemeLength)
               "
@@ -51,15 +51,13 @@
           tipKey="tweakableSliderByScroll"
           class="tip-tweakable-slider-by-scroll"
         >
-          <p>
-            マウスホイールを使って<br />
-            スライダーを微調整できます。
-          </p>
-          ホイール: ±0.1<br />
-          <span v-if="isMac">Command</span><span v-else>Ctrl</span> + ホイール:
-          ±0.01<br />
-          <span v-if="isMac">Option</span><span v-else>Alt</span> + ホイール:
-          一括調整
+          <!-- eslint-disable-next-line vue/no-v-html -- chuỗi dịch cố định do mình viết, có <br /> -->
+          <p v-html="t('talk.wheelTip')"></p>
+          {{ t("talk.wheel") }}: ±0.1<br />
+          <span v-if="isMac">Command</span><span v-else>Ctrl</span> +
+          {{ t("talk.wheel") }}: ±0.01<br />
+          <span v-if="isMac">Option</span><span v-else>Alt</span> +
+          {{ t("talk.wheel") }}: {{ t("talk.bulkAdjust") }}
         </ToolTip>
         <AccentPhrase
           v-for="(accentPhrase, accentPhraseIndex) in accentPhrases"
@@ -88,6 +86,7 @@ import { computed, nextTick, ref, watch } from "vue";
 import AccentPhrase from "./AccentPhrase.vue";
 import ToolTip from "@/components/ToolTip.vue";
 import { useStore } from "@/store";
+import { t } from "@/i18n";
 import type { AudioKey } from "@/type/preload";
 import { isMac } from "@/helpers/platform";
 import type { EngineManifest } from "@/openapi/models";
@@ -251,8 +250,8 @@ const play = async () => {
   } catch (e) {
     const msg = handlePossiblyNotMorphableError(e);
     void store.actions.SHOW_ALERT_DIALOG({
-      title: "再生に失敗しました",
-      message: msg ?? "エンジンの再起動をお試しください。",
+      title: t("talk.playFailedTitle"),
+      message: msg ?? t("talk.playFailedMessage"),
     });
   }
 };

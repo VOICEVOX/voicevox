@@ -41,6 +41,7 @@ export const settingStoreState: SettingStoreState = {
   currentTheme: "Default",
   availableThemes: [],
   editorFont: "default",
+  language: "ja",
   showTextLineNumber: false,
   showAddAudioItemButton: true,
   acceptTerms: "Unconfirmed",
@@ -143,6 +144,7 @@ export const settingStore = createPartialStore<SettingStoreTypes>({
 
       const rootMiscSettingKeys = [
         "editorFont",
+        "language",
         "showTextLineNumber",
         "showAddAudioItemButton",
         "splitTextWhenPaste",

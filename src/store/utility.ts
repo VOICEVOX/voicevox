@@ -12,6 +12,7 @@ import type { AccentPhrase, Mora } from "@/openapi";
 import { cloneWithUnwrapProxy } from "@/helpers/cloneWithUnwrapProxy";
 import { DEFAULT_TRACK_NAME, isVowel } from "@/song/domain";
 import { isMac } from "@/helpers/platform";
+import { t, type MessageKey } from "@/i18n";
 import { generateTextFileData } from "@/helpers/fileDataGenerator";
 import path from "@/helpers/path";
 
@@ -489,20 +490,23 @@ export async function generateTempUniqueId(serializable: unknown) {
     .join("");
 }
 
+// Tên nút lấy từ bản dịch (nhóm "toolbar" trong src/i18n/locales/ja.ts)
 export const getToolbarButtonName = (tag: ToolbarButtonTagType): string => {
-  const tag2NameObj: Record<ToolbarButtonTagType, string> = {
-    PLAY_CONTINUOUSLY: "連続再生",
-    STOP: "停止",
-    EXPORT_AUDIO_SELECTED: "選択音声を書き出し",
-    EXPORT_AUDIO_ALL: "全部書き出し",
-    EXPORT_AUDIO_CONNECT_ALL: "音声を繋げて書き出し",
-    SAVE_PROJECT: "プロジェクト保存",
-    UNDO: "元に戻す",
-    REDO: "やり直す",
-    IMPORT_TEXT: "テキスト読み込み",
-    EMPTY: "空白",
+  const tag2NameKey: Record<ToolbarButtonTagType, MessageKey> = {
+    PLAY_CONTINUOUSLY: "toolbar.PLAY_CONTINUOUSLY",
+    STOP: "toolbar.STOP",
+    EXPORT_AUDIO_SELECTED: "toolbar.EXPORT_AUDIO_SELECTED",
+    EXPORT_AUDIO_ALL: "toolbar.EXPORT_AUDIO_ALL",
+    EXPORT_AUDIO_CONNECT_ALL: "toolbar.EXPORT_AUDIO_CONNECT_ALL",
+    SAVE_PROJECT: "toolbar.SAVE_PROJECT",
+    UNDO: "toolbar.UNDO",
+    REDO: "toolbar.REDO",
+    IMPORT_TEXT: "toolbar.IMPORT_TEXT",
+    EMPTY: "toolbar.EMPTY",
   };
-  return tag2NameObj[tag];
+  const key = tag2NameKey[tag];
+  // Tag không tồn tại thì trả về undefined như trước (không đưa vào t() vì t() sẽ trả về chính key)
+  return key && t(key);
 };
 
 /**

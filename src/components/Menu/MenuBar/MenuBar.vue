@@ -38,6 +38,7 @@ import TitleBarButtons from "./TitleBarButtons.vue";
 import TitleBarEditorSwitcher from "./TitleBarEditorSwitcher.vue";
 import { useStore } from "@/store";
 import { getAppInfos } from "@/domain/appInfo";
+import { t } from "@/i18n";
 
 const props = defineProps<{
   /** メニューバーの全サブメニューデータ */
@@ -83,7 +84,7 @@ const titleText = computed(
     "VOICEVOX" +
     (" - Ver. " + getAppInfos().version) +
     (extraVersionInfo ? ` (${extraVersionInfo})` : "") +
-    (isMultiEngineOffMode.value ? " - マルチエンジンオフ" : "") +
+    (isMultiEngineOffMode.value ? ` - ${t("menu.multiEngineOff")}` : "") +
     (defaultEngineAltPortTo.value != null
       ? ` - Port: ${defaultEngineAltPortTo.value}`
       : ""),
@@ -97,42 +98,42 @@ watch(titleText, (newTitle) => {
 const menudata = computed<(MenuItemButton | MenuItemRoot)[]>(() => [
   {
     type: "root",
-    label: "ファイル",
+    label: t("menu.file"),
     subMenu: props.subMenuData.file,
     disabled: props.subMenuData.file.length === 0,
     disableWhenUiLocked: false,
   },
   {
     type: "root",
-    label: "編集",
+    label: t("menu.edit"),
     subMenu: props.subMenuData.edit,
     disabled: props.subMenuData.edit.length === 0,
     disableWhenUiLocked: false,
   },
   {
     type: "root",
-    label: "表示",
+    label: t("menu.view"),
     subMenu: props.subMenuData.view,
     disabled: props.subMenuData.view.length === 0,
     disableWhenUiLocked: false,
   },
   {
     type: "root",
-    label: "エンジン",
+    label: t("menu.engine"),
     subMenu: props.subMenuData.engine,
     disabled: props.subMenuData.engine.length === 0,
     disableWhenUiLocked: false,
   },
   {
     type: "root",
-    label: "設定",
+    label: t("menu.setting"),
     subMenu: props.subMenuData.setting,
     disabled: props.subMenuData.setting.length === 0,
     disableWhenUiLocked: false,
   },
   {
     type: "button",
-    label: "ヘルプ",
+    label: t("menu.help"),
     onClick: () => {
       void store.actions.SET_DIALOG_OPEN({
         isHelpDialogOpen: true,

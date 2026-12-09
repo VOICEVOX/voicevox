@@ -14,6 +14,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useStore } from "@/store";
+import { t } from "@/i18n";
 import type { AudioKey } from "@/type/preload";
 import { formatCharacterStyleName } from "@/store/utility";
 
@@ -55,7 +56,7 @@ const styleInfo = computed(() => {
 const characterName = computed(() => {
   // 初期化前・未選択時
   if (characterInfo.value == undefined) {
-    return "（表示エラー）";
+    return t("talk.displayError");
   }
 
   const speakerName = characterInfo.value.metas.speakerName;

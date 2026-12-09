@@ -5,6 +5,7 @@ import { ensureNotNullish } from "@/type/utility";
 import { useHotkeyManager, type HotkeyAction } from "@/plugins/hotkeyPlugin";
 import type { Store } from "@/store";
 import { isProduction } from "@/helpers/platform";
+import { t } from "@/i18n";
 
 export const useCommonMenuBarData = (store: Store) => {
   const uiLocked = computed(() => store.getters.UI_LOCKED);
@@ -78,7 +79,7 @@ export const useCommonMenuBarData = (store: Store) => {
         ? [
             {
               type: "button",
-              label: "最近使ったプロジェクトはありません",
+              label: t("menu.noRecentProjects"),
               onClick: () => {
                 // 何もしない
               },
@@ -162,13 +163,13 @@ export const useCommonMenuBarData = (store: Store) => {
       project: [
         {
           type: "button",
-          label: "新規プロジェクト",
+          label: t("menu.newProject"),
           onClick: createNewProject,
           disableWhenUiLocked: true,
         },
         {
           type: "button",
-          label: "プロジェクトを上書き保存",
+          label: t("menu.saveProject"),
           onClick: async () => {
             await saveProject();
           },
@@ -176,7 +177,7 @@ export const useCommonMenuBarData = (store: Store) => {
         },
         {
           type: "button",
-          label: "プロジェクトを名前を付けて保存",
+          label: t("menu.saveProjectAs"),
           onClick: async () => {
             await saveProjectAs();
           },
@@ -184,7 +185,7 @@ export const useCommonMenuBarData = (store: Store) => {
         },
         {
           type: "button",
-          label: "プロジェクトの複製を保存",
+          label: t("menu.saveProjectCopy"),
           onClick: async () => {
             await saveProjectCopy();
           },
@@ -192,7 +193,7 @@ export const useCommonMenuBarData = (store: Store) => {
         },
         {
           type: "button",
-          label: "プロジェクトを読み込む",
+          label: t("menu.loadProject"),
           onClick: () => {
             importProject();
           },
@@ -200,7 +201,7 @@ export const useCommonMenuBarData = (store: Store) => {
         },
         {
           type: "root",
-          label: "最近使ったプロジェクト",
+          label: t("menu.recentProjects"),
           disableWhenUiLocked: true,
           subMenu: recentProjectsSubMenuData.value,
         },
@@ -211,7 +212,7 @@ export const useCommonMenuBarData = (store: Store) => {
       undoRedo: [
         {
           type: "button",
-          label: "元に戻す",
+          label: t("menu.undo"),
           onClick: async () => {
             if (!uiLocked.value) {
               await store.actions.UNDO({
@@ -224,7 +225,7 @@ export const useCommonMenuBarData = (store: Store) => {
         },
         {
           type: "button",
-          label: "やり直す",
+          label: t("menu.redo"),
           onClick: async () => {
             if (!uiLocked.value) {
               await store.actions.REDO({
@@ -237,7 +238,7 @@ export const useCommonMenuBarData = (store: Store) => {
         },
         {
           type: "button",
-          label: "すべて選択",
+          label: t("menu.selectAll"),
           onClick: async () => {
             if (!uiLocked.value) {
               await store.actions.SET_SELECTED_AUDIO_KEYS({
@@ -254,13 +255,13 @@ export const useCommonMenuBarData = (store: Store) => {
       window: [
         {
           type: "button",
-          label: "全画面表示を切り替え",
+          label: t("menu.toggleFullScreen"),
           onClick: toggleFullScreen,
           disableWhenUiLocked: false,
         },
         {
           type: "button",
-          label: "拡大",
+          label: t("menu.zoomIn"),
           onClick: () => {
             void zoomIn();
           },
@@ -268,7 +269,7 @@ export const useCommonMenuBarData = (store: Store) => {
         },
         {
           type: "button",
-          label: "縮小",
+          label: t("menu.zoomOut"),
           onClick: () => {
             void zoomOut();
           },
@@ -276,7 +277,7 @@ export const useCommonMenuBarData = (store: Store) => {
         },
         {
           type: "button",
-          label: "拡大率のリセット",
+          label: t("menu.zoomReset"),
           onClick: () => {
             void zoomReset();
           },
@@ -289,7 +290,7 @@ export const useCommonMenuBarData = (store: Store) => {
       subOptions: [
         {
           type: "button",
-          label: "キー割り当て",
+          label: t("menu.hotkeySetting"),
           onClick() {
             void store.actions.SET_DIALOG_OPEN({
               isHotkeySettingDialogOpen: true,
@@ -299,7 +300,7 @@ export const useCommonMenuBarData = (store: Store) => {
         },
         {
           type: "button",
-          label: "ツールバーのカスタマイズ",
+          label: t("menu.toolbarSetting"),
           onClick() {
             void store.actions.SET_DIALOG_OPEN({
               isToolbarSettingDialogOpen: true,
@@ -311,7 +312,7 @@ export const useCommonMenuBarData = (store: Store) => {
           ? [
               {
                 type: "button",
-                label: "キャラクター＆スタイルの管理",
+                label: t("menu.characterList"),
                 onClick() {
                   void store.actions.SET_DIALOG_OPEN({
                     isCharacterListDialogOpen: true,
@@ -323,7 +324,7 @@ export const useCommonMenuBarData = (store: Store) => {
           : []),
         {
           type: "button",
-          label: "キャラクター並び替え・試聴",
+          label: t("menu.characterOrder"),
           onClick() {
             void store.actions.SET_DIALOG_OPEN({
               isOldCharacterOrderDialogOpen: true,
@@ -333,7 +334,7 @@ export const useCommonMenuBarData = (store: Store) => {
         },
         {
           type: "button",
-          label: "デフォルトスタイル",
+          label: t("menu.defaultStyle"),
           onClick() {
             void store.actions.SET_DIALOG_OPEN({
               isOldDefaultStyleSelectDialogOpen: true,
@@ -343,7 +344,7 @@ export const useCommonMenuBarData = (store: Store) => {
         },
         {
           type: "button",
-          label: "読み方＆アクセント辞書",
+          label: t("menu.dictionary"),
           onClick() {
             void store.actions.SET_DIALOG_OPEN({
               isDictionaryManageDialogOpen: true,
@@ -355,7 +356,7 @@ export const useCommonMenuBarData = (store: Store) => {
       options: [
         {
           type: "button",
-          label: "オプション",
+          label: t("menu.options"),
           onClick() {
             void store.actions.SET_DIALOG_OPEN({
               isSettingDialogOpen: true,

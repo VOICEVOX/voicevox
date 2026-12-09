@@ -25,8 +25,9 @@
       transitionHide="jump-down"
       anchor="top middle"
       self="center middle"
-      >無声化した音にイントネーションは存在しません。<br />テキストをクリックすることで無声化を解けます。</QTooltip
-    >
+      ><!-- eslint-disable-next-line vue/no-v-html -- chuỗi dịch cố định do mình viết, có <br /> -->
+      <span v-html="t('talk.devoicedNoPitch')"></span
+    ></QTooltip>
     <QSlider
       vertical
       reverse
@@ -59,6 +60,7 @@ import { computed, reactive } from "vue";
 import { previewSliderHelper } from "@/helpers/previewSliderHelper";
 import type { MoraDataType } from "@/type/preload";
 import { ensureNotNullish } from "@/type/utility";
+import { t } from "@/i18n";
 
 const props = withDefaults(
   defineProps<{

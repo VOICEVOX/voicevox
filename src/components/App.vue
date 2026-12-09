@@ -37,6 +37,7 @@ import { removeNullableAndBoolean } from "@/helpers/arrayHelper";
 import { useElectronMenuBarData } from "@/backend/electron/renderer/menuBarData";
 import { isElectron } from "@/helpers/platform";
 import { setFontToCss, setThemeToCss } from "@/domain/dom";
+import { setLanguage } from "@/i18n";
 import { useHotkeyManager } from "@/plugins/hotkeyPlugin";
 import { useStore } from "@/store";
 import type { EngineId } from "@/type/preload";
@@ -75,6 +76,11 @@ watch(
 // フォントの制御用パラメータを変更する
 watchEffect(() => {
   setFontToCss(store.state.editorFont);
+});
+
+// Khi cài đặt ngôn ngữ thay đổi (hoặc vừa đọc từ file cài đặt) thì đổi ngôn ngữ UI
+watchEffect(() => {
+  setLanguage(store.state.language);
 });
 
 // エディタの切り替えを監視してショートカットキーの設定を変更する

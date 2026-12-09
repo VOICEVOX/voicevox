@@ -2,7 +2,7 @@
   <div v-if="query" class="root full-height q-py-md" data-testid="AudioInfo">
     <div v-if="enablePreset" class="q-px-md">
       <div class="row items-center no-wrap q-mb-xs">
-        <div class="text-body1">プリセット</div>
+        <div class="text-body1">{{ t("talk.preset") }}</div>
         <QBtn dense flat icon="more_vert" :disable="uiLocked">
           <QMenu transitionDuration="100">
             <QList>
@@ -19,7 +19,7 @@
                   ></QAvatar>
                 </QItemSection>
                 <QItemSection>
-                  <QItemLabel>プリセット新規登録</QItemLabel>
+                  <QItemLabel>{{ t("talk.presetNew") }}</QItemLabel>
                 </QItemSection>
               </QItem>
               <QItem v-close-popup clickable @click="openPresetManageDialog()">
@@ -31,7 +31,7 @@
                   ></QAvatar>
                 </QItemSection>
                 <QItemSection>
-                  <QItemLabel>プリセット管理</QItemLabel>
+                  <QItemLabel>{{ t("talk.presetManage") }}</QItemLabel>
                 </QItemSection>
               </QItem>
             </QList>
@@ -75,7 +75,7 @@
           <template #no-option>
             <QItem>
               <QItemSection class="text-grey">
-                プリセットはありません
+                {{ t("talk.noPreset") }}
               </QItemSection>
             </QItem>
           </template>
@@ -88,7 +88,9 @@
           class="col-auto q-ml-xs"
           size="sm"
           textColor="display"
-          :label="isRegisteredPreset ? '再登録' : '登録'"
+          :label="
+            isRegisteredPreset ? t('talk.reRegister') : t('talk.register')
+          "
           @click="registerPreset({ overwrite: isRegisteredPreset })"
         />
       </div>
@@ -97,7 +99,7 @@
       <QDialog v-model="showsPresetNameDialog" @beforeHide="closeAllDialog">
         <QCard style="min-width: 350px">
           <QCardSection>
-            <div class="text-h6">プリセット登録</div>
+            <div class="text-h6">{{ t("talk.presetRegisterTitle") }}</div>
           </QCardSection>
 
           <QForm @submit.prevent="checkRewritePreset">
@@ -106,7 +108,7 @@
                 fillInput
                 autofocus
                 hideSelected
-                label="タイトル"
+                :label="t('talk.presetTitleLabel')"
                 color="primary"
                 useInput
                 inputDebounce="0"
@@ -121,10 +123,10 @@
               <QBtn
                 v-close-popup
                 flat
-                label="キャンセル"
+                :label="t('talk.cancel')"
                 @click="closeAllDialog"
               />
-              <QBtn flat type="submit" label="確定" />
+              <QBtn flat type="submit" :label="t('talk.confirm')" />
             </QCardActions>
           </QForm>
         </QCard>
@@ -134,7 +136,7 @@
       <QDialog v-model="showsPresetRewriteDialog" @beforeHide="closeAllDialog">
         <QCard>
           <QCardSection>
-            <div class="text-h6">プリセットの再登録</div>
+            <div class="text-h6">{{ t("talk.presetRewriteTitle") }}</div>
           </QCardSection>
           <QCardSection>
             <QList>
@@ -143,14 +145,14 @@
                   <QAvatar icon="arrow_forward" textColor="blue" />
                 </QItemSection>
                 <QItemSection>
-                  プリセットを再登録し、このプリセットが設定されたテキスト欄全てに再適用する
+                  {{ t("talk.presetRewriteAndApply") }}
                 </QItemSection>
               </QItem>
               <QItem clickable class="no-margin" @click="updatePreset(false)">
                 <QItemSection avatar>
                   <QAvatar icon="arrow_forward" textColor="blue" />
                 </QItemSection>
-                <QItemSection> プリセットの再登録のみ行う </QItemSection>
+                <QItemSection>{{ t("talk.presetRewriteOnly") }}</QItemSection>
               </QItem>
               <QItem
                 v-close-popup
@@ -161,7 +163,7 @@
                 <QItemSection avatar>
                   <QAvatar icon="arrow_forward" textColor="blue" />
                 </QItemSection>
-                <QItemSection>キャンセル</QItemSection>
+                <QItemSection>{{ t("talk.cancel") }}</QItemSection>
               </QItem>
             </QList>
           </QCardSection>
@@ -226,7 +228,7 @@
       }"
     >
       <QSeparator class="q-my-md" />
-      <span class="text-body1 q-mb-xs">モーフィング</span>
+      <span class="text-body1 q-mb-xs">{{ t("talk.morphing") }}</span>
       <div class="row no-wrap items-center">
         <CharacterButton
           v-model:selectedVoice="morphingTargetVoice"
@@ -241,7 +243,7 @@
             {{
               morphingTargetCharacterInfo
                 ? morphingTargetCharacterInfo.metas.speakerName
-                : "未設定"
+                : t("talk.notSet")
             }}
           </div>
           <!-- 横幅が狭い場合に改行させるため分割 -->
@@ -265,18 +267,18 @@
         class="text-warning"
         style="font-size: 0.7rem"
       >
-        非対応エンジンです
+        {{ t("talk.unsupportedEngine") }}
       </div>
       <div
         v-else-if="morphingTargetVoice && !isValidMorphingInfo"
         class="text-warning"
         style="font-size: 0.7rem"
       >
-        無効な設定です
+        {{ t("talk.invalidSetting") }}
       </div>
       <div :class="{ disabled: morphingTargetStyleInfo == undefined }">
         <span class="text-body1 q-mb-xs"
-          >割合
+          >{{ t("talk.ratio") }}
           {{
             morphingRateSlider.state.currentValue.value != undefined
               ? morphingRateSlider.state.currentValue.value.toFixed(2)
@@ -317,6 +319,7 @@ import { computed, ref, useTemplateRef, watchEffect } from "vue";
 import type { QSelect, QSelectProps } from "quasar";
 import CharacterButton from "@/components/CharacterButton.vue";
 import { useStore } from "@/store";
+import { t } from "@/i18n";
 
 import type {
   AudioKey,
@@ -371,7 +374,7 @@ type ParameterConfig = {
 };
 const parameterConfigs = computed<ParameterConfig[]>(() => [
   {
-    label: "話速",
+    label: t("talk.speedScale"),
     sliderProps: {
       modelValue: () => query.value?.speedScale ?? null,
       disable: () =>
@@ -390,7 +393,7 @@ const parameterConfigs = computed<ParameterConfig[]>(() => [
     key: "speedScale",
   },
   {
-    label: "音高",
+    label: t("talk.pitchScale"),
     sliderProps: {
       modelValue: () => query.value?.pitchScale ?? null,
       disable: () =>
@@ -408,7 +411,7 @@ const parameterConfigs = computed<ParameterConfig[]>(() => [
     key: "pitchScale",
   },
   {
-    label: "抑揚",
+    label: t("talk.intonationScale"),
     sliderProps: {
       modelValue: () => query.value?.intonationScale ?? null,
       disable: () =>
@@ -427,7 +430,7 @@ const parameterConfigs = computed<ParameterConfig[]>(() => [
     key: "intonationScale",
   },
   {
-    label: "音量",
+    label: t("talk.volumeScale"),
     sliderProps: {
       modelValue: () => query.value?.volumeScale ?? null,
       disable: () =>
@@ -446,7 +449,7 @@ const parameterConfigs = computed<ParameterConfig[]>(() => [
     key: "volumeScale",
   },
   {
-    label: "間の長さ",
+    label: t("talk.pauseLengthScale"),
     sliderProps: {
       modelValue: () => query.value?.pauseLengthScale ?? null,
       disable: () =>
@@ -465,7 +468,7 @@ const parameterConfigs = computed<ParameterConfig[]>(() => [
     key: "pauseLengthScale",
   },
   {
-    label: "開始無音",
+    label: t("talk.prePhonemeLength"),
     sliderProps: {
       modelValue: () => query.value?.prePhonemeLength ?? null,
       disable: () => uiLocked.value,
@@ -483,7 +486,7 @@ const parameterConfigs = computed<ParameterConfig[]>(() => [
     key: "prePhonemeLength",
   },
   {
-    label: "終了無音",
+    label: t("talk.postPhonemeLength"),
     sliderProps: {
       modelValue: () => query.value?.postPhonemeLength ?? null,
       disable: () => uiLocked.value,
@@ -780,7 +783,7 @@ const selectablePresetList = computed<PresetSelectModelType[]>(() => {
   if (isRegisteredPreset.value) {
     topPresetList.push({
       key: undefined,
-      label: "プリセット解除",
+      label: t("talk.presetUnset"),
     });
   }
 
@@ -802,7 +805,7 @@ const presetSelectModel = computed<PresetSelectModelType>({
   get: () => {
     if (!isRegisteredPreset.value)
       return {
-        label: "プリセット選択",
+        label: t("talk.presetSelect"),
         key: undefined,
       };
     if (audioPresetKey.value == undefined)

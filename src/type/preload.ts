@@ -196,6 +196,9 @@ export type SplitTextWhenPasteType = "PERIOD_AND_NEW_LINE" | "NEW_LINE" | "OFF";
 
 export type EditorFontType = "default" | "os";
 
+// Ngôn ngữ hiển thị của UI (i18n): ja = tiếng Nhật, vi = tiếng Việt
+export type LanguageType = "ja" | "vi";
+
 export const engineSettingSchema = z.object({
   useGpu: z.boolean().default(false),
   outputSamplingRate: z
@@ -380,6 +383,7 @@ export type ConfirmedTips = {
 export const rootMiscSettingSchema = z.object({
   openedEditor: z.enum(["talk", "song"]).default("talk"),
   editorFont: z.enum(["default", "os"]).default("default"),
+  language: z.enum(["ja", "vi"]).default("ja"), // ngôn ngữ hiển thị UI
   showTextLineNumber: z.boolean().default(false),
   showAddAudioItemButton: z.boolean().default(true),
   splitTextWhenPaste: z

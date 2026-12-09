@@ -21,6 +21,7 @@
 <script setup lang="ts">
 import { computed, type ComputedRef } from "vue";
 import { useStore } from "@/store";
+import { t } from "@/i18n";
 import type { ToolbarButtonTagType } from "@/type/preload";
 import { getToolbarButtonName } from "@/store/utility";
 import { useHotkeyManager } from "@/plugins/hotkeyPlugin";
@@ -93,8 +94,8 @@ const playContinuously = async () => {
   } catch (e) {
     const msg = handlePossiblyNotMorphableError(e);
     void store.actions.SHOW_ALERT_DIALOG({
-      title: "再生に失敗しました",
-      message: msg ?? "エンジンの再起動をお試しください。",
+      title: t("talk.playFailedTitle"),
+      message: msg ?? t("talk.playFailedMessage"),
     });
   }
 };

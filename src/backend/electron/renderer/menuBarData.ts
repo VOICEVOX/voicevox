@@ -7,6 +7,7 @@ import type {
 import type { MenuItemData } from "@/components/Menu/type";
 import type { Store } from "@/store";
 import { removeNullableAndBoolean } from "@/helpers/arrayHelper";
+import { t } from "@/i18n";
 
 export const useElectronMenuBarData = (
   store: Store,
@@ -28,7 +29,7 @@ export const useElectronMenuBarData = (
       singleEngineSubMenuData = [
         {
           type: "button",
-          label: "再起動",
+          label: t("menu.restart"),
           onClick: () => {
             void store.actions.RESTART_ENGINES({
               engineIds: [engineIds.value[0]],
@@ -49,7 +50,7 @@ export const useElectronMenuBarData = (
           subMenu: removeNullableAndBoolean([
             !engineInfo.isDefault && {
               type: "button",
-              label: "フォルダを開く",
+              label: t("menu.openFolder"),
               onClick: () => {
                 void store.actions.OPEN_ENGINE_DIRECTORY({
                   engineId: engineInfo.uuid,
@@ -59,7 +60,7 @@ export const useElectronMenuBarData = (
             },
             {
               type: "button",
-              label: "再起動",
+              label: t("menu.restart"),
               onClick: () => {
                 void store.actions.RESTART_ENGINES({
                   engineIds: [engineInfo.uuid],
@@ -75,7 +76,7 @@ export const useElectronMenuBarData = (
     const allEnginesSubMenuData = removeNullableAndBoolean<MenuItemData>([
       enableMultiEngine.value && {
         type: "button",
-        label: "全てのエンジンを再起動",
+        label: t("menu.restartAllEngines"),
         onClick: () => {
           void store.actions.RESTART_ENGINES({
             engineIds: engineIds.value,
@@ -86,8 +87,8 @@ export const useElectronMenuBarData = (
       hasDownloadableDefaultEngine.value && {
         type: "button",
         label: enableMultiEngine.value
-          ? "デフォルトエンジンの管理"
-          : "エンジンの管理",
+          ? t("menu.manageDefaultEngine")
+          : t("menu.manageEngine"),
         onClick: () => {
           void store.actions.CHECK_EDITED_AND_NOT_SAVE({
             nextAction: "switchToWelcome",
@@ -97,7 +98,7 @@ export const useElectronMenuBarData = (
       },
       enableMultiEngine.value && {
         type: "button",
-        label: "マルチエンジンの管理",
+        label: t("menu.manageMultiEngine"),
         onClick: () => {
           void store.actions.SET_DIALOG_OPEN({
             isEngineManageDialogOpen: true,
@@ -108,7 +109,7 @@ export const useElectronMenuBarData = (
       enableMultiEngine.value &&
         store.state.isMultiEngineOffMode && {
           type: "button",
-          label: "マルチエンジンをオンにして再読み込み",
+          label: t("menu.reloadWithMultiEngine"),
           onClick() {
             void store.actions.RELOAD_APP({
               isMultiEngineOffMode: false,
