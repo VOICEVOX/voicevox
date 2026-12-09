@@ -51,8 +51,10 @@
     <div class="engine-install-section">
       <QRadio
         v-model="selectedInstallType"
+        :disable="isBusy"
+        class="engine-install-type-radio"
         val="downloadAndInstall"
-        label="ダウンロードしてインストール"
+        label="自動でダウンロードする"
       />
       <template v-if="selectedInstallType === 'downloadAndInstall'">
         インターネットからエンジンをダウンロードしてインストールします。
@@ -89,7 +91,7 @@
             <BaseButton
               v-if="cardState.type === 'fetched'"
               :label="cardState.installationButton.label"
-              :disabled="cardState.installationButton.disabled"
+              :disabled="disableInstallButton"
               :variant="cardState.installationButton.variant"
               @click="handleDownloadAndInstallEngine"
             />
@@ -100,16 +102,18 @@
     <div class="engine-install-section">
       <QRadio
         v-model="selectedInstallType"
+        :disable="isBusy"
+        class="engine-install-type-radio"
         val="installFromVvpp"
-        label="VVPPファイルからインストール"
+        label="手動でダウンロードする"
       />
       <template v-if="selectedInstallType === 'installFromVvpp'">
-        事前にダウンロードしたVVPPファイルからエンジンをインストールします。
+        このPC内のVVPPファイルからエンジンをインストールします。
         <div class="engine-actions">
           <BaseButton
             label="VVPPファイルからインストール"
-            :disabled="engineState.installState.type !== 'idle'"
-            @click="store.installEngineFromLocalVvpp(props.engineId)"
+            :disabled="disableInstallButton"
+            @click="handleInstallFromVvpp"
           /></div
       ></template>
     </div>
@@ -118,7 +122,7 @@
 
 <script setup lang="ts">
 import semver from "semver";
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import { QRadio } from "quasar";
 import { useStore } from "../store";
 import EngineRuntimeTargetSelect from "./EngineRuntimeTargetSelect.vue";
@@ -139,7 +143,6 @@ import { showErrorDialog } from "@/components/Dialog/Dialog";
 type InstallationButton = {
   label: string;
   variant: "primary" | "default";
-  disabled: boolean;
 };
 
 /** カードの表示状態。`type`は最新情報の取得状況、`status`はインストールの進捗を表す。 */
@@ -173,6 +176,17 @@ const selectedInstallType = ref<"downloadAndInstall" | "installFromVvpp">(
  */
 const hasJustCompletedInstallation = ref(false);
 
+const isBusy = computed(() => engineState.value.installState.type !== "idle");
+
+/**
+ * インストールボタンを無効化するかどうか。
+ *
+ * インストール中やインストール直後はボタンを無効化する。
+ */
+const disableInstallButton = computed(() => {
+  return isBusy.value || hasJustCompletedInstallation.value;
+});
+
 const engineState = computed(() => store.getEngineState(props.engineId));
 const cardState = computed<EngineCardState>(() => {
   const engine = engineState.value;
@@ -194,7 +208,6 @@ const cardState = computed<EngineCardState>(() => {
     engine.currentInfo,
     selectedRuntimeTargetInfo.packageInfo,
     hasJustCompletedInstallation.value,
-    engine.installState.type !== "idle",
   );
   const fetchedCardData = {
     availableRuntimeTargets,
@@ -222,7 +235,6 @@ function createInstallationCardDisplay(
   currentInfo: EnginePackageCurrentInfo,
   packageInfo: PackageInfo,
   hasJustCompletedInstallation: boolean,
-  isBusy: boolean,
 ): { installationButton: InstallationButton; latestInfoMessage: string } {
   const latestVersion = packageInfo.version;
   const humanReadableSize = sizeToHumanReadable(
@@ -233,7 +245,6 @@ function createInstallationCardDisplay(
       installationButton: {
         label: `インストール（${humanReadableSize}）`,
         variant: "primary",
-        disabled: isBusy,
       },
       latestInfoMessage: `最新バージョン ${latestVersion} をインストールしてください。`,
     };
@@ -243,7 +254,6 @@ function createInstallationCardDisplay(
       installationButton: {
         label: `アップデート（${humanReadableSize}）`,
         variant: "primary",
-        disabled: isBusy,
       },
       latestInfoMessage: `最新バージョン ${latestVersion} にアップデートできます。`,
     };
@@ -253,7 +263,6 @@ function createInstallationCardDisplay(
       installationButton: {
         label: `ダウングレード（${humanReadableSize}）`,
         variant: "default",
-        disabled: isBusy,
       },
       latestInfoMessage: `最新バージョン ${latestVersion} よりも新しいバージョン ${currentInfo.installedVersion} がインストールされています。`,
     };
@@ -263,7 +272,6 @@ function createInstallationCardDisplay(
       installationButton: {
         label: "インストール済み",
         variant: "default",
-        disabled: true,
       },
       latestInfoMessage: `最新バージョン ${latestVersion} がインストール済みです。`,
     };
@@ -272,7 +280,6 @@ function createInstallationCardDisplay(
     installationButton: {
       label: `再インストール（${humanReadableSize}）`,
       variant: "default",
-      disabled: isBusy,
     },
     latestInfoMessage: `最新バージョン ${latestVersion} がインストール済みです。`,
   };
@@ -282,6 +289,13 @@ function showErrorDetailDialog(error: unknown) {
   void showErrorDialog("最新情報の取得に失敗しました", error);
 }
 
+watch(
+  () => selectedInstallType.value,
+  () => {
+    hasJustCompletedInstallation.value = false;
+  },
+);
+
 const handleRuntimeTargetChange = (value: RuntimeTarget) => {
   store.setSelectedRuntimeTarget(props.engineId, value);
   hasJustCompletedInstallation.value = false;
@@ -289,6 +303,11 @@ const handleRuntimeTargetChange = (value: RuntimeTarget) => {
 
 const handleDownloadAndInstallEngine = async () => {
   const result = await store.downloadAndInstallEngine(props.engineId);
+  hasJustCompletedInstallation.value = result === "succeeded";
+};
+
+const handleInstallFromVvpp = async () => {
+  const result = await store.installEngineFromLocalVvpp(props.engineId);
   hasJustCompletedInstallation.value = result === "succeeded";
 };
 </script>
@@ -394,6 +413,10 @@ const handleDownloadAndInstallEngine = async () => {
   align-items: center;
   flex-wrap: wrap;
   gap: vars.$gap-1;
+}
+
+.engine-install-type-radio {
+  font-weight: bold;
 }
 
 .engine-fetch-error {

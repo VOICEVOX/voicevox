@@ -241,13 +241,18 @@ function createWelcomeStore() {
     return "succeeded";
   };
 
-  const installEngineFromLocalVvpp = async (engineId: EngineId) => {
+  const installEngineFromLocalVvpp = async (
+    engineId: EngineId,
+  ): Promise<"succeeded" | "canceled" | "failed"> => {
     setEngineInstallState(engineId, { type: "install", progress: 0 });
     try {
-      await window.welcomeBackend.installEngineFromLocalVvpp(engineId);
+      const installed =
+        await window.welcomeBackend.installEngineFromLocalVvpp(engineId);
+      return installed ? "succeeded" : "canceled";
     } catch (error) {
       window.welcomeBackend.logError("Local engine installation failed", error);
       await showErrorDialog("エンジンのインストールに失敗しました", error);
+      return "failed";
     } finally {
       setEngineInstallState(engineId, { type: "idle" });
       void fetchCurrentEngineInfo(engineId);
