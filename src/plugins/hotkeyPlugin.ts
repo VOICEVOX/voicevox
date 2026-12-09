@@ -57,6 +57,8 @@ export type HotkeysJs = {
     key: BindingKey,
     options: {
       scope: string;
+      element: HTMLElement | Document;
+      capture: boolean;
     },
     callback: (e: KeyboardEvent) => void,
   ): void;
@@ -189,15 +191,25 @@ export class HotkeyManager {
         "in",
         action.editor,
       );
+      const precedes = precedesFocusedElement(setting.combination);
       this.hotkeys(
         combinationToBindingKey(setting.combination),
-        { scope: action.editor },
+        { scope: action.editor, ...getListenTarget(precedes) },
         (e) => {
           const element = e.target;
           // メニュー項目ではショートカットキーを無効化
           if (
             element instanceof HTMLElement &&
             element.classList.contains("q-item")
+          ) {
+            return;
+          }
+          // フォーカスされている要素より先に処理するショートカットキーは、ダイアログ内では無効化し、
+          // フォーカスされている要素がキーを処理できるようにする
+          if (
+            precedes &&
+            element instanceof HTMLElement &&
+            element.closest('[role="dialog"]') != undefined
           ) {
             return;
           }
@@ -288,6 +300,43 @@ const combinationToBindingKey = (
     .map((key) => key.replace("arrow", ""))
     .join("+");
   return bindingKey as BindingKey;
+};
+
+/**
+ * ショートカットキーを、フォーカスされている要素より先に処理するかどうかを決める。
+ *
+ * メインキーがSpaceのショートカットキーは、フォーカスされている要素より先に処理する。
+ * QBtnなどのコンポーネントは、マウスで押されたあともフォーカスを持ち続け、
+ * Spaceのkeydownを処理して伝播を止めることがあるため。
+ * それ以外のショートカットキーは、フォーカスされている要素の処理を優先する。
+ * Enterにショートカットキーを割り当てていても、フォーカスされているボタンはEnterで押せる。
+ */
+const precedesFocusedElement = (combination: HotkeyCombination): boolean => {
+  const mainKey = combination.split(" ").at(-1);
+  return mainKey === "Space";
+};
+
+/**
+ * ショートカットキーのイベントを受け取る要素と、受け取るフェーズを決める。
+ *
+ * フォーカスされている要素より先に処理するショートカットキーは、captureフェーズで受け取る。
+ * それ以外のショートカットキーは、バブリングフェーズで受け取る。
+ *
+ * hotkeys-jsは、イベントリスナーを要素ごとに1つだけ登録し、受け取るフェーズも要素ごとに1つに決める。
+ * そのため、2つのフェーズで別の要素にリスナーを登録する。
+ * captureフェーズはdocumentに、バブリングフェーズはdocument.documentElementに登録する。
+ * QBtnは、キーボードで押されたときのkeyupの伝播を、documentのcaptureフェーズで止める。
+ * captureフェーズのリスナーをdocumentより内側の要素に登録すると、hotkeys-jsがこのkeyupを受け取れない。
+ * するとhotkeys-jsはキーが押されたままだと記録し続け、以降のショートカットキーの組み合わせが一致しなくなる。
+ * documentに登録すれば、hotkeys-jsのリスナーは、QBtnがキーを押されたときに登録するリスナーより先に呼ばれる。
+ */
+const getListenTarget = (
+  precedes: boolean,
+): { element: HTMLElement | Document; capture: boolean } => {
+  if (precedes) {
+    return { element: document, capture: true };
+  }
+  return { element: document.documentElement, capture: false };
 };
 
 export const hotkeyPlugin: Plugin = {
