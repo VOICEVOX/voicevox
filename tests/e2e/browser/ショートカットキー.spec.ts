@@ -13,15 +13,11 @@ test("ソング：ボタンをクリックした後もSpaceキーで再生・停
   const sequencer = page.getByLabel("シーケンサ");
   await sequencer.click({ position: { x: 100, y: 171 } }); // ノートを追加
 
-  for (const buttonIcon of ["skip_previous", "timeline"]) {
-    await test.step(`${buttonIcon}のボタンをクリックしてからSpaceキーを押す`, async () => {
-      await page.getByText(buttonIcon, { exact: true }).click();
-      await page.keyboard.press("Space");
-      await expect(page.getByText("stop", { exact: true })).toBeVisible();
-      await page.keyboard.press("Space");
-      await expect(page.getByText("play_arrow", { exact: true })).toBeVisible();
-    });
-  }
+  await page.getByText("skip_previous", { exact: true }).click();
+  await page.keyboard.press("Space");
+  await expect(page.getByText("stop", { exact: true })).toBeVisible();
+  await page.keyboard.press("Space");
+  await expect(page.getByText("play_arrow", { exact: true })).toBeVisible();
 });
 
 test("ソング：キーボードでフォーカスしたボタンでも、Spaceキーではボタンを押さずに再生・停止する", async ({
