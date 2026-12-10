@@ -45,46 +45,46 @@
         :disable="isBusy"
         class="engine-install-type-radio"
         val="downloadAndInstall"
-        label="自動でダウンロードする"
+        label="ダウンロードしてインストールする"
       />
       <template v-if="selectedInstallType === 'downloadAndInstall'">
         インターネットからエンジンをダウンロードしてインストールします。
         安定したインターネット接続環境での利用を推奨します。
 
-        <EngineRuntimeTargetSelect
-          v-if="cardState.type === 'fetched'"
-          :engineId="props.engineId"
-          :availableRuntimeTargets="cardState.availableRuntimeTargets"
-          :modelValue="cardState.selectedRuntimeTarget"
-          :disabled="cardState.status !== 'idle'"
-          @update:modelValue="handleRuntimeTargetChange"
-        />
-        <div class="engine-actions">
-          <div
-            v-if="cardState.type === 'fetchError'"
-            class="engine-fetch-error"
-          >
-            最新情報の取得に失敗しました。
+        <template v-if="fetchedDownloadState != undefined">
+          <EngineRuntimeTargetSelect
+            :engineId="props.engineId"
+            :availableRuntimeTargets="
+              fetchedDownloadState.availableRuntimeTargets
+            "
+            :modelValue="fetchedDownloadState.selectedRuntimeTarget"
+            :disabled="isBusy"
+            @update:modelValue="handleRuntimeTargetChange"
+          />
+          <div class="engine-actions">
+            <BaseButton
+              :label="fetchedDownloadState.installationButton.label"
+              :disabled="disableInstallButton"
+              :variant="fetchedDownloadState.installationButton.variant"
+              @click="handleDownloadAndInstallEngine"
+            />
           </div>
+        </template>
+        <div
+          v-else-if="latestInfo.type === 'fetchError'"
+          class="engine-actions"
+        >
+          <div class="engine-fetch-error">最新情報の取得に失敗しました。</div>
           <div class="engine-action-buttons">
             <BaseButton
-              v-if="cardState.type === 'fetchError'"
               label="エラー詳細"
               variant="default"
-              @click="showErrorDetailDialog(cardState.error)"
+              @click="showErrorDetailDialog(latestInfo.error)"
             />
             <BaseButton
-              v-if="cardState.type === 'fetchError'"
               label="再試行"
               variant="default"
               @click="store.fetchEngineLatestInfo(props.engineId)"
-            />
-            <BaseButton
-              v-if="cardState.type === 'fetched'"
-              :label="cardState.installationButton.label"
-              :disabled="disableInstallButton"
-              :variant="cardState.installationButton.variant"
-              @click="handleDownloadAndInstallEngine"
             />
           </div>
         </div>
@@ -96,13 +96,14 @@
         :disable="isBusy"
         class="engine-install-type-radio"
         val="installFromVvpp"
-        label="手動でダウンロードする"
+        label="ファイルからインストールする"
       />
       <template v-if="selectedInstallType === 'installFromVvpp'">
-        このPC内のVVPPファイルからエンジンをインストールします。
+        このPCにあるVVPPファイルからエンジンをインストールします。
         <div class="engine-actions">
           <BaseButton
             label="VVPPファイルからインストール"
+            variant="primary"
             :disabled="disableInstallButton"
             @click="handleInstallFromVvpp"
           /></div
@@ -125,10 +126,7 @@ import type {
 import { sizeToHumanReadable } from "@/helpers/sizeHelper";
 import { assertNonNullable } from "@/type/utility";
 import type { EngineId } from "@/type/preload";
-import type {
-  EnginePackageCurrentInfo,
-  EnginePackageLatestInfo,
-} from "@/domain/enginePackage";
+import type { EnginePackageCurrentInfo } from "@/domain/enginePackage";
 import { showErrorDialog } from "@/components/Dialog/Dialog";
 
 type InstallationButton = {
@@ -136,25 +134,14 @@ type InstallationButton = {
   variant: "primary" | "default";
 };
 
-/** カードの表示状態。`type`は最新情報の取得状況、`status`はインストールの進捗を表す。 */
-type EngineCardState =
-  | { type: "loading" }
-  | ({
-      type: "fetched";
-      availableRuntimeTargets: EnginePackageLatestInfo["availableRuntimeTargets"];
-      selectedRuntimeTarget: RuntimeTarget;
-      installationButton: InstallationButton;
-    } & (
-      | { status: "idle"; latestInfoMessage: string }
-      | { status: "download" | "install" }
-    ))
-  | { type: "fetchError"; error: unknown };
-
 const props = defineProps<{
   engineId: EngineId;
 }>();
 
 const store = useStore();
+
+const engineState = computed(() => store.getEngineState(props.engineId));
+const latestInfo = computed(() => engineState.value.latestInfo);
 
 const selectedInstallType = ref<"downloadAndInstall" | "installFromVvpp">(
   "downloadAndInstall",
@@ -178,56 +165,35 @@ const disableInstallButton = computed(() => {
   return isBusy.value || hasJustCompletedInstallation.value;
 });
 
-const engineState = computed(() => store.getEngineState(props.engineId));
-const cardState = computed<EngineCardState>(() => {
-  const engine = engineState.value;
-  const latestInfo = engine.latestInfo;
-  if (latestInfo.type === "loading") {
-    return { type: "loading" };
+const fetchedDownloadState = computed(() => {
+  if (latestInfo.value.type !== "fetched") {
+    return undefined;
   }
-  if (latestInfo.type === "fetchError") {
-    return { type: "fetchError", error: latestInfo.error };
-  }
-
-  const availableRuntimeTargets = latestInfo.info.availableRuntimeTargets;
+  const { availableRuntimeTargets } = latestInfo.value.info;
+  const { selectedRuntimeTarget } = latestInfo.value;
   const selectedRuntimeTargetInfo = availableRuntimeTargets.find(
-    (info) => info.target === latestInfo.selectedRuntimeTarget,
+    (info) => info.target === selectedRuntimeTarget,
   );
   assertNonNullable(selectedRuntimeTargetInfo);
 
   const display = createInstallationCardDisplay(
-    engine.currentInfo,
+    engineState.value.currentInfo,
     selectedRuntimeTargetInfo.packageInfo,
     hasJustCompletedInstallation.value,
   );
-  const fetchedCardData = {
-    availableRuntimeTargets,
-    selectedRuntimeTarget: latestInfo.selectedRuntimeTarget,
-    installationButton: display.installationButton,
-  };
-
-  if (engine.installState.type === "idle") {
-    return {
-      ...fetchedCardData,
-      type: "fetched",
-      status: "idle",
-      latestInfoMessage: display.latestInfoMessage,
-    };
-  }
-
   return {
-    ...fetchedCardData,
-    type: "fetched",
-    status: engine.installState.type,
+    availableRuntimeTargets,
+    selectedRuntimeTarget,
+    ...display,
   };
 });
 
 const engineMetaMessage = computed(() => {
-  if (cardState.value.type === "loading") {
+  if (latestInfo.value.type === "loading") {
     return "最新情報を取得中...";
   }
-  if (cardState.value.type === "fetched" && cardState.value.status === "idle") {
-    return cardState.value.latestInfoMessage;
+  if (fetchedDownloadState.value != undefined) {
+    return fetchedDownloadState.value.latestInfoMessage;
   }
   if (engineState.value.currentInfo.status === "notInstalled") {
     return "このエンジンは未インストールです。";
@@ -293,12 +259,9 @@ function showErrorDetailDialog(error: unknown) {
   void showErrorDialog("最新情報の取得に失敗しました", error);
 }
 
-watch(
-  () => selectedInstallType.value,
-  () => {
-    hasJustCompletedInstallation.value = false;
-  },
-);
+watch(selectedInstallType, () => {
+  hasJustCompletedInstallation.value = false;
+});
 
 const handleRuntimeTargetChange = (value: RuntimeTarget) => {
   store.setSelectedRuntimeTarget(props.engineId, value);
