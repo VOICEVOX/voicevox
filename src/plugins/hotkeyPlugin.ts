@@ -191,7 +191,10 @@ export class HotkeyManager {
         "in",
         action.editor,
       );
-      const precedes = precedesFocusedElement(setting.combination);
+      const precedes = precedesFocusedElement(
+        action.editor,
+        setting.combination,
+      );
       this.hotkeys(
         combinationToBindingKey(setting.combination),
         { scope: action.editor, ...getListenTarget(precedes) },
@@ -305,15 +308,20 @@ const combinationToBindingKey = (
 /**
  * ショートカットキーを、フォーカスされている要素より先に処理するかどうかを決める。
  *
- * メインキーがSpaceのショートカットキーは、フォーカスされている要素より先に処理する。
+ * ソングでは、メインキーがSpaceのショートカットキーを、フォーカスされている要素より優先する。
+ * マウスでボタンなどを押したあとも、Spaceのショートカットキーが作動するようにするため。
  * QBtnなどのコンポーネントは、マウスで押されたあともフォーカスを持ち続け、
- * Spaceのkeydownを処理して伝播を止めることがあるため。
- * それ以外のショートカットキーは、フォーカスされている要素の処理を優先する。
+ * Spaceのkeydownを処理して伝播を止めることがあるので、フォーカスされている要素より先に処理する。
+ * トークのショートカットキーと、ソングのメインキーがSpace以外のショートカットキーは、
+ * フォーカスされている要素の処理を優先する。
  * Enterにショートカットキーを割り当てていても、フォーカスされているボタンはEnterで押せる。
  */
-const precedesFocusedElement = (combination: HotkeyCombination): boolean => {
+const precedesFocusedElement = (
+  editor: Editor,
+  combination: HotkeyCombination,
+): boolean => {
   const mainKey = combination.split(" ").at(-1);
-  return mainKey === "Space";
+  return editor === "song" && mainKey === "Space";
 };
 
 /**
