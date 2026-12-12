@@ -1,5 +1,5 @@
 <template>
-  <ToolBar />
+  <SongHeader />
   <div class="song-main" :class="{ 'sidebar-open': isSidebarOpen }">
     <EngineStartupOverlay :isCompletedInitialStartup />
     <ExportOverlay />
@@ -27,7 +27,7 @@
 
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
-import ToolBar from "./ToolBar/ToolBar.vue";
+import SongHeader from "./SongHeader/SongHeader.vue";
 import ScoreSequencer from "./ScoreSequencer.vue";
 import SideBar from "./SideBar/SideBar.vue";
 import ExportOverlay from "./ExportOverlay.vue";
@@ -116,6 +116,8 @@ onetimeWatch(
 }
 .song-main {
   display: flex;
+  flex: 1;
+  min-height: 0;
   overflow: hidden;
   position: relative;
 }
