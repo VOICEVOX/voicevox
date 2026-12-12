@@ -37,7 +37,7 @@ test("ソング：キーボードでフォーカスしたボタンでも、Space
   await expect(page.getByText("play_arrow", { exact: true })).toBeVisible();
 });
 
-test("ソング：ダイアログ内では、Spaceキーでフォーカス中の部品を操作できる", async ({
+test("ソング：ダイアログ内では、Spaceキーでフォーカス中のチェックボックスを操作できる", async ({
   page,
 }) => {
   await navigateToSong(page);
@@ -45,7 +45,7 @@ test("ソング：ダイアログ内では、Spaceキーでフォーカス中の
   await page.getByRole("button", { name: "設定" }).click();
   await getQuasarMenu(page, "オプション").click();
   const dialog = getNewestQuasarDialog(page);
-  // Spaceのkeydownの伝播を止めない部品（reka-uiのチェックボックス）で確かめる
+  // Spaceのkeydownの伝播を止めないreka-uiのチェックボックスで確かめる
   const checkbox = dialog.getByRole("checkbox", { name: "ミュート・ソロ" });
   await expect(checkbox).toHaveAttribute("aria-checked", "true");
 

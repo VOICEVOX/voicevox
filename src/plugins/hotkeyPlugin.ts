@@ -197,7 +197,19 @@ export class HotkeyManager {
       );
       this.hotkeys(
         combinationToBindingKey(setting.combination),
-        { scope: action.editor, ...getListenTarget(precedes) },
+        {
+          scope: action.editor,
+          // hotkeys-jsは、ある要素に初めてショートカットキーを登録したときにだけ、そのときのcaptureオプションでその要素にイベントリスナーを登録し、
+          // あとから同じ要素に別のcaptureオプションを指定しても無視するので、
+          // captureフェーズで受け取るショートカットキーと、バブリングフェーズで受け取るショートカットキーを、別の要素に登録する。
+          //
+          // QBtnは、キーボードで押されたときのkeyupの伝播をdocumentのcaptureフェーズで止めるので、
+          // captureフェーズのリスナーはdocumentに登録する。
+          // documentより内側の要素に登録すると、hotkeys-jsはこのkeyupを受け取れず、「キーが押されている」という記録を消せないので、
+          // 以降のショートカットキーの組み合わせが一致しなくなる。
+          element: precedes ? document : document.documentElement,
+          capture: precedes,
+        },
         (e) => {
           const element = e.target;
           // メニュー項目ではショートカットキーを無効化
@@ -207,8 +219,8 @@ export class HotkeyManager {
           ) {
             return;
           }
-          // フォーカスされている要素より先に処理するショートカットキーは、ダイアログ内では無効化し、
-          // フォーカスされている要素がキーを処理できるようにする
+          // ダイアログ内でキーを押すのは、エディタではなくダイアログ内のUIを操作するためであることが多いので、
+          // ダイアログ内では、「フォーカスされている要素より優先するショートカットキー」を実行しない
           if (
             precedes &&
             element instanceof HTMLElement &&
@@ -308,10 +320,10 @@ const combinationToBindingKey = (
 /**
  * ショートカットキーを、フォーカスされている要素より先に処理するかどうかを決める。
  *
- * ソングでは、メインキーがSpaceのショートカットキーを、フォーカスされている要素より優先する。
- * マウスでボタンなどを押したあとも、Spaceのショートカットキーが作動するようにするため。
  * QBtnなどのコンポーネントは、マウスで押されたあともフォーカスを持ち続け、
- * Spaceのkeydownを処理して伝播を止めることがあるので、フォーカスされている要素より先に処理する。
+ * Spaceのkeydownを処理して伝播を止めることがあるので、
+ * ソングでは、マウスでボタンなどを押したあともSpaceのショートカットキーが作動するように、
+ * メインキーがSpaceのショートカットキーを、フォーカスされている要素より先に処理する。
  * トークのショートカットキーと、ソングのメインキーがSpace以外のショートカットキーは、
  * フォーカスされている要素の処理を優先する。
  * Enterにショートカットキーを割り当てていても、フォーカスされているボタンはEnterで押せる。
@@ -322,29 +334,6 @@ const precedesFocusedElement = (
 ): boolean => {
   const mainKey = combination.split(" ").at(-1);
   return editor === "song" && mainKey === "Space";
-};
-
-/**
- * ショートカットキーのイベントを受け取る要素と、受け取るフェーズを決める。
- *
- * フォーカスされている要素より先に処理するショートカットキーは、captureフェーズで受け取る。
- * それ以外のショートカットキーは、バブリングフェーズで受け取る。
- *
- * hotkeys-jsは、イベントリスナーを要素ごとに1つだけ登録し、受け取るフェーズも要素ごとに1つに決める。
- * そのため、2つのフェーズで別の要素にリスナーを登録する。
- * captureフェーズはdocumentに、バブリングフェーズはdocument.documentElementに登録する。
- * QBtnは、キーボードで押されたときのkeyupの伝播を、documentのcaptureフェーズで止める。
- * captureフェーズのリスナーをdocumentより内側の要素に登録すると、hotkeys-jsがこのkeyupを受け取れない。
- * するとhotkeys-jsはキーが押されたままだと記録し続け、以降のショートカットキーの組み合わせが一致しなくなる。
- * documentに登録すれば、hotkeys-jsのリスナーは、QBtnがキーを押されたときに登録するリスナーより先に呼ばれる。
- */
-const getListenTarget = (
-  precedes: boolean,
-): { element: HTMLElement | Document; capture: boolean } => {
-  if (precedes) {
-    return { element: document, capture: true };
-  }
-  return { element: document.documentElement, capture: false };
 };
 
 export const hotkeyPlugin: Plugin = {
