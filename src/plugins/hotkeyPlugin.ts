@@ -199,14 +199,16 @@ export class HotkeyManager {
         combinationToBindingKey(setting.combination),
         {
           scope: action.editor,
-          // hotkeys-jsは、ある要素に初めてショートカットキーを登録したときにだけ、そのときのcaptureオプションでその要素にイベントリスナーを登録し、
-          // あとから同じ要素に別のcaptureオプションを指定しても無視するので、
-          // captureフェーズで受け取るショートカットキーと、バブリングフェーズで受け取るショートカットキーを、別の要素に登録する。
-          //
           // QBtnは、キーボードで押されたときのkeyupの伝播をdocumentのcaptureフェーズで止めるので、
-          // captureフェーズのリスナーはdocumentに登録する。
-          // documentより内側の要素に登録すると、hotkeys-jsはこのkeyupを受け取れず、「キーが押されている」という記録を消せないので、
-          // 以降のショートカットキーの組み合わせが一致しなくなる。
+          // captureフェーズで処理するショートカットキーはdocumentに登録する。
+          // documentより内側の要素に登録すると、keyupの伝播がQBtnに止められてhotkeys-jsがkeyupを受け取れなくなり、
+          // 「キーが押されている」という記録を消せないので、以降のショートカットキーの組み合わせが一致しなくなる。
+          //
+          // hotkeys-jsは1つの要素につきcaptureフェーズとバブリングフェーズのどちらか一方でしかイベントを受け取れない。
+          // （READMEには書かれていない、hotkeys-js 4.0.8の実装の挙動）
+          // また、elementオプションの型にはwindowが含まれない。
+          // この2つの制約があるので、バブリングフェーズで処理するショートカットキーは、
+          // documentやwindowではなくdocument.documentElementに登録する。
           element: precedes ? document : document.documentElement,
           capture: precedes,
         },
