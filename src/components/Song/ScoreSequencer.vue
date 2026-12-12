@@ -460,14 +460,14 @@ watch(
   { immediate: true },
 );
 
-const setParameterPanelHeight = async (size: number) => {
-  const height = Math.round(size);
-  parameterPanelHeight.value = height;
+const setParameterPanelHeight = async (height: number) => {
+  const roundedHeight = Math.round(height);
+  parameterPanelHeight.value = roundedHeight;
   await store.actions.SET_ROOT_MISC_SETTING({
     key: "splitterPosition",
     value: {
       ...splitterPosition.value,
-      parameterPanelHeight: height,
+      parameterPanelHeight: roundedHeight,
     },
   });
 };
