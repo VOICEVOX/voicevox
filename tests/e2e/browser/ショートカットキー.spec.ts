@@ -37,7 +37,7 @@ test("ソング：キーボードでフォーカスしたボタンでも、Space
   await expect(page.getByText("play_arrow", { exact: true })).toBeVisible();
 });
 
-test("ソング：ダイアログ内では、Spaceキーでフォーカス中のチェックボックスを操作できる", async ({
+test("ソング：ダイアログ内では、フォーカス中のチェックボックスをSpaceキーで操作できる", async ({
   page,
 }) => {
   await navigateToSong(page);
