@@ -33,8 +33,11 @@ const ipcRendererInvokeProxy = new Proxy(
 ) as WelcomeIpcRendererInvoke;
 
 const api: WelcomeSandbox = {
-  installEngine: (obj) => {
-    return ipcRendererInvokeProxy.INSTALL_ENGINE(obj);
+  installEngineFromLocalVvpp: (engineId) => {
+    return ipcRendererInvokeProxy.INSTALL_ENGINE_FROM_LOCAL_VVPP({ engineId });
+  },
+  downloadAndInstallEngine: (obj) => {
+    return ipcRendererInvokeProxy.DOWNLOAD_AND_INSTALL_ENGINE(obj);
   },
   getDownloadableDefaultEnginePackageIds: () => {
     return ipcRendererInvokeProxy.GET_DOWNLOADABLE_DEFAULT_ENGINE_PACKAGE_IDS();
@@ -61,15 +64,15 @@ const api: WelcomeSandbox = {
   },
   registerIpcHandler: (listeners) => {
     const {
-      updateEngineDownloadProgress,
+      updateEngineInstallProgress,
       detectMaximized,
       detectUnmaximized,
       detectEnterFullscreen,
       detectLeaveFullscreen,
     } = listeners;
-    if (updateEngineDownloadProgress) {
-      ipcRenderer.on("UPDATE_ENGINE_DOWNLOAD_PROGRESS", (_, args) => {
-        updateEngineDownloadProgress(
+    if (updateEngineInstallProgress) {
+      ipcRenderer.on("UPDATE_ENGINE_INSTALL_PROGRESS", (_, args) => {
+        updateEngineInstallProgress(
           args as {
             engineId: EngineId;
             progress: number;

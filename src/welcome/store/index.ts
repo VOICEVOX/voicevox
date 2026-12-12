@@ -18,7 +18,6 @@ type LatestInfoState =
   | {
       type: "fetched";
       info: EnginePackageLatestInfo;
-      progress: EngineProgressInfo;
       selectedRuntimeTarget: RuntimeTarget;
     }
   | { type: "fetchError"; error: unknown };
@@ -34,16 +33,13 @@ type AllEngineState =
       engineStates: Record<EngineId, EngineState>;
     };
 
-type EngineProgressInfo =
-  | {
-      type: "idle";
-    }
-  | {
-      progress: number;
-      type: "download" | "install";
-    };
+type EngineInstallState =
+  | { type: "idle" }
+  | { type: "download"; progress: number }
+  | { type: "install"; progress: number };
 
 type EngineState = {
+  installState: EngineInstallState;
   embeddedInfo: EnginePackageEmbeddedInfo;
   currentInfo: EnginePackageCurrentInfo;
   latestInfo: LatestInfoState;
@@ -58,21 +54,16 @@ function createWelcomeStore() {
   });
 
   const launchEditorState = computed<LaunchEditorState>(() => {
-    if (
-      allEngineState.value.type === "uninitialized" ||
-      allEngineState.value.type === "loading"
-    ) {
+    const allEngineStateLoaded = allEngineState.value;
+    if (allEngineStateLoaded.type !== "loaded") {
       return { enabled: false, reason: "エンジンの情報を読み込み中です。" };
     }
-    const allEngineStateLoaded = allEngineState.value;
     if (
-      allEngineState.value.engineIds.some((engineId) => {
-        const latestInfo =
-          allEngineStateLoaded.engineStates[engineId].latestInfo;
-        return (
-          latestInfo.type === "fetched" && latestInfo.progress.type !== "idle"
-        );
-      })
+      allEngineStateLoaded.engineIds.some(
+        (engineId) =>
+          allEngineStateLoaded.engineStates[engineId].installState.type !==
+          "idle",
+      )
     ) {
       return { enabled: false, reason: "エンジンをインストール中です。" };
     }
@@ -137,18 +128,11 @@ function createWelcomeStore() {
     return allEngineState.value.engineStates[engineId];
   };
 
-  const setEngineProgress = (
+  const setEngineInstallState = (
     engineId: EngineId,
-    progressInfo: EngineProgressInfo,
+    installState: EngineInstallState,
   ) => {
-    if (allEngineState.value.type !== "loaded") {
-      throw new UnreachableError();
-    }
-    const engineState = allEngineState.value.engineStates[engineId];
-    if (engineState.latestInfo.type !== "fetched") {
-      throw new UnreachableError();
-    }
-    engineState.latestInfo.progress = progressInfo;
+    getEngineState(engineId).installState = installState;
   };
 
   const fetchEngineInfos = async () => {
@@ -162,6 +146,7 @@ function createWelcomeStore() {
         const info =
           await window.welcomeBackend.getEnginePackageEmbeddedInfo(engineId);
         engineStates[engineId] = {
+          installState: { type: "idle" },
           embeddedInfo: info,
           currentInfo: { status: "notInstalled" },
           latestInfo: { type: "loading" },
@@ -204,7 +189,6 @@ function createWelcomeStore() {
       engineState.latestInfo = {
         type: "fetched",
         info,
-        progress: { type: "idle" },
         selectedRuntimeTarget: getDefaultRuntimeTarget(engineId, info),
       };
     } catch (error) {
@@ -226,16 +210,19 @@ function createWelcomeStore() {
     setThemeToCss(theme);
   };
 
-  const installEngine = async (
+  const downloadAndInstallEngine = async (
     engineId: EngineId,
   ): Promise<"succeeded" | "failed"> => {
     const target = getSelectedRuntimeTarget(engineId);
-    setEngineProgress(engineId, { type: "download", progress: 0 });
+    setEngineInstallState(engineId, { type: "download", progress: 0 });
     try {
       window.welcomeBackend.logInfo(
         `Engine package ${engineId} installation started.`,
       );
-      await window.welcomeBackend.installEngine({ engineId, target });
+      await window.welcomeBackend.downloadAndInstallEngine({
+        engineId,
+        target,
+      });
       window.welcomeBackend.logInfo(
         `Engine package ${engineId} installation completed.`,
       );
@@ -247,11 +234,29 @@ function createWelcomeStore() {
       await showErrorDialog("エンジンのインストールに失敗しました", error);
       return "failed";
     } finally {
-      setEngineProgress(engineId, { type: "idle" });
+      setEngineInstallState(engineId, { type: "idle" });
       void fetchCurrentEngineInfo(engineId);
     }
 
     return "succeeded";
+  };
+
+  const installEngineFromLocalVvpp = async (
+    engineId: EngineId,
+  ): Promise<"succeeded" | "canceled" | "failed"> => {
+    setEngineInstallState(engineId, { type: "install", progress: 0 });
+    try {
+      const installed =
+        await window.welcomeBackend.installEngineFromLocalVvpp(engineId);
+      return installed ? "succeeded" : "canceled";
+    } catch (error) {
+      window.welcomeBackend.logError("Local engine installation failed", error);
+      await showErrorDialog("エンジンのインストールに失敗しました", error);
+      return "failed";
+    } finally {
+      setEngineInstallState(engineId, { type: "idle" });
+      void fetchCurrentEngineInfo(engineId);
+    }
   };
 
   const switchToMainWindow = () => {
@@ -303,7 +308,7 @@ function createWelcomeStore() {
       return;
     }
 
-    const result = await installEngine(engineId);
+    const result = await downloadAndInstallEngine(engineId);
     if (result === "succeeded") {
       await window.welcomeBackend.launchMainWindow();
     }
@@ -311,8 +316,8 @@ function createWelcomeStore() {
 
   const startup = async () => {
     window.welcomeBackend.registerIpcHandler({
-      updateEngineDownloadProgress: ({ engineId, progress, type }) => {
-        setEngineProgress(engineId, { progress, type });
+      updateEngineInstallProgress: ({ engineId, progress, type }) => {
+        setEngineInstallState(engineId, { progress, type });
       },
     });
     void applyThemeFromConfig().then(() => {
@@ -328,12 +333,13 @@ function createWelcomeStore() {
   };
 
   return {
+    installEngineFromLocalVvpp,
     allEngineState,
     launchEditorState,
     setSelectedRuntimeTarget,
     getEngineState,
     fetchEngineLatestInfo,
-    installEngine,
+    downloadAndInstallEngine,
     switchToMainWindow,
     startup,
   };
