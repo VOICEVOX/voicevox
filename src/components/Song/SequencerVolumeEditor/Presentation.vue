@@ -40,11 +40,6 @@
     <div class="volume-grid-labels" aria-hidden="true">
       <div class="volume-grid-label" :style="{ top: zeroLinePosition }">0</div>
     </div>
-    <SequencerVolumeToolPalette
-      class="volume-tool-palette"
-      :sequencerVolumeTool="props.tool"
-      @update:sequencerVolumeTool="emit('update:tool', $event)"
-    />
     <ContextMenu
       ref="contextMenu"
       :menudata="contextMenuData"
@@ -63,7 +58,6 @@ import {
   toRef,
   watch,
 } from "vue";
-import SequencerVolumeToolPalette from "../SequencerVolumeToolPalette.vue";
 import Tooltip from "./Tooltip.vue";
 import {
   useVolumeEditorPointerInput,
