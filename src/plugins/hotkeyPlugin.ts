@@ -57,6 +57,8 @@ export type HotkeysJs = {
     key: BindingKey,
     options: {
       scope: string;
+      element: HTMLElement | Document;
+      capture: boolean;
     },
     callback: (e: KeyboardEvent) => void,
   ): void;
@@ -189,15 +191,42 @@ export class HotkeyManager {
         "in",
         action.editor,
       );
+      const precedes = precedesFocusedElement(
+        action.editor,
+        setting.combination,
+      );
       this.hotkeys(
         combinationToBindingKey(setting.combination),
-        { scope: action.editor },
+        {
+          scope: action.editor,
+          // QBtnは、キーボードで押されたときのkeyupの伝播をdocumentのcaptureフェーズで止めるので、
+          // captureフェーズで処理するショートカットキーはdocumentに登録する。
+          // documentより内側の要素に登録すると、keyupの伝播がQBtnに止められてhotkeys-jsがkeyupを受け取れなくなり、
+          // 「キーが押されている」という記録を消せないので、以降のショートカットキーの組み合わせが一致しなくなる。
+          //
+          // hotkeys-jsは1つの要素につきcaptureフェーズとバブリングフェーズのどちらか一方でしかイベントを受け取れない。
+          // （READMEには書かれていない、hotkeys-js 4.0.8の実装の挙動）
+          // また、elementオプションの型にはwindowが含まれない。
+          // この2つの制約があるので、バブリングフェーズで処理するショートカットキーは、
+          // documentやwindowではなくdocument.documentElementに登録する。
+          element: precedes ? document : document.documentElement,
+          capture: precedes,
+        },
         (e) => {
           const element = e.target;
           // メニュー項目ではショートカットキーを無効化
           if (
             element instanceof HTMLElement &&
             element.classList.contains("q-item")
+          ) {
+            return;
+          }
+          // ダイアログ内でキーを押すのは、エディタではなくダイアログ内のUIを操作するためであることが多いので、
+          // ダイアログ内では、「フォーカスされている要素より先に処理するショートカットキー」を実行しない
+          if (
+            precedes &&
+            element instanceof HTMLElement &&
+            element.closest('[role="dialog"]') != undefined
           ) {
             return;
           }
@@ -288,6 +317,21 @@ const combinationToBindingKey = (
     .map((key) => key.replace("arrow", ""))
     .join("+");
   return bindingKey as BindingKey;
+};
+
+/**
+ * ショートカットキーを、フォーカスされている要素より先に処理するかどうかを決める。
+ *
+ * QBtnなどのコンポーネントは、マウスで押されたあともフォーカスを持ち続け、
+ * Spaceのkeydownの伝播を止めることがあるので、
+ * ソングでは、メインキーがSpaceのショートカットキーを、フォーカスされている要素より先に処理する。
+ */
+const precedesFocusedElement = (
+  editor: Editor,
+  combination: HotkeyCombination,
+): boolean => {
+  const mainKey = combination.split(" ").at(-1);
+  return editor === "song" && mainKey === "Space";
 };
 
 export const hotkeyPlugin: Plugin = {
