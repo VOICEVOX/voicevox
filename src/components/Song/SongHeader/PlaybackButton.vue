@@ -42,9 +42,7 @@ const label = computed(() => (props.playing ? "停止" : "再生"));
   border-radius: song-vars.$radius-full;
   background-color: var(--scheme-color-surface-container-highest);
   color: var(--scheme-color-on-surface);
-  box-shadow:
-    0 1px 3px oklch(from var(--scheme-color-shadow) l c h / 8%),
-    0 0 0 1px oklch(from var(--scheme-color-shadow) l c h / 2%);
+  box-shadow: 0 1px 2px oklch(from var(--scheme-color-shadow) l c h / 10%);
   cursor: pointer;
   @include song-mixin.state-layer;
   @include song-mixin.focus-ring;
