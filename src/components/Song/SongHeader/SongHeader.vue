@@ -409,11 +409,6 @@ const volume = computed({
   align-items: center;
 }
 
-.end {
-  min-width: 0;
-  overflow: hidden;
-}
-
 .sidebar-toggle {
   display: flex;
   justify-content: center;
@@ -487,7 +482,9 @@ const volume = computed({
 .end {
   justify-content: flex-end;
   gap: song-vars.$space-2;
+  min-width: 0;
   padding-right: song-vars.$space-12;
+  overflow: hidden;
 }
 
 .history {
