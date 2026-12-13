@@ -27,7 +27,7 @@
 
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
-import SongHeader from "./SongHeader/Container.vue";
+import SongHeader from "./SongHeader/SongHeader.vue";
 import ScoreSequencer from "./ScoreSequencer.vue";
 import SideBar from "./SideBar/SideBar.vue";
 import ExportOverlay from "./ExportOverlay.vue";

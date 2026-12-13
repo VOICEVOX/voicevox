@@ -3,33 +3,27 @@
     <div class="start">
       <div class="sidebar-toggle">
         <SongIconButton
-          :icon="sidebarOpen ? 'menu_open' : 'menu'"
+          :icon="isSidebarOpen ? 'menu_open' : 'menu'"
           label="サイドバー"
-          @click="sidebarOpen = !sidebarOpen"
+          @click="toggleSidebar"
         />
       </div>
-      <slot name="singer" />
+      <SingerRow :trackId="selectedTrackId" />
     </div>
     <div class="center">
-      <div class="playhead-position">
-        <slot name="playheadPosition" />
-      </div>
+      <PlayheadPositionDisplay class="playhead-position" />
       <div class="transport">
-        <SongIconButton
-          icon="skip_previous"
-          label="先頭へ"
-          @click="emit('goToZero')"
-        />
+        <SongIconButton icon="skip_previous" label="先頭へ" @click="goToZero" />
         <PlaybackButton
-          :playing
-          @click="playing ? emit('stop') : emit('play')"
+          :playing="nowPlaying"
+          @click="nowPlaying ? stop() : play()"
         />
         <SongIconButton
           icon="repeat"
           label="ループ"
           variant="primary"
-          :pressed="loopEnabled"
-          @click="emit('toggleLoop')"
+          :pressed="isLoopEnabled"
+          @click="toggleLoop"
         />
       </div>
       <div class="song-settings">
@@ -39,10 +33,10 @@
               <button
                 type="button"
                 class="tempo-button"
-                :aria-label="`テンポ ${bpm}`"
+                :aria-label="`テンポ ${currentBpm}`"
               >
                 <SongIcon name="music_note" filled />
-                {{ bpm }}
+                {{ currentBpm }}
               </button>
             </SongTooltip>
             <template #content>
@@ -52,9 +46,10 @@
                 @focusin="onTempoFocusin"
               >
                 <SongNumberInput
-                  v-model="bpm"
+                  :modelValue="currentBpm"
                   label="テンポ"
                   :min="MIN_BPM"
+                  @update:modelValue="setBpm"
                   @keydown.enter="onTempoEnter"
                   @keydown.esc="onTempoEscape"
                 />
@@ -64,28 +59,30 @@
         </div>
         <div class="time-signature">
           <SongSelect
-            v-model="beats"
             class="time-signature-select"
+            :modelValue="currentTimeSignature.beats"
             aria-label="拍子の分子"
+            @update:modelValue="setBeats"
           >
             <SongSelectItem
-              v-for="option in beatsOptions"
-              :key="option"
-              :label="String(option)"
-              :value="option"
+              v-for="beats in beatsOptions"
+              :key="beats"
+              :label="String(beats)"
+              :value="beats"
             />
           </SongSelect>
           <span class="time-signature-separator">/</span>
           <SongSelect
-            v-model="beatType"
             class="time-signature-select"
+            :modelValue="currentTimeSignature.beatType"
             aria-label="拍子の分母"
+            @update:modelValue="setBeatType"
           >
             <SongSelectItem
-              v-for="option in BEAT_TYPES"
-              :key="option"
-              :label="String(option)"
-              :value="option"
+              v-for="beatType in BEAT_TYPES"
+              :key="beatType"
+              :label="String(beatType)"
+              :value="beatType"
             />
           </SongSelect>
         </div>
@@ -97,13 +94,13 @@
           icon="undo"
           label="元に戻す"
           :disabled="!canUndo"
-          @click="emit('undo')"
+          @click="undo"
         />
         <SongIconButton
           icon="redo"
           label="やり直す"
           :disabled="!canRedo"
-          @click="emit('redo')"
+          @click="redo"
         />
       </div>
       <div class="master-volume">
@@ -116,7 +113,10 @@
 
 <script setup lang="ts">
 import { computed, ref, useTemplateRef } from "vue";
+import PlayheadPositionDisplay from "../PlayheadPositionDisplay.vue";
+import SingerRow from "../TrackCard/SingerRow.vue";
 import PlaybackButton from "./PlaybackButton.vue";
+import { useStore } from "@/store";
 import SongIcon from "@/components/SongBase/SongIcon.vue";
 import SongIconButton from "@/components/SongBase/SongIconButton.vue";
 import SongNumberInput from "@/components/SongBase/SongNumberInput.vue";
@@ -125,41 +125,144 @@ import SongSelect from "@/components/SongBase/SongSelect.vue";
 import SongSelectItem from "@/components/SongBase/SongSelectItem.vue";
 import SongSlider from "@/components/SongBase/SongSlider.vue";
 import SongTooltip from "@/components/SongBase/SongTooltip.vue";
-import { BEAT_TYPES, MIN_BPM } from "@/song/music";
-import { SEQUENCER_KEYS_WIDTH } from "@/song/viewHelper";
 
-defineOptions({
-  name: "SongHeaderPresentation",
+import {
+  BEAT_TYPES,
+  MIN_BPM,
+  getMeasureDuration,
+  getNoteDuration,
+  getTimeSignaturePositions,
+  isValidBeats,
+  isValidBeatType,
+  isValidBpm,
+} from "@/song/music";
+import { SEQUENCER_KEYS_WIDTH } from "@/song/viewHelper";
+import { useHotkeyManager } from "@/plugins/hotkeyPlugin";
+import { UnreachableError } from "@/type/utility";
+
+const store = useStore();
+
+const uiLocked = computed(() => store.getters.UI_LOCKED);
+const editor = "song";
+const canUndo = computed(() => store.getters.CAN_UNDO(editor));
+const canRedo = computed(() => store.getters.CAN_REDO(editor));
+
+const { registerHotkeyWithCleanup } = useHotkeyManager();
+registerHotkeyWithCleanup({
+  editor,
+  name: "元に戻す",
+  callback: () => {
+    if (!uiLocked.value && canUndo.value) {
+      undo();
+    }
+  },
+});
+registerHotkeyWithCleanup({
+  editor,
+  name: "やり直す",
+  callback: () => {
+    if (!uiLocked.value && canRedo.value) {
+      redo();
+    }
+  },
 });
 
-defineProps<{
-  playing: boolean;
-  loopEnabled: boolean;
-  canUndo: boolean;
-  canRedo: boolean;
-}>();
+registerHotkeyWithCleanup({
+  editor,
+  name: "再生/停止",
+  callback: () => {
+    if (nowPlaying.value) {
+      stop();
+    } else {
+      play();
+    }
+  },
+});
 
-const sidebarOpen = defineModel<boolean>("sidebarOpen", { required: true });
-const bpm = defineModel<number>("bpm", { required: true });
-const beats = defineModel<number>("beats", { required: true });
-const beatType = defineModel<number>("beatType", { required: true });
-const volume = defineModel<number>("volume", { required: true });
+const undo = () => {
+  void store.actions.UNDO({ editor });
+};
+const redo = () => {
+  void store.actions.REDO({ editor });
+};
 
-const emit = defineEmits<{
-  goToZero: [];
-  play: [];
-  stop: [];
-  toggleLoop: [];
-  undo: [];
-  redo: [];
-}>();
+const isSidebarOpen = computed(() => store.state.isSongSidebarOpen);
+const toggleSidebar = () => {
+  void store.actions.SET_SONG_SIDEBAR_OPEN({
+    isSongSidebarOpen: !isSidebarOpen.value,
+  });
+};
 
-defineSlots<{
-  singer(): unknown;
-  playheadPosition(): unknown;
-}>();
+const tempos = computed(() => store.state.tempos);
+const timeSignatures = computed(() => store.state.timeSignatures);
+const selectedTrackId = computed(() => store.getters.SELECTED_TRACK_ID);
+const tpqn = computed(() => store.state.tpqn);
+const playheadTicks = computed(() => store.getters.PLAYHEAD_POSITION);
+
+const tsPositions = computed(() => {
+  return getTimeSignaturePositions(timeSignatures.value, tpqn.value);
+});
+
+const snapTicks = computed(() => {
+  return getNoteDuration(store.state.sequencerSnapType, tpqn.value);
+});
 
 const beatsOptions = Array.from({ length: 32 }, (_, i) => i + 1);
+
+const currentTimeSignature = computed(() => {
+  const maybeTimeSignature = timeSignatures.value.findLast(
+    (_timeSignature, i) => tsPositions.value[i] <= playheadTicks.value,
+  );
+  if (!maybeTimeSignature) {
+    throw new UnreachableError("assert: at least one time signature exists");
+  }
+  return maybeTimeSignature;
+});
+
+const setBeats = (beats: number | undefined) => {
+  if (beats == undefined || !isValidBeats(beats)) {
+    return;
+  }
+
+  void store.actions.COMMAND_SET_TIME_SIGNATURE({
+    timeSignature: {
+      measureNumber: currentTimeSignature.value.measureNumber,
+      beats,
+      beatType: currentTimeSignature.value.beatType,
+    },
+  });
+};
+
+const setBeatType = (beatType: number | undefined) => {
+  if (beatType == undefined || !isValidBeatType(beatType)) {
+    return;
+  }
+  void store.actions.COMMAND_SET_TIME_SIGNATURE({
+    timeSignature: {
+      measureNumber: currentTimeSignature.value.measureNumber,
+      beats: currentTimeSignature.value.beats,
+      beatType,
+    },
+  });
+};
+
+const setBpm = (bpm: number) => {
+  if (!isValidBpm(bpm)) {
+    return;
+  }
+  const position = tempos.value.findLast(
+    (tempo) => tempo.position <= playheadTicks.value,
+  )?.position;
+  if (position == undefined) {
+    throw new UnreachableError("assert: at least one tempo exists");
+  }
+  void store.actions.COMMAND_SET_TEMPO({
+    tempo: {
+      position,
+      bpm,
+    },
+  });
+};
 
 const tempoContent = useTemplateRef<HTMLElement>("tempoContent");
 const isEditingTempo = ref(false);
@@ -200,9 +303,87 @@ const onTempoEnter = (event: KeyboardEvent) => {
 // Escでは確定せずに閉じたいので、入力中の値を元に戻してから閉じる
 const onTempoEscape = (event: KeyboardEvent) => {
   if (event.target instanceof HTMLInputElement) {
-    event.target.value = String(bpm.value);
+    event.target.value = String(currentBpm.value);
   }
 };
+
+const currentBpm = computed(() => {
+  const currentTempo = tempos.value.findLast(
+    (tempo) => tempo.position <= playheadTicks.value,
+  );
+  if (!currentTempo) {
+    throw new UnreachableError("assert: at least one tempo exists");
+  }
+  return currentTempo.bpm;
+});
+
+const nowPlaying = computed(() => store.state.nowPlaying);
+
+const play = () => {
+  void store.actions.SING_PLAY_AUDIO();
+};
+
+const stop = () => {
+  void store.actions.SING_STOP_AUDIO();
+};
+
+const goToZero = () => {
+  void store.actions.SET_PLAYHEAD_POSITION({ position: 0 });
+};
+
+const isLoopEnabled = computed(() => store.state.isLoopEnabled);
+
+const toggleLoop = () => {
+  // ループを有効にする場合
+  if (!isLoopEnabled.value) {
+    // ループ範囲が未設定の場合のみ、現在のplayheadが含まれる1小節をループ範囲とする
+    if (store.state.loopStartTick === 0 && store.state.loopEndTick === 0) {
+      // NOTE: LoopLaneのaddOneMeasureLoopと基本的なロジックは同じなものの、
+      // 開始位置の指定方法が異なるため共通化はしていない。
+      // ヘッダー内はplayhead位置を基準に設定
+      // LoopLaneはユーザーのクリック位置を基準に設定
+      // 共通化の意味ではむしろ特定の位置の拍子記号を取得する関数を作った方がいいかもです
+
+      const currentTs = currentTimeSignature.value;
+
+      // 現在のplayheadがある小節の長さ
+      const oneMeasureTicks = getMeasureDuration(
+        currentTs.beats,
+        currentTs.beatType,
+        tpqn.value,
+      );
+
+      // 現在のplayheadがある位置をスナップ位置に調整
+      const currentMeasureStartTick =
+        Math.round(playheadTicks.value / snapTicks.value) * snapTicks.value;
+
+      // 現在のplayheadがある小節の終了位置
+      const currentMeasureEndTick = currentMeasureStartTick + oneMeasureTicks;
+
+      // 小節の頭から1小節分のループ範囲を設定
+      void store.actions.SET_LOOP_RANGE({
+        loopStartTick: currentMeasureStartTick,
+        loopEndTick: currentMeasureEndTick,
+      });
+    }
+    // ループ範囲が設定済みの場合は何もしない (SET_LOOP_ENABLED のみ実行される)
+  }
+
+  // ループをトグルする
+  void store.actions.SET_LOOP_ENABLED({
+    isLoopEnabled: !isLoopEnabled.value,
+  });
+};
+
+const volume = computed({
+  get() {
+    // 0.56 * 100 が 56.00000000000001 になるような誤差を表示に出さないよう、整数に丸める
+    return Math.round(store.state.volume * 100);
+  },
+  set(value: number) {
+    void store.actions.SET_VOLUME({ volume: value / 100 });
+  },
+});
 </script>
 
 <style scoped lang="scss">
