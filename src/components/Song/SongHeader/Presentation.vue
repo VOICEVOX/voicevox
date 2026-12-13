@@ -35,7 +35,7 @@
       <div class="song-settings">
         <div class="tempo">
           <SongPopover v-model:open="tempoPopoverOpen">
-            <SongTooltip label="テンポ">
+            <SongTooltip label="テンポ" :disabled="tempoPopoverOpen">
               <button
                 type="button"
                 class="tempo-button"
@@ -55,7 +55,7 @@
                   v-model="bpm"
                   label="テンポ"
                   :min="MIN_BPM"
-                  @keydown.enter="tempoPopoverOpen = false"
+                  @keydown.enter="onTempoEnter"
                   @keydown.esc="onTempoEscape"
                 />
               </div>
@@ -187,6 +187,16 @@ const onTempoFocusin = (event: FocusEvent) => {
   }
 };
 
+// 増減ボタンでのEnterはボタンを押す操作なので、入力欄でのEnterだけで閉じる
+const onTempoEnter = (event: KeyboardEvent) => {
+  if (!(event.target instanceof HTMLInputElement) || event.isComposing) {
+    return;
+  }
+  // 閉じるとフォーカスがテンポのボタンに戻り、このEnterがボタンを押して開き直してしまうので止める
+  event.preventDefault();
+  tempoPopoverOpen.value = false;
+};
+
 // Escでは確定せずに閉じたいので、入力中の値を元に戻してから閉じる
 const onTempoEscape = (event: KeyboardEvent) => {
   if (event.target instanceof HTMLInputElement) {
@@ -209,6 +219,7 @@ const onTempoEscape = (event: KeyboardEvent) => {
   grid-template-columns: minmax(max-content, 1fr) auto minmax(0, 1fr);
   align-items: center;
   column-gap: song-vars.$space-16;
+  flex-shrink: 0;
   height: calc(64px + #{$border-width});
   border-bottom: $border-width solid var(--scheme-color-song-divider);
   background-color: var(--scheme-color-surface-container-highest);
