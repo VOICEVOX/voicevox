@@ -4,20 +4,25 @@
       <div class="sidebar-toggle">
         <SongIconButton
           :icon="isSidebarOpen ? 'menu_open' : 'menu'"
-          label="サイドバー"
+          label="トラック一覧"
           @click="toggleSidebar"
         />
       </div>
       <SingerRow :trackId="selectedTrackId" />
     </div>
     <div class="center">
-      <PlayheadPositionDisplay class="playhead-position" />
+      <div class="song-settings">
+        <TempoInput :modelValue="currentBpm" @update:modelValue="setBpm" />
+        <TimeSignatureInput
+          :beats="currentTimeSignature.beats"
+          :beatType="currentTimeSignature.beatType"
+          @update:beats="setBeats"
+          @update:beatType="setBeatType"
+        />
+      </div>
       <div class="transport">
         <SongIconButton icon="skip_previous" label="先頭へ" @click="goToZero" />
-        <PlaybackButton
-          :playing="nowPlaying"
-          @click="nowPlaying ? stop() : play()"
-        />
+        <PlaybackButton :playing="nowPlaying" @click="togglePlayback" />
         <SongIconButton
           icon="repeat"
           label="ループ"
@@ -26,67 +31,7 @@
           @click="toggleLoop"
         />
       </div>
-      <div class="song-settings">
-        <div class="tempo">
-          <SongPopover v-model:open="tempoPopoverOpen">
-            <SongTooltip label="テンポ" :disabled="tempoPopoverOpen">
-              <button
-                type="button"
-                class="tempo-button"
-                :aria-label="`テンポ ${currentBpm}`"
-              >
-                <SongIcon name="music_note" filled />
-                {{ currentBpm }}
-              </button>
-            </SongTooltip>
-            <template #content>
-              <div
-                ref="tempoContent"
-                class="tempo-popover-content"
-                @focusin="onTempoFocusin"
-              >
-                <SongNumberInput
-                  :modelValue="currentBpm"
-                  label="テンポ"
-                  :min="MIN_BPM"
-                  @update:modelValue="setBpm"
-                  @keydown.enter="onTempoEnter"
-                  @keydown.esc="onTempoEscape"
-                />
-              </div>
-            </template>
-          </SongPopover>
-        </div>
-        <div class="time-signature">
-          <SongSelect
-            class="time-signature-select"
-            :modelValue="currentTimeSignature.beats"
-            aria-label="拍子の分子"
-            @update:modelValue="setBeats"
-          >
-            <SongSelectItem
-              v-for="beats in beatsOptions"
-              :key="beats"
-              :label="String(beats)"
-              :value="beats"
-            />
-          </SongSelect>
-          <span class="time-signature-separator">/</span>
-          <SongSelect
-            class="time-signature-select"
-            :modelValue="currentTimeSignature.beatType"
-            aria-label="拍子の分母"
-            @update:modelValue="setBeatType"
-          >
-            <SongSelectItem
-              v-for="beatType in BEAT_TYPES"
-              :key="beatType"
-              :label="String(beatType)"
-              :value="beatType"
-            />
-          </SongSelect>
-        </div>
-      </div>
+      <PlayheadPositionDisplay class="playhead-position" />
     </div>
     <div class="end">
       <div class="history">
@@ -112,23 +57,18 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, useTemplateRef } from "vue";
+import { computed } from "vue";
 import PlayheadPositionDisplay from "../PlayheadPositionDisplay.vue";
 import SingerRow from "../TrackCard/SingerRow.vue";
 import PlaybackButton from "./PlaybackButton.vue";
+import TempoInput from "./TempoInput.vue";
+import TimeSignatureInput from "./TimeSignatureInput.vue";
 import { useStore } from "@/store";
 import SongIcon from "@/components/SongBase/SongIcon.vue";
 import SongIconButton from "@/components/SongBase/SongIconButton.vue";
-import SongNumberInput from "@/components/SongBase/SongNumberInput.vue";
-import SongPopover from "@/components/SongBase/SongPopover.vue";
-import SongSelect from "@/components/SongBase/SongSelect.vue";
-import SongSelectItem from "@/components/SongBase/SongSelectItem.vue";
 import SongSlider from "@/components/SongBase/SongSlider.vue";
-import SongTooltip from "@/components/SongBase/SongTooltip.vue";
 
 import {
-  BEAT_TYPES,
-  MIN_BPM,
   getMeasureDuration,
   getNoteDuration,
   getTimeSignaturePositions,
@@ -170,13 +110,7 @@ registerHotkeyWithCleanup({
 registerHotkeyWithCleanup({
   editor,
   name: "再生/停止",
-  callback: () => {
-    if (nowPlaying.value) {
-      stop();
-    } else {
-      play();
-    }
-  },
+  callback: () => togglePlayback(),
 });
 
 const undo = () => {
@@ -206,8 +140,6 @@ const tsPositions = computed(() => {
 const snapTicks = computed(() => {
   return getNoteDuration(store.state.sequencerSnapType, tpqn.value);
 });
-
-const beatsOptions = Array.from({ length: 32 }, (_, i) => i + 1);
 
 const currentTimeSignature = computed(() => {
   const maybeTimeSignature = timeSignatures.value.findLast(
@@ -264,49 +196,6 @@ const setBpm = (bpm: number) => {
   });
 };
 
-const tempoContent = useTemplateRef<HTMLElement>("tempoContent");
-const isEditingTempo = ref(false);
-
-// 閉じると入力欄ごと消えてchangeが起きないので、閉じる前にフォーカスを外して確定させる
-const tempoPopoverOpen = computed({
-  get: () => isEditingTempo.value,
-  set: (open: boolean) => {
-    if (!open) {
-      const active = document.activeElement;
-      if (
-        active instanceof HTMLInputElement &&
-        tempoContent.value?.contains(active)
-      ) {
-        active.blur();
-      }
-    }
-    isEditingTempo.value = open;
-  },
-});
-
-const onTempoFocusin = (event: FocusEvent) => {
-  if (event.target instanceof HTMLInputElement) {
-    event.target.select();
-  }
-};
-
-// 増減ボタンでのEnterはボタンを押す操作なので、入力欄でのEnterだけで閉じる
-const onTempoEnter = (event: KeyboardEvent) => {
-  if (!(event.target instanceof HTMLInputElement) || event.isComposing) {
-    return;
-  }
-  // 閉じるとフォーカスがテンポのボタンに戻り、このEnterがボタンを押して開き直してしまうので止める
-  event.preventDefault();
-  tempoPopoverOpen.value = false;
-};
-
-// Escでは確定せずに閉じたいので、入力中の値を元に戻してから閉じる
-const onTempoEscape = (event: KeyboardEvent) => {
-  if (event.target instanceof HTMLInputElement) {
-    event.target.value = String(currentBpm.value);
-  }
-};
-
 const currentBpm = computed(() => {
   const currentTempo = tempos.value.findLast(
     (tempo) => tempo.position <= playheadTicks.value,
@@ -319,12 +208,12 @@ const currentBpm = computed(() => {
 
 const nowPlaying = computed(() => store.state.nowPlaying);
 
-const play = () => {
-  void store.actions.SING_PLAY_AUDIO();
-};
-
-const stop = () => {
-  void store.actions.SING_STOP_AUDIO();
+const togglePlayback = () => {
+  if (nowPlaying.value) {
+    void store.actions.SING_STOP_AUDIO();
+  } else {
+    void store.actions.SING_PLAY_AUDIO();
+  }
 };
 
 const goToZero = () => {
@@ -333,18 +222,32 @@ const goToZero = () => {
 
 const isLoopEnabled = computed(() => store.state.isLoopEnabled);
 
-const toggleLoop = () => {
+const toggleLoop = async () => {
   // ループを有効にする場合
   if (!isLoopEnabled.value) {
     // ループ範囲が未設定の場合のみ、現在のplayheadが含まれる1小節をループ範囲とする
     if (store.state.loopStartTick === 0 && store.state.loopEndTick === 0) {
       // NOTE: LoopLaneのaddOneMeasureLoopと基本的なロジックは同じなものの、
       // 開始位置の指定方法が異なるため共通化はしていない。
-      // ヘッダー内はplayhead位置を基準に設定
+      // Toolbar内はplayhead位置を基準に設定
       // LoopLaneはユーザーのクリック位置を基準に設定
       // 共通化の意味ではむしろ特定の位置の拍子記号を取得する関数を作った方がいいかもです
 
-      const currentTs = currentTimeSignature.value;
+      // 現在のplayhead位置のTimeSignature位置index
+      const playheadTsIndex = tsPositions.value.findIndex(
+        (pos) => pos > playheadTicks.value,
+      );
+      // 現在の拍子index
+      const currentTsIndex =
+        playheadTsIndex === -1
+          ? tsPositions.value.length - 1
+          : playheadTsIndex - 1;
+      // 現在のplayheadがある拍子
+      const currentTs = timeSignatures.value[currentTsIndex];
+
+      if (!currentTs) {
+        throw new Error("Could not find current time signature");
+      }
 
       // 現在のplayheadがある小節の長さ
       const oneMeasureTicks = getMeasureDuration(
@@ -377,7 +280,7 @@ const toggleLoop = () => {
 
 const volume = computed({
   get() {
-    // 0.56 * 100 が 56.00000000000001 になるような誤差を表示に出さないよう、整数に丸める
+    // 浮動小数点の誤差がツールチップに表示されないよう、整数に丸める
     return Math.round(store.state.volume * 100);
   },
   set(value: number) {
@@ -388,7 +291,6 @@ const volume = computed({
 
 <style scoped lang="scss">
 @use "@/styles/v2/song-variables" as song-vars;
-@use "@/styles/v2/song-mixin" as song-mixin;
 
 .song-header {
   $border-width: 1px;
@@ -412,7 +314,6 @@ const volume = computed({
 .end,
 .transport,
 .song-settings,
-.time-signature,
 .master-volume {
   display: flex;
   align-items: center;
@@ -431,62 +332,19 @@ const volume = computed({
   column-gap: song-vars.$space-16;
 }
 
-.playhead-position {
+.song-settings {
   justify-self: end;
+  gap: song-vars.$space-2;
+  // 拍子の右側の余白分だけ右に寄せ、再生操作の左右の間隔を揃える
+  margin-right: calc(-1 * #{song-vars.$space-4});
 }
 
 .transport {
-  // 両隣を隠したときに、自動配置で左の列へ詰められないようにする
-  grid-column: 2;
   gap: song-vars.$space-8;
 }
 
-.song-settings {
+.playhead-position {
   justify-self: start;
-  gap: song-vars.$space-2;
-  // テンポのボタンの余白の分だけ左に寄せ、時刻側と見た目の間隔を揃える
-  margin-left: calc(-1 * #{song-vars.$space-6});
-}
-
-.tempo-button {
-  display: flex;
-  align-items: center;
-  gap: song-vars.$space-2;
-  height: song-vars.$size-control;
-  padding: 0 song-vars.$space-6;
-  border: none;
-  border-radius: song-vars.$radius-6;
-  background-color: transparent;
-  cursor: pointer;
-  @include song-mixin.value-text;
-  @include song-mixin.state-layer;
-  @include song-mixin.focus-ring;
-
-  .song-icon {
-    color: var(--scheme-color-song-on-surface-sub);
-  }
-}
-
-.tempo-popover-content {
-  width: 120px;
-}
-
-.time-signature :deep(.time-signature-select) {
-  height: song-vars.$size-control;
-  padding: 0 song-vars.$space-4;
-  border-radius: song-vars.$radius-6;
-
-  .value {
-    @include song-mixin.value-text;
-  }
-
-  .song-icon {
-    display: none;
-  }
-}
-
-.time-signature-separator {
-  color: var(--scheme-color-song-on-surface-sub);
 }
 
 .end {
@@ -499,10 +357,10 @@ const volume = computed({
 .history {
   display: flex;
   gap: song-vars.$space-2;
-  // 右寄せをjustify-contentではなくautoのmarginで行い、溢れたときに右端の音量から切れるようにする
+  // 余白があるときだけ右寄せし、幅が足りないときは「元に戻す」より先に音量スライダーが見切れるようにする
   margin-left: auto;
 
-  // 矢印の重さが下側の線に寄っていて、中央に置くと下にずれて見えるので、少し上に寄せる
+  // 矢印のアイコンは縦中央に置くと下にずれて見えるので、少し上に寄せる
   :deep(.song-icon) {
     transform: translateY(-1px);
   }
@@ -518,8 +376,15 @@ const volume = computed({
   }
 }
 
-// 幅が足りないときは、優先度の低いものから隠す
-// 境目は各列の実際の幅から求め、時刻や拍子の桁が増えても収まるよう少し余裕をもたせている
+// 時刻とテンポ・拍子の幅を揃えるための余白をなくし、右側の操作ボタンの幅を確保する
+@container song-header (max-width: 1000px) {
+  .center {
+    display: flex;
+    column-gap: song-vars.$space-8;
+  }
+}
+
+// さらに幅が狭くなったら、音量、再生位置、テンポと拍子の順に隠す
 @container song-header (max-width: 940px) {
   .master-volume {
     display: none;
@@ -527,7 +392,12 @@ const volume = computed({
 }
 
 @container song-header (max-width: 820px) {
-  .playhead-position,
+  .playhead-position {
+    display: none;
+  }
+}
+
+@container song-header (max-width: 740px) {
   .song-settings {
     display: none;
   }

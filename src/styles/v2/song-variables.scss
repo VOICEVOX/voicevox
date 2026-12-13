@@ -31,4 +31,5 @@ $font-size-value: 14px;
 // 補助の文字色に重ねても読める範囲で、無効だと分かる薄さにする
 $opacity-disabled: 0.6;
 
+$shadow-control: 0 1px 2px oklch(from var(--scheme-color-shadow) l c h / 10%);
 $shadow-popup: 0 6px 18px oklch(from var(--scheme-color-shadow) l c h / 16%);

@@ -7,7 +7,6 @@ import PlaybackButton from "./PlaybackButton.vue";
 const meta: Meta<typeof PlaybackButton> = {
   component: PlaybackButton,
   args: {
-    playing: false,
     onClick: fn(),
   },
   decorators: [
