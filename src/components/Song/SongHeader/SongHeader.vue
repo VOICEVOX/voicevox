@@ -318,7 +318,7 @@ const toggleLoop = async () => {
     if (store.state.loopStartTick === 0 && store.state.loopEndTick === 0) {
       // NOTE: LoopLaneのaddOneMeasureLoopと基本的なロジックは同じなものの、
       // 開始位置の指定方法が異なるため共通化はしていない。
-      // Toolbar内はplayhead位置を基準に設定
+      // ヘッダー内はplayhead位置を基準に設定
       // LoopLaneはユーザーのクリック位置を基準に設定
       // 共通化の意味ではむしろ特定の位置の拍子記号を取得する関数を作った方がいいかもです
 
