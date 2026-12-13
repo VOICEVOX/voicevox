@@ -134,7 +134,7 @@ const contextMenuData = computed<ContextMenuItemData[]>(() => {
 .millisec,
 .beats-fractional-part {
   font-size: song-vars.$font-size-value;
-  font-weight: 500;
   color: var(--scheme-color-song-on-surface-sub);
+  @include song-mixin.font-medium;
 }
 </style>
