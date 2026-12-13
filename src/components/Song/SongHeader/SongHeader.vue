@@ -27,28 +27,35 @@
         />
       </div>
       <div class="song-settings">
-        <div ref="tempo" class="tempo">
-          <SongNumberInput
-            v-if="isEditingTempo"
-            :modelValue="currentBpm"
-            label="テンポ"
-            :min="MIN_BPM"
-            @update:modelValue="setBpm"
-            @focusout="onTempoFocusout"
-            @keydown.enter="onTempoEnter"
-            @keydown.esc="isEditingTempo = false"
-          />
-          <SongTooltip v-else label="テンポ">
-            <button
-              type="button"
-              class="tempo-button"
-              aria-label="テンポ"
-              @click="startEditingTempo"
-            >
-              <SongIcon name="music_note" filled />
-              <span class="tempo-value">{{ currentBpm }}</span>
-            </button>
-          </SongTooltip>
+        <div class="tempo">
+          <SongPopover v-model:open="tempoPopoverOpen">
+            <SongTooltip label="テンポ">
+              <button
+                type="button"
+                class="tempo-button"
+                :aria-label="`テンポ ${currentBpm}`"
+              >
+                <SongIcon name="music_note" filled />
+                <span class="tempo-value">{{ currentBpm }}</span>
+              </button>
+            </SongTooltip>
+            <template #content>
+              <div
+                ref="tempoContent"
+                class="tempo-popover-content"
+                @focusin="onTempoFocusin"
+              >
+                <SongNumberInput
+                  :modelValue="currentBpm"
+                  label="テンポ"
+                  :min="MIN_BPM"
+                  @update:modelValue="setBpm"
+                  @keydown.enter="tempoPopoverOpen = false"
+                  @keydown.esc="onTempoEscape"
+                />
+              </div>
+            </template>
+          </SongPopover>
         </div>
         <div class="time-signature">
           <SongSelect
@@ -105,7 +112,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, ref, useTemplateRef } from "vue";
+import { computed, ref, useTemplateRef } from "vue";
 import PlayheadPositionDisplay from "../PlayheadPositionDisplay.vue";
 import SingerRow from "../TrackCard/SingerRow.vue";
 import PlaybackButton from "./PlaybackButton.vue";
@@ -113,6 +120,7 @@ import { useStore } from "@/store";
 import SongIcon from "@/components/SongBase/SongIcon.vue";
 import SongIconButton from "@/components/SongBase/SongIconButton.vue";
 import SongNumberInput from "@/components/SongBase/SongNumberInput.vue";
+import SongPopover from "@/components/SongBase/SongPopover.vue";
 import SongSelect from "@/components/SongBase/SongSelect.vue";
 import SongSelectItem from "@/components/SongBase/SongSelectItem.vue";
 import SongSlider from "@/components/SongBase/SongSlider.vue";
@@ -256,33 +264,37 @@ const setBpm = (bpm: number) => {
   });
 };
 
-const tempoElement = useTemplateRef<HTMLElement>("tempo");
+const tempoContent = useTemplateRef<HTMLElement>("tempoContent");
 const isEditingTempo = ref(false);
 
-const startEditingTempo = async () => {
-  isEditingTempo.value = true;
-  await nextTick();
-  const input = tempoElement.value?.querySelector("input");
-  input?.focus();
-  input?.select();
-};
+// 閉じると入力欄ごと消えてchangeが起きないので、閉じる前にフォーカスを外して確定させる
+const tempoPopoverOpen = computed({
+  get: () => isEditingTempo.value,
+  set: (open: boolean) => {
+    if (!open) {
+      const active = document.activeElement;
+      if (
+        active instanceof HTMLInputElement &&
+        tempoContent.value?.contains(active)
+      ) {
+        active.blur();
+      }
+    }
+    isEditingTempo.value = open;
+  },
+});
 
-// Enterでは値を確定してから閉じたいので、フォーカスを外してchangeを起こす
-const onTempoEnter = (event: KeyboardEvent) => {
+const onTempoFocusin = (event: FocusEvent) => {
   if (event.target instanceof HTMLInputElement) {
-    event.target.blur();
+    event.target.select();
   }
 };
 
-const onTempoFocusout = (event: FocusEvent) => {
-  if (
-    event.currentTarget instanceof Node &&
-    event.relatedTarget instanceof Node &&
-    event.currentTarget.contains(event.relatedTarget)
-  ) {
-    return;
+// Escでは確定せずに閉じたいので、入力中の値を元に戻してから閉じる
+const onTempoEscape = (event: KeyboardEvent) => {
+  if (event.target instanceof HTMLInputElement) {
+    event.target.value = String(currentBpm.value);
   }
-  isEditingTempo.value = false;
 };
 
 const currentBpm = computed(() => {
@@ -446,7 +458,7 @@ const volume = computed({
   border: none;
   border-radius: song-vars.$radius-6;
   background-color: transparent;
-  cursor: text;
+  cursor: pointer;
   @include song-mixin.value-text;
   @include song-mixin.state-layer;
   @include song-mixin.focus-ring;
@@ -454,6 +466,10 @@ const volume = computed({
   .song-icon {
     color: var(--scheme-color-song-on-surface-sub);
   }
+}
+
+.tempo-popover-content {
+  width: 120px;
 }
 
 .tempo-value {
