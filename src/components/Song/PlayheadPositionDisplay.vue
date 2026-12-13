@@ -127,10 +127,6 @@ const contextMenuData = computed<ContextMenuItemData[]>(() => {
   color: var(--scheme-color-on-surface);
 }
 
-.playhead-position > div {
-  @include song-mixin.text-box-trim;
-}
-
 .millisec,
 .beats-fractional-part {
   font-size: song-vars.$font-size-value;

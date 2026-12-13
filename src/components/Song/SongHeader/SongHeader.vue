@@ -36,7 +36,7 @@
                 :aria-label="`テンポ ${currentBpm}`"
               >
                 <SongIcon name="music_note" filled />
-                <span class="tempo-value">{{ currentBpm }}</span>
+                {{ currentBpm }}
               </button>
             </SongTooltip>
             <template #content>
@@ -458,10 +458,6 @@ const volume = computed({
   width: 120px;
 }
 
-.tempo-value {
-  @include song-mixin.text-box-trim;
-}
-
 .time-signature :deep(.time-signature-select) {
   height: song-vars.$size-control;
   padding: 0 song-vars.$space-4;
@@ -478,7 +474,6 @@ const volume = computed({
 
 .time-signature-separator {
   color: var(--scheme-color-song-on-surface-sub);
-  @include song-mixin.text-box-trim;
 }
 
 .end {
