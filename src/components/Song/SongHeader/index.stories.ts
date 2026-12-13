@@ -76,20 +76,20 @@ export const Playing: Story = {
 export const Narrow: Story = {
   name: "幅が狭い",
   parameters: {
-    width: 880,
+    width: 900,
   },
 };
 
 export const Narrower: Story = {
   name: "幅がさらに狭い",
   parameters: {
-    width: 720,
+    width: 760,
   },
 };
 
 export const Narrowest: Story = {
   name: "幅が最も狭い",
   parameters: {
-    width: 560,
+    width: 640,
   },
 };

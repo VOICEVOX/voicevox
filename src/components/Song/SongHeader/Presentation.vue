@@ -255,6 +255,8 @@ const onTempoEscape = (event: KeyboardEvent) => {
 }
 
 .transport {
+  // 両隣を隠したときに、自動配置で左の列へ詰められないようにする
+  grid-column: 2;
   gap: song-vars.$space-8;
 }
 
@@ -307,7 +309,6 @@ const onTempoEscape = (event: KeyboardEvent) => {
 }
 
 .end {
-  justify-content: flex-end;
   gap: song-vars.$space-2;
   min-width: 0;
   padding-right: song-vars.$space-12;
@@ -317,6 +318,8 @@ const onTempoEscape = (event: KeyboardEvent) => {
 .history {
   display: flex;
   gap: song-vars.$space-2;
+  // 右寄せをjustify-contentではなくautoのmarginで行い、溢れたときに右端の音量から切れるようにする
+  margin-left: auto;
 
   // 矢印の重さが下側の線に寄っていて、中央に置くと下にずれて見えるので、少し上に寄せる
   :deep(.song-icon) {
@@ -335,13 +338,14 @@ const onTempoEscape = (event: KeyboardEvent) => {
 }
 
 // 幅が足りないときは、優先度の低いものから隠す
-@container song-header (max-width: 840px) {
+// 境目は各列の実際の幅から求め、時刻や拍子の桁が増えても収まるよう少し余裕をもたせている
+@container song-header (max-width: 940px) {
   .master-volume {
     display: none;
   }
 }
 
-@container song-header (max-width: 620px) {
+@container song-header (max-width: 820px) {
   .playhead-position,
   .song-settings {
     display: none;
