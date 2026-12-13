@@ -39,6 +39,12 @@ export interface FrameAudioQuery {
      */
     volume: Array<number>;
     /**
+     * フレームごとのテンション。省略時は全フレームを 0.0 とする。
+     * @type {Array<number>}
+     * @memberof FrameAudioQuery
+     */
+    tension?: Array<number>;
+    /**
      * 音素のリスト
      * @type {Array<FramePhoneme>}
      * @memberof FrameAudioQuery
@@ -91,6 +97,7 @@ export function FrameAudioQueryFromJSONTyped(json: any, ignoreDiscriminator: boo
         
         'f0': json['f0'],
         'volume': json['volume'],
+        'tension': !exists(json, 'tension') ? undefined : json['tension'],
         'phonemes': ((json['phonemes'] as Array<any>).map(FramePhonemeFromJSON)),
         'volumeScale': json['volumeScale'],
         'outputSamplingRate': json['outputSamplingRate'],
@@ -109,6 +116,7 @@ export function FrameAudioQueryToJSON(value?: FrameAudioQuery | null): any {
         
         'f0': value.f0,
         'volume': value.volume,
+        'tension': value.tension,
         'phonemes': ((value.phonemes as Array<any>).map(FramePhonemeToJSON)),
         'volumeScale': value.volumeScale,
         'outputSamplingRate': value.outputSamplingRate,
