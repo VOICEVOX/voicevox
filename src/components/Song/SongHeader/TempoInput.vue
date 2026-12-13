@@ -12,6 +12,8 @@
         </button>
       </SongTooltip>
       <template #content>
+        <!-- SongNumberInputの再描画で編集中の値が失われないよう、
+             キーイベントは親要素で受け取る -->
         <div
           ref="content"
           class="tempo-popover-content"
@@ -46,17 +48,17 @@ const setOpen = (open = false) => {
   popoverOpen.value = open;
 };
 
-// 増減ボタンでのEnterはボタンを押す操作なので、入力欄でのEnterだけで閉じる
+// 増減ボタンにフォーカスしているときは閉じない
 const onEnter = (event: KeyboardEvent) => {
   if (!(event.target instanceof HTMLInputElement) || event.isComposing) {
     return;
   }
-  // 閉じるとフォーカスがテンポのボタンに戻り、このEnterがボタンを押して開き直してしまうので止める
+  // フォーカスが戻ったボタン側でEnterが処理され、再び開くのを防ぐ
   event.preventDefault();
   setOpen(false);
 };
 
-// Escでは確定せずに閉じたいので、入力中の値を元に戻してから閉じる
+// Escで閉じる際に変更が確定されないよう、入力値を元に戻す
 const onEscape = (event: KeyboardEvent) => {
   if (event.target instanceof HTMLInputElement) {
     event.target.value = String(bpm.value);
