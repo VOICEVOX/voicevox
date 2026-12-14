@@ -46,6 +46,56 @@
   color: var(--scheme-color-on-surface);
 }
 
+// メニューと、そこから開く入れ子のメニューで共通の見た目
+// 中身はSongScrollAreaに入れてスクロールさせるので、外側は高さの上限を守るだけにする
+@mixin menu-surface {
+  @include popup-surface;
+  display: flex;
+  flex-direction: column;
+  min-width: 160px;
+  border-radius: song-vars.$radius-12;
+  box-shadow: song-vars.$shadow-popup;
+  overflow: hidden;
+
+  .items {
+    padding: song-vars.$space-4;
+  }
+}
+
+// メニューの項目と、入れ子のメニューを開く項目で共通の見た目
+@mixin menu-item {
+  display: flex;
+  align-items: center;
+  gap: song-vars.$space-12;
+  min-height: 40px;
+  padding: 0 song-vars.$space-8;
+  border-radius: song-vars.$radius-8;
+  font-size: song-vars.$font-size-control;
+  outline: none;
+  cursor: pointer;
+  user-select: none;
+  @include disabled;
+
+  &.selected {
+    background-color: var(--scheme-color-song-control-selected);
+  }
+
+  // 選択中の項目にも重ねて描き、ホバーが分かるようにする
+  &[data-highlighted] {
+    background-image: linear-gradient(
+      var(--scheme-color-song-control-hovered),
+      var(--scheme-color-song-control-hovered)
+    );
+  }
+
+  .label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
 // 値が変わっても桁の位置がずれないよう、数字の幅をそろえる
 @mixin value-text {
   color: var(--scheme-color-on-surface);
