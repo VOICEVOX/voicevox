@@ -28,6 +28,7 @@
 </template>
 
 <script setup lang="ts">
+import { inject, watch } from "vue";
 import {
   DropdownMenuPortal,
   DropdownMenuSub,
@@ -36,6 +37,7 @@ import {
 } from "reka-ui";
 import SongIcon from "./SongIcon.vue";
 import SongScrollArea from "./SongScrollArea.vue";
+import { songMenuScrollCountKey } from "./songMenuScroll";
 
 defineProps<{
   label: string;
@@ -44,6 +46,13 @@ defineProps<{
 }>();
 
 const open = defineModel<boolean>("open", { default: false });
+
+const menuScrollCount = inject(songMenuScrollCountKey, undefined);
+if (menuScrollCount != undefined) {
+  watch(menuScrollCount, () => {
+    open.value = false;
+  });
+}
 </script>
 
 <style scoped lang="scss">
