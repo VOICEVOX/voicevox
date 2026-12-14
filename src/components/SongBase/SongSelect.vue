@@ -4,7 +4,7 @@
       :aria-label="label"
       v-bind="$attrs"
       class="song-select-trigger"
-      :class="{ flat }"
+      :class="[size, { flat }]"
     >
       <span v-if="label != undefined" class="label" aria-hidden="true">{{
         label
@@ -62,6 +62,7 @@ defineProps<{
   placeholder?: string;
   defaultValue?: T;
   disabled?: boolean;
+  size?: "default" | "small";
   flat?: boolean;
   label?: string;
 }>();
@@ -92,8 +93,11 @@ const open = defineModel<boolean>("open");
   @include song-mixin.focus-ring;
   @include song-mixin.disabled;
 
-  &.flat {
+  &.small {
     height: song-vars.$size-control-small;
+  }
+
+  &.flat {
     border: none;
   }
 }

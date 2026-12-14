@@ -31,6 +31,7 @@ export const Default: Story = {
 export const WithLabel: Story = {
   args: {
     label: "スナップ",
+    size: "small",
     flat: true,
   },
 };
