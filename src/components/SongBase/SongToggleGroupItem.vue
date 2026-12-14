@@ -35,7 +35,7 @@ defineProps<{
 
   &[aria-pressed="true"] {
     background-color: var(--scheme-color-surface-container-highest);
-    box-shadow: song-vars.$shadow-control;
+    box-shadow: 0 1px 2px oklch(from var(--scheme-color-shadow) l c h / 10%);
     color: var(--scheme-color-on-surface);
     @include song-mixin.font-medium;
   }

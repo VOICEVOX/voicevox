@@ -58,9 +58,9 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
-import PlayheadPositionDisplay from "../PlayheadPositionDisplay.vue";
 import SingerRow from "../TrackCard/SingerRow.vue";
 import PlaybackButton from "./PlaybackButton.vue";
+import PlayheadPositionDisplay from "./PlayheadPositionDisplay.vue";
 import TempoInput from "./TempoInput.vue";
 import TimeSignatureInput from "./TimeSignatureInput.vue";
 import { useStore } from "@/store";

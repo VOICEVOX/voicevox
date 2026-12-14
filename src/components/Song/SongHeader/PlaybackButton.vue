@@ -42,7 +42,8 @@ const label = computed(() => (props.playing ? "停止" : "再生"));
   border-radius: song-vars.$radius-full;
   background-color: var(--scheme-color-surface-container-highest);
   color: var(--scheme-color-on-surface);
-  box-shadow: song-vars.$shadow-control;
+  // TODO: SongToggleGroupItemと共通の影を変数に切り出す
+  box-shadow: 0 1px 2px oklch(from var(--scheme-color-shadow) l c h / 10%);
   cursor: pointer;
   @include song-mixin.state-layer;
   @include song-mixin.focus-ring;
