@@ -1,4 +1,3 @@
-import { QAvatar } from "quasar";
 import { ref } from "vue";
 import type { Meta, StoryObj } from "@storybook/vue3-vite";
 
@@ -53,7 +52,7 @@ export const Default: Story = {};
 
 export const WithIcon: Story = {
   render: (args) => ({
-    components: { ...components, QAvatar },
+    components,
     setup() {
       const open = ref(true);
       const singers = [
@@ -78,14 +77,14 @@ export const WithIcon: Story = {
           @select="selected = singer.label"
         >
           <template #icon>
-            <QAvatar size="28px"><img :src="singer.icon" alt="" /></QAvatar>
+            <img :src="singer.icon" alt="" width="28" height="28" style="border-radius: 50%" />
           </template>
         </SongMenuItem>
         <SongMenuSeparator />
         <SongMenuLabel label="ハミング" />
         <SongSubMenu label="シンガー3" :selected="styles.includes(selected)">
           <template #icon>
-            <QAvatar size="28px"><img :src="icon3" alt="" /></QAvatar>
+            <img :src="icon3" alt="" width="28" height="28" style="border-radius: 50%" />
           </template>
           <SongMenuItem
             v-for="style in styles"
@@ -95,7 +94,7 @@ export const WithIcon: Story = {
             @select="selected = style"
           >
             <template #icon>
-              <QAvatar size="28px"><img :src="icon3" alt="" /></QAvatar>
+              <img :src="icon3" alt="" width="28" height="28" style="border-radius: 50%" />
             </template>
           </SongMenuItem>
         </SongSubMenu>
