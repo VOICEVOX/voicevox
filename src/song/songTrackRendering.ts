@@ -2,6 +2,7 @@ import {
   adjustPhonemeTimings,
   applyPhonemeTimingEdit,
   applyPitchEdit,
+  applyTensionEdit,
   applyVolumeEdit,
   calculatePhraseKey,
   toPhonemeTimings,
@@ -724,6 +725,14 @@ const generateSingingVolumeSource = (
     snapshot.editorFrameRate,
   );
 
+  // TODO: エンジンのマニフェストのsupported_featuresでテンションへの対応を判定できるようになったら、テンションに対応しているエンジンのときだけapplyTensionEditを呼ぶようにする
+  applyTensionEdit(
+    clonedQuery,
+    phrase.startTime,
+    track.tensionEditData,
+    snapshot.editorFrameRate,
+  );
+
   return {
     engineId: track.singer.engineId,
     singingTeacher: track.singingTeacher,
@@ -783,6 +792,14 @@ const generateSingingVoiceSource = (
     clonedQuery,
     phrase.startTime,
     track.pitchEditData,
+    snapshot.editorFrameRate,
+  );
+
+  // TODO: エンジンのマニフェストのsupported_featuresでテンションへの対応を判定できるようになったら、テンションに対応しているエンジンのときだけapplyTensionEditを呼ぶようにする
+  applyTensionEdit(
+    clonedQuery,
+    phrase.startTime,
+    track.tensionEditData,
     snapshot.editorFrameRate,
   );
 

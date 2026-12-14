@@ -2,6 +2,7 @@ import { getDoremiFromNoteNumber } from "./viewHelper";
 import {
   applySmoothTransitions,
   calculateHash,
+  clamp,
   getNext,
   getPrev,
 } from "./utility";
@@ -698,6 +699,136 @@ export function applyVolumeEdit(
       continue;
     }
     volume[i - phraseQueryStartFrame] *= decibelToLinear(volumeAdjustmentDb);
+  }
+}
+
+/**
+ * ユーザーが編集したテンションを、クエリのtensionに適用する。
+ * pauではないフレームのうち、編集データがあるフレームのテンションを編集値に置き換える。
+ * 編集箇所と未編集箇所の境界（つなぎ目）は滑らかにつなぐ。
+ * 適用後のテンションは、テンションの最小値から最大値までの範囲に収める。
+ *
+ * @param phraseQuery - 適用対象のクエリ
+ * @param phraseStartTime - フレーズの開始時刻（秒）
+ * @param tensionEditData - ユーザーが編集したテンションの配列
+ * @param editorFrameRate - エディターのフレームレート
+ */
+export function applyTensionEdit(
+  phraseQuery: EditorFrameAudioQuery,
+  phraseStartTime: number,
+  tensionEditData: TensionEditValue[],
+  editorFrameRate: number,
+) {
+  if (phraseQuery.frameRate !== editorFrameRate) {
+    throw new Error(
+      "The frame rate between the phrase query and the editor does not match.",
+    );
+  }
+
+  const tension = phraseQuery.tension;
+  if (tension == undefined) {
+    throw new Error("phraseQuery.tension is undefined.");
+  }
+
+  // 各フレームに対応する音素情報を生成
+  const framePhonemes = convertToFramePhonemes(phraseQuery.phonemes);
+  if (tension.length !== framePhonemes.length) {
+    throw new Error("tension.length and framePhonemes.length do not match.");
+  }
+
+  // フレーズの開始・終了フレーム（絶対時間軸）を計算
+  const phraseQueryFrameLength = tension.length;
+  const phraseQueryStartFrame = Math.round(
+    phraseStartTime * phraseQuery.frameRate,
+  );
+  const phraseQueryEndFrame = phraseQueryStartFrame + phraseQueryFrameLength;
+
+  // pauではない区間を抽出する
+  const nonPauseRanges: { startFrame: number; endFrame: number }[] = [];
+  let currentStartFrame: number | undefined = undefined;
+  for (
+    let i = Math.max(0, phraseQueryStartFrame);
+    i < phraseQueryEndFrame;
+    i++
+  ) {
+    const phoneme = framePhonemes[i - phraseQueryStartFrame];
+
+    if (phoneme !== "pau") {
+      if (currentStartFrame == undefined) {
+        currentStartFrame = i;
+      }
+    } else {
+      if (currentStartFrame != undefined) {
+        nonPauseRanges.push({ startFrame: currentStartFrame, endFrame: i });
+        currentStartFrame = undefined;
+      }
+    }
+  }
+  // 最後の区間を閉じる
+  if (currentStartFrame != undefined) {
+    nonPauseRanges.push({
+      startFrame: currentStartFrame,
+      endFrame: phraseQueryEndFrame,
+    });
+  }
+
+  // NOTE: ピッチ編集と同じ遷移長にしている
+  const TRANSITION_LENGTH_MS = 60;
+  const transitionLength = Math.round(
+    (TRANSITION_LENGTH_MS / 1000) * phraseQuery.frameRate,
+  );
+  const transitionConstraint = {
+    left: Math.floor(transitionLength / 2),
+    right: Math.floor(transitionLength / 2),
+  };
+
+  // 各区間に対してテンション編集を適用
+  for (const nonPauseRange of nonPauseRanges) {
+    const isEditedFlags: boolean[] = [];
+
+    // 元のテンションとの差分を格納する配列
+    const tensionDiff: number[] = [];
+
+    for (let i = nonPauseRange.startFrame; i < nonPauseRange.endFrame; i++) {
+      const indexInPhrase = i - phraseQueryStartFrame;
+      const editValue =
+        i < tensionEditData.length ? tensionEditData[i] : undefined;
+      const isEdited = editValue != null;
+
+      isEditedFlags.push(isEdited);
+      tensionDiff.push(isEdited ? editValue - tension[indexInPhrase] : 0);
+    }
+
+    // 編集データが一つもない場合はスキップ
+    if (!isEditedFlags.includes(true)) {
+      continue;
+    }
+
+    // 「編集済み」と「未編集」の境界を滑らかにつなぐ
+    if (transitionConstraint.left !== 0 || transitionConstraint.right !== 0) {
+      const editBoundaryIndices: number[] = [];
+      for (let i = 1; i < isEditedFlags.length; i++) {
+        if (isEditedFlags[i] !== isEditedFlags[i - 1]) {
+          editBoundaryIndices.push(i);
+        }
+      }
+      applySmoothTransitions(
+        tensionDiff,
+        editBoundaryIndices,
+        transitionConstraint,
+      );
+    }
+
+    // 処理結果をphraseQuery.tensionに書き戻す
+    for (let i = 0; i < tensionDiff.length; i++) {
+      const indexInPhrase =
+        nonPauseRange.startFrame + i - phraseQueryStartFrame;
+      tension[indexInPhrase] = clamp(
+        tension[indexInPhrase] + tensionDiff[i],
+        MIN_TENSION,
+        MAX_TENSION,
+      );
+    }
   }
 }
 

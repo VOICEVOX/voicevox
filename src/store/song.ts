@@ -3494,6 +3494,7 @@ export const songStorePlugins: StorePlugins = [
           track.phonemeTimingEditData,
           track.pitchEditData,
           track.volumeEditData,
+          track.tensionEditData,
         ]),
         state.defaultLyricMode,
       ],
