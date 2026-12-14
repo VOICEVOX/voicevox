@@ -19,6 +19,7 @@ import { NoteId, type TrackId } from "@/type/preload";
 import type {
   PhonemeTimingEditData,
   Tempo,
+  TensionEditValue,
   TimeSignature,
   Track,
   VolumeEditValue,
@@ -31,6 +32,9 @@ export const MIN_KEY_RANGE_ADJUSTMENT = -28;
 export const MAX_KEY_RANGE_ADJUSTMENT = 28;
 export const MIN_VOLUME_RANGE_ADJUSTMENT = -20;
 export const MAX_VOLUME_RANGE_ADJUSTMENT = 20;
+// TODO: 仮の範囲なので、エンジンのテンションの仕様が確定したら更新する。
+export const MIN_TENSION = -0.5;
+export const MAX_TENSION = 0.5;
 
 export const isTracksEmpty = (tracks: Track[]) =>
   tracks.length === 0 || (tracks.length === 1 && tracks[0].notes.length === 0);
@@ -41,7 +45,8 @@ export const isValidTrack = (track: Track) => {
     isValidVolumeRangeAdjustment(track.volumeRangeAdjustment) &&
     isValidNotes(track.notes) &&
     isValidPitchEditData(track.pitchEditData) &&
-    isValidVolumeEditData(track.volumeEditData)
+    isValidVolumeEditData(track.volumeEditData) &&
+    isValidTensionEditData(track.tensionEditData)
   );
 };
 
@@ -101,6 +106,7 @@ export function createDefaultTrack(): Track {
     notes: [],
     pitchEditData: [],
     volumeEditData: [],
+    tensionEditData: [],
     phonemeTimingEditData: new Map(),
 
     solo: false,
@@ -150,6 +156,14 @@ export function isValidVolumeEditData(volumeEditData: VolumeEditValue[]) {
     (value) =>
       value == null ||
       (Number.isFinite(value) && Number.isFinite(decibelToLinear(value))),
+  );
+}
+
+export function isValidTensionEditData(tensionEditData: TensionEditValue[]) {
+  return tensionEditData.every(
+    (value) =>
+      value == null ||
+      (Number.isFinite(value) && value <= MAX_TENSION && value >= MIN_TENSION),
   );
 }
 
