@@ -24,7 +24,6 @@ import {
 <style scoped lang="scss">
 @use "@/styles/v2/song-variables" as song-vars;
 
-// 高さの上限は親で決め、それを超えた分だけスクロールさせる
 .song-scroll-area {
   display: flex;
   flex-direction: column;
@@ -37,7 +36,6 @@ import {
   min-height: 0;
 }
 
-// 中身の上に重ねて描き、スクロールバーの分だけ中身の幅が変わらないようにする
 .scrollbar {
   display: flex;
   padding: song-vars.$space-2;

@@ -10,6 +10,7 @@
       <SongIcon class="chevron" name="chevron_right" size="small" />
     </DropdownMenuSubTrigger>
     <DropdownMenuPortal>
+      <!-- 先頭項目の上端を親項目に揃えるため、枠線1pxと余白4pxの分だけ上にずらす -->
       <DropdownMenuSubContent
         class="song-sub-menu"
         :sideOffset="4"
@@ -62,7 +63,7 @@ if (menuScrollCount != undefined) {
 .song-sub-menu-trigger {
   @include song-mixin.menu-item;
 
-  // 入れ子のメニューへカーソルを移しても、どの項目から開いたかが分かるようにする
+  // サブメニューにカーソルを移しても、どの親項目から開いたか分かるようにする
   &[data-state="open"] {
     background-image: linear-gradient(
       var(--scheme-color-song-control-hovered),

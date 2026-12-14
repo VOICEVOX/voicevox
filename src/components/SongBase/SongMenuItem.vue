@@ -13,7 +13,6 @@
 <script setup lang="ts">
 import { DropdownMenuItem } from "reka-ui";
 
-// のちのち統合する可能性があるため、BaseContextMenuItemと共通のpropsとイベントは揃える
 defineProps<{
   label: string;
   disabled?: boolean;
