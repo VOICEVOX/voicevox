@@ -1,19 +1,6 @@
 <template>
-  <QSplitter
-    :modelValue="isParameterPanelOpen ? parameterPanelHeight : 0"
-    reverse
-    unit="px"
-    horizontal
-    :disable="!isParameterPanelOpen"
-    :separatorStyle="{
-      display: isParameterPanelOpen ? 'block' : 'none',
-      // NOTE: 当たり判定を小さくする
-      overflow: 'hidden',
-      height: '4px',
-    }"
-    @update:modelValue="setParameterPanelHeight"
-  >
-    <template #before>
+  <SongSplitterGroup direction="vertical">
+    <SongSplitterPanel :order="1">
       <div class="score-sequencer full-height">
         <SequencerEditToolBar class="sequencer-edit-toolbar" />
         <!-- 左上の角 -->
@@ -87,14 +74,12 @@
           <!-- undefinedだと警告が出るのでnullを渡す -->
           <!-- TODO: ちゃんとしたトラックIDを渡す -->
           <SequencerShadowNote
-            v-for="note in notesInOtherTracks"
+            v-for="note in visibleNotesInOtherTracks"
             :key="note.id"
             :note
           />
           <SequencerNote
-            v-for="note in editTarget === 'NOTE'
-              ? notesInSelectedTrackWithPreview
-              : notesInSelectedTrack"
+            v-for="note in visibleNotesInSelectedTrack"
             :key="note.id"
             class="sequencer-note"
             :note
@@ -198,19 +183,28 @@
         />
         <ContextMenu ref="contextMenu" :menudata="contextMenuData" />
       </div>
+    </SongSplitterPanel>
+    <template v-if="isParameterPanelOpen">
+      <SongSplitterResizeHandle hitArea="end" />
+      <SongSplitterPanel
+        :order="2"
+        sizeUnit="px"
+        :defaultSize="parameterPanelHeight"
+        :minSize="MIN_PARAMETER_PANEL_HEIGHT"
+        :maxSize="MAX_PARAMETER_PANEL_HEIGHT"
+        @resizeCommit="setParameterPanelHeight"
+      >
+        <SequencerParameterPanel
+          :viewportInfo
+          @update:needsAutoScroll="
+            (value) => (parameterPanelNeedsAutoScroll = value)
+          "
+          @panTimeline="panTimelineBy"
+          @zoomTimeline="zoomTimelineAt"
+        />
+      </SongSplitterPanel>
     </template>
-    <template #after>
-      <SequencerParameterPanel
-        v-if="isParameterPanelOpen"
-        :viewportInfo
-        @update:needsAutoScroll="
-          (value) => (parameterPanelNeedsAutoScroll = value)
-        "
-        @panTimeline="panTimelineBy"
-        @zoomTimeline="zoomTimelineAt"
-      />
-    </template>
-  </QSplitter>
+  </SongSplitterGroup>
 </template>
 
 <script lang="ts">
@@ -228,6 +222,7 @@ import {
   ref,
   nextTick,
   onMounted,
+  onUnmounted,
   onActivated,
   onDeactivated,
   watch,
@@ -245,6 +240,9 @@ import CharacterPortrait from "./CharacterPortrait.vue";
 import SequencerPitch from "./SequencerPitch.vue";
 import SequencerLyricInput from "./SequencerLyricInput.vue";
 import SequencerEditToolBar from "./EditToolBar/SequencerEditToolBar/Container.vue";
+import SongSplitterGroup from "@/components/SongBase/SongSplitterGroup.vue";
+import SongSplitterPanel from "@/components/SongBase/SongSplitterPanel.vue";
+import SongSplitterResizeHandle from "@/components/SongBase/SongSplitterResizeHandle.vue";
 import ContextMenu, {
   type ContextMenuItemData,
 } from "@/components/Menu/ContextMenu/Container.vue";
@@ -254,6 +252,7 @@ import {
   baseXToTick,
   noteNumberToBaseY,
   baseYToNoteNumber,
+  getKeyBaseHeight,
   ZOOM_X_MIN,
   ZOOM_X_MAX,
   ZOOM_X_STEP,
@@ -462,13 +461,13 @@ watch(
 );
 
 const setParameterPanelHeight = async (height: number) => {
-  if (!isParameterPanelOpen.value) return;
-  parameterPanelHeight.value = height;
+  const roundedHeight = Math.round(height);
+  parameterPanelHeight.value = roundedHeight;
   await store.actions.SET_ROOT_MISC_SETTING({
     key: "splitterPosition",
     value: {
       ...splitterPosition.value,
-      parameterPanelHeight: height,
+      parameterPanelHeight: roundedHeight,
     },
   });
 };
@@ -476,6 +475,54 @@ const setParameterPanelHeight = async (height: number) => {
 const scrollBarWidth = ref(12);
 const sequencerBody = ref<HTMLElement | null>(null);
 const parameterPanelNeedsAutoScroll = ref(false);
+
+// 描画するノートをビューポート付近のものに絞り込む
+const sequencerSize = ref({ width: 0, height: 0 });
+let sequencerResizeObserver: ResizeObserver | undefined;
+
+onMounted(() => {
+  const sequencerBodyElement = sequencerBody.value;
+  assertNonNullable(sequencerBodyElement);
+  sequencerResizeObserver = new ResizeObserver(([entry]) => {
+    sequencerSize.value = {
+      width: entry.contentRect.width,
+      height: entry.contentRect.height,
+    };
+  });
+  sequencerResizeObserver.observe(sequencerBodyElement);
+});
+
+onUnmounted(() => {
+  sequencerResizeObserver?.disconnect();
+});
+
+const NOTE_RENDER_MARGIN = 100;
+
+const noteIsVisible = (note: Note) => {
+  const x = tickToBaseX(note.position, tpqn.value) * zoomX.value;
+  const endX =
+    tickToBaseX(note.position + note.duration, tpqn.value) * zoomX.value;
+  const y = noteNumberToBaseY(note.noteNumber + 0.5) * zoomY.value;
+  const endY = y + getKeyBaseHeight() * zoomY.value;
+  return (
+    x <= scrollX.value + sequencerSize.value.width + NOTE_RENDER_MARGIN &&
+    endX >= scrollX.value - NOTE_RENDER_MARGIN &&
+    y <= scrollY.value + sequencerSize.value.height + NOTE_RENDER_MARGIN &&
+    endY >= scrollY.value - NOTE_RENDER_MARGIN
+  );
+};
+
+const visibleNotesInSelectedTrack = computed(() => {
+  const notes =
+    editTarget.value === "NOTE"
+      ? notesInSelectedTrackWithPreview.value
+      : notesInSelectedTrack.value;
+  return notes.filter(noteIsVisible);
+});
+
+const visibleNotesInOtherTracks = computed(() =>
+  notesInOtherTracks.value.filter(noteIsVisible),
+);
 
 // ステートマシン
 const {
