@@ -51,22 +51,21 @@
         インターネットからエンジンをダウンロードしてインストールします。
         安定したインターネット接続環境での利用を推奨します。
 
-        <template v-if="fetchedDownloadState != undefined">
+        <template v-if="latestInfo.type === 'fetched'">
           <EngineRuntimeTargetSelect
             :engineId="props.engineId"
-            :availableRuntimeTargets="
-              fetchedDownloadState.availableRuntimeTargets
-            "
-            :modelValue="fetchedDownloadState.selectedRuntimeTarget"
+            :availableRuntimeTargets="latestInfo.info.availableRuntimeTargets"
+            :modelValue="latestInfo.selectedRuntimeTarget"
             :disabled="isBusy"
-            @update:modelValue="handleRuntimeTargetChange"
+            @update:modelValue="
+              store.setSelectedRuntimeTarget(props.engineId, $event)
+            "
           />
-          <div class="engine-actions">
+          <div v-if="downloadButton" class="engine-actions">
             <BaseButton
-              :label="fetchedDownloadState.installationButton.label"
+              v-bind="downloadButton"
               :disabled="disableInstallButton"
-              :variant="fetchedDownloadState.installationButton.variant"
-              @click="handleDownloadAndInstallEngine"
+              @click="handleInstall"
             />
           </div>
         </template>
@@ -105,7 +104,7 @@
             label="VVPPファイルからインストール"
             variant="primary"
             :disabled="disableInstallButton"
-            @click="handleInstallFromVvpp"
+            @click="handleInstall"
           /></div
       ></template>
     </div>
@@ -119,20 +118,10 @@ import { QRadio } from "quasar";
 import { useStore } from "../store";
 import EngineRuntimeTargetSelect from "./EngineRuntimeTargetSelect.vue";
 import BaseButton from "@/components/Base/BaseButton.vue";
-import type {
-  PackageInfo,
-  RuntimeTarget,
-} from "@/domain/defaultEngine/latestDefaultEngine";
 import { sizeToHumanReadable } from "@/helpers/sizeHelper";
 import { assertNonNullable } from "@/type/utility";
 import type { EngineId } from "@/type/preload";
-import type { EnginePackageCurrentInfo } from "@/domain/enginePackage";
 import { showErrorDialog } from "@/components/Dialog/Dialog";
-
-type InstallationButton = {
-  label: string;
-  variant: "primary" | "default";
-};
 
 const props = defineProps<{
   engineId: EngineId;
@@ -141,140 +130,112 @@ const props = defineProps<{
 const store = useStore();
 
 const engineState = computed(() => store.getEngineState(props.engineId));
-const latestInfo = computed(() => engineState.value.latestInfo);
 
 const selectedInstallType = ref<"downloadAndInstall" | "installFromVvpp">(
   "downloadAndInstall",
 );
 
-/**
- * インストール直後かどうか。
- * インストール直後に再インストールを誤って押さないよう、ボタンを無効にするために使う。
- * インストールが成功してからエンジン選択を変えるまでの間だけtrueになる。
- */
+// 誤って再インストールしないよう、成功後は選択を変えるまでボタンを無効にする。
 const hasJustCompletedInstallation = ref(false);
 
 const isBusy = computed(() => engineState.value.installState.type !== "idle");
 
-/**
- * インストールボタンを無効化するかどうか。
- *
- * インストール中やインストール直後はボタンを無効化する。
- */
-const disableInstallButton = computed(() => {
-  return isBusy.value || hasJustCompletedInstallation.value;
-});
+const disableInstallButton = computed(
+  () => isBusy.value || hasJustCompletedInstallation.value,
+);
 
-const fetchedDownloadState = computed(() => {
-  if (latestInfo.value.type !== "fetched") {
-    return undefined;
+const latestInfo = computed(() => engineState.value.latestInfo);
+const selectedRuntimeTarget = computed(() =>
+  latestInfo.value.type === "fetched"
+    ? latestInfo.value.selectedRuntimeTarget
+    : undefined,
+);
+
+const installationAction = computed(() => {
+  const latest = latestInfo.value;
+  if (latest.type !== "fetched") return undefined;
+
+  const selected = latest.info.availableRuntimeTargets.find(
+    (info) => info.target === latest.selectedRuntimeTarget,
+  );
+  assertNonNullable(selected);
+  const { packageInfo } = selected;
+  const { currentInfo } = engineState.value;
+  if (currentInfo.status === "notInstalled") {
+    return { type: "install", packageInfo } as const;
   }
-  const { availableRuntimeTargets } = latestInfo.value.info;
-  const { selectedRuntimeTarget } = latestInfo.value;
-  const selectedRuntimeTargetInfo = availableRuntimeTargets.find(
-    (info) => info.target === selectedRuntimeTarget,
-  );
-  assertNonNullable(selectedRuntimeTargetInfo);
-
-  const display = createInstallationCardDisplay(
-    engineState.value.currentInfo,
-    selectedRuntimeTargetInfo.packageInfo,
-    hasJustCompletedInstallation.value,
-  );
-  return {
-    availableRuntimeTargets,
-    selectedRuntimeTarget,
-    ...display,
-  };
+  const { installedVersion } = currentInfo;
+  const comparison = semver.compare(installedVersion, packageInfo.version);
+  if (comparison < 0) {
+    return { type: "update", packageInfo } as const;
+  }
+  if (comparison > 0) {
+    return { type: "downgrade", packageInfo, installedVersion } as const;
+  }
+  return { type: "reinstall", packageInfo } as const;
 });
 
 const engineMetaMessage = computed(() => {
-  if (latestInfo.value.type === "loading") {
-    return "最新情報を取得中...";
+  if (latestInfo.value.type === "loading") return "最新情報を取得中...";
+  const action = installationAction.value;
+  if (action == undefined) {
+    const { currentInfo } = engineState.value;
+    return currentInfo.status === "notInstalled"
+      ? "このエンジンは未インストールです。"
+      : `バージョン ${currentInfo.installedVersion} がインストール済みです。`;
   }
-  if (fetchedDownloadState.value != undefined) {
-    return fetchedDownloadState.value.latestInfoMessage;
+  const latestVersion = action.packageInfo.version;
+  switch (action.type) {
+    case "install":
+      return `最新バージョン ${latestVersion} をインストールしてください。`;
+    case "update":
+      return `最新バージョン ${latestVersion} にアップデートできます。`;
+    case "downgrade":
+      return `最新バージョン ${latestVersion} よりも新しいバージョン ${action.installedVersion} がインストールされています。`;
+    case "reinstall":
+      return `最新バージョン ${latestVersion} がインストール済みです。`;
   }
-  if (engineState.value.currentInfo.status === "notInstalled") {
-    return "このエンジンは未インストールです。";
-  }
-  return `バージョン ${engineState.value.currentInfo.installedVersion} がインストール済みです。`;
 });
 
-function createInstallationCardDisplay(
-  currentInfo: EnginePackageCurrentInfo,
-  packageInfo: PackageInfo,
-  hasJustCompletedInstallation: boolean,
-): { installationButton: InstallationButton; latestInfoMessage: string } {
-  const latestVersion = packageInfo.version;
-  const humanReadableSize = sizeToHumanReadable(
-    packageInfo.files.reduce((acc, file) => acc + file.size, 0),
+const downloadButton = computed(() => {
+  const action = installationAction.value;
+  if (action == undefined) return undefined;
+  const size = sizeToHumanReadable(
+    action.packageInfo.files.reduce((sum, file) => sum + file.size, 0),
   );
-  if (currentInfo.status === "notInstalled") {
-    return {
-      installationButton: {
-        label: `インストール（${humanReadableSize}）`,
-        variant: "primary",
-      },
-      latestInfoMessage: `最新バージョン ${latestVersion} をインストールしてください。`,
-    };
-  }
-  if (semver.lt(currentInfo.installedVersion, latestVersion)) {
-    return {
-      installationButton: {
-        label: `アップデート（${humanReadableSize}）`,
-        variant: "primary",
-      },
-      latestInfoMessage: `最新バージョン ${latestVersion} にアップデートできます。`,
-    };
-  }
-  if (semver.gt(currentInfo.installedVersion, latestVersion)) {
-    return {
-      installationButton: {
-        label: `ダウングレード（${humanReadableSize}）`,
+  switch (action.type) {
+    case "install":
+      return { label: `インストール（${size}）`, variant: "primary" } as const;
+    case "update":
+      return { label: `アップデート（${size}）`, variant: "primary" } as const;
+    case "downgrade":
+      return {
+        label: `ダウングレード（${size}）`,
         variant: "default",
-      },
-      latestInfoMessage: `最新バージョン ${latestVersion} よりも新しいバージョン ${currentInfo.installedVersion} がインストールされています。`,
-    };
-  }
-  if (hasJustCompletedInstallation) {
-    return {
-      installationButton: {
-        label: "インストール済み",
+      } as const;
+    case "reinstall":
+      return {
+        label: hasJustCompletedInstallation.value
+          ? "インストール済み"
+          : `再インストール（${size}）`,
         variant: "default",
-      },
-      latestInfoMessage: `最新バージョン ${latestVersion} がインストール済みです。`,
-    };
+      } as const;
   }
-  return {
-    installationButton: {
-      label: `再インストール（${humanReadableSize}）`,
-      variant: "default",
-    },
-    latestInfoMessage: `最新バージョン ${latestVersion} がインストール済みです。`,
-  };
-}
+});
 
 function showErrorDetailDialog(error: unknown) {
   void showErrorDialog("最新情報の取得に失敗しました", error);
 }
 
-watch(selectedInstallType, () => {
+watch([selectedInstallType, selectedRuntimeTarget], () => {
   hasJustCompletedInstallation.value = false;
 });
 
-const handleRuntimeTargetChange = (value: RuntimeTarget) => {
-  store.setSelectedRuntimeTarget(props.engineId, value);
-  hasJustCompletedInstallation.value = false;
-};
-
-const handleDownloadAndInstallEngine = async () => {
-  const result = await store.downloadAndInstallEngine(props.engineId);
-  hasJustCompletedInstallation.value = result === "succeeded";
-};
-
-const handleInstallFromVvpp = async () => {
-  const result = await store.installEngineFromLocalVvpp(props.engineId);
+const handleInstall = async () => {
+  const result =
+    selectedInstallType.value === "downloadAndInstall"
+      ? await store.downloadAndInstallEngine(props.engineId)
+      : await store.installEngineFromLocalVvpp(props.engineId);
   hasJustCompletedInstallation.value = result === "succeeded";
 };
 </script>
