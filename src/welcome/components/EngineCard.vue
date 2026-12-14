@@ -135,20 +135,28 @@ const selectedInstallType = ref<"downloadAndInstall" | "installFromVvpp">(
   "downloadAndInstall",
 );
 
+const latestInfo = computed(() => engineState.value.latestInfo);
+
 // 誤って再インストールしないよう、成功後は選択を変えるまでボタンを無効にする。
 const hasJustCompletedInstallation = ref(false);
+
+watch(
+  [
+    selectedInstallType,
+    () =>
+      latestInfo.value.type === "fetched"
+        ? latestInfo.value.selectedRuntimeTarget
+        : undefined,
+  ],
+  () => {
+    hasJustCompletedInstallation.value = false;
+  },
+);
 
 const isBusy = computed(() => engineState.value.installState.type !== "idle");
 
 const disableInstallButton = computed(
   () => isBusy.value || hasJustCompletedInstallation.value,
-);
-
-const latestInfo = computed(() => engineState.value.latestInfo);
-const selectedRuntimeTarget = computed(() =>
-  latestInfo.value.type === "fetched"
-    ? latestInfo.value.selectedRuntimeTarget
-    : undefined,
 );
 
 const installationAction = computed(() => {
@@ -226,10 +234,6 @@ const downloadButton = computed(() => {
 function showErrorDetailDialog(error: unknown) {
   void showErrorDialog("最新情報の取得に失敗しました", error);
 }
-
-watch([selectedInstallType, selectedRuntimeTarget], () => {
-  hasJustCompletedInstallation.value = false;
-});
 
 const handleInstall = async () => {
   const result =
