@@ -1,3 +1,4 @@
+import { QAvatar } from "quasar";
 import { ref } from "vue";
 import type { Meta, StoryObj } from "@storybook/vue3-vite";
 
@@ -6,17 +7,22 @@ import SongMenuItem from "./SongMenuItem.vue";
 import SongMenuLabel from "./SongMenuLabel.vue";
 import SongMenuSeparator from "./SongMenuSeparator.vue";
 import SongSubMenu from "./SongSubMenu.vue";
+import icon1 from "@/mock/engineMock/assets/icon_1.png";
+import icon2 from "@/mock/engineMock/assets/icon_2.png";
+import icon3 from "@/mock/engineMock/assets/icon_3.png";
+
+const components = {
+  SongDropdownMenu,
+  SongMenuItem,
+  SongMenuLabel,
+  SongMenuSeparator,
+  SongSubMenu,
+};
 
 const meta: Meta<typeof SongDropdownMenu> = {
   component: SongDropdownMenu,
   render: (args) => ({
-    components: {
-      SongDropdownMenu,
-      SongMenuItem,
-      SongMenuLabel,
-      SongMenuSeparator,
-      SongSubMenu,
-    },
+    components,
     setup() {
       const selected = ref("ノーマル");
       return { args, selected };
@@ -45,8 +51,54 @@ type Story = StoryObj<typeof SongDropdownMenu>;
 
 export const Default: Story = {};
 
-export const Open: Story = {
-  args: {
-    open: true,
-  },
+export const WithIcon: Story = {
+  render: (args) => ({
+    components: { ...components, QAvatar },
+    setup() {
+      const open = ref(true);
+      const singers = [
+        { label: "シンガー1", icon: icon1 },
+        { label: "シンガー2", icon: icon2 },
+      ];
+      const styles = ["ノーマル", "あまあま"];
+      const selected = ref(styles[0]);
+      return { args, open, singers, styles, icon3, selected };
+    },
+    template: `
+      <SongDropdownMenu v-bind="args" v-model:open="open">
+        <template #trigger>
+          <button type="button">シンガーを選択</button>
+        </template>
+        <SongMenuLabel label="ソング" />
+        <SongMenuItem
+          v-for="singer in singers"
+          :key="singer.label"
+          :label="singer.label"
+          :selected="selected === singer.label"
+          @select="selected = singer.label"
+        >
+          <template #icon>
+            <QAvatar size="28px"><img :src="singer.icon" alt="" /></QAvatar>
+          </template>
+        </SongMenuItem>
+        <SongMenuSeparator />
+        <SongMenuLabel label="ハミング" />
+        <SongSubMenu label="シンガー3" :selected="styles.includes(selected)">
+          <template #icon>
+            <QAvatar size="28px"><img :src="icon3" alt="" /></QAvatar>
+          </template>
+          <SongMenuItem
+            v-for="style in styles"
+            :key="style"
+            :label="style"
+            :selected="selected === style"
+            @select="selected = style"
+          >
+            <template #icon>
+              <QAvatar size="28px"><img :src="icon3" alt="" /></QAvatar>
+            </template>
+          </SongMenuItem>
+        </SongSubMenu>
+      </SongDropdownMenu>`,
+  }),
 };
