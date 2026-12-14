@@ -1,50 +1,44 @@
 <template>
   <div class="singer-row">
-    <QBtn flat noCaps class="zone singer-zone" :disable="uiLocked">
-      <QSkeleton v-if="showSkeleton" type="QAvatar" size="36px" />
-      <SingerIcon
-        v-else-if="singerStyle"
-        round
-        size="36px"
-        :style="singerStyle"
-      />
-      <QAvatar v-else round size="36px" color="primary">
-        <span class="unknown-singer-mark">?</span>
-      </QAvatar>
-      <div class="singer-info">
-        <template v-if="showSkeleton">
-          <QSkeleton type="rect" width="64px" height="13px" />
-          <QSkeleton type="rect" width="48px" height="9px" />
-        </template>
-        <template v-else>
-          <div class="singer-name">{{ singerName }}</div>
-          <div class="singer-style">{{ styleDescription }}</div>
-        </template>
-      </div>
-      <CharacterSelectMenu :trackId="props.trackId" />
-    </QBtn>
+    <CharacterSelectMenu :trackId="props.trackId">
+      <button type="button" class="zone singer-zone" :disabled="uiLocked">
+        <QSkeleton v-if="showSkeleton" type="QAvatar" size="36px" />
+        <SingerIcon v-else size="36px" :singerStyle />
+        <div class="singer-info">
+          <template v-if="showSkeleton">
+            <QSkeleton type="rect" width="64px" height="13px" />
+            <QSkeleton type="rect" width="48px" height="9px" />
+          </template>
+          <template v-else>
+            <div class="singer-name">{{ singerName }}</div>
+            <div class="singer-style">{{ styleDescription }}</div>
+          </template>
+        </div>
+      </button>
+    </CharacterSelectMenu>
     <QSeparator vertical />
-    <QBtn flat noCaps class="zone settings-zone" :disable="uiLocked">
-      <div class="settings-summary">
-        <div class="summary-line">
-          歌い方
-          <span class="summary-value teacher-value">{{
-            singingTeacherName
-          }}</span>
+    <SingingSettingsPopover :trackId="props.trackId">
+      <button type="button" class="zone" :disabled="uiLocked">
+        <div class="settings-summary">
+          <div class="summary-line">
+            歌い方
+            <span class="summary-value teacher-value">{{
+              singingTeacherName
+            }}</span>
+          </div>
+          <div class="summary-line">
+            声量
+            <span class="summary-value adjustment-value">{{
+              formatAdjustment(track.volumeRangeAdjustment)
+            }}</span>
+            音域
+            <span class="summary-value adjustment-value">{{
+              formatAdjustment(track.keyRangeAdjustment)
+            }}</span>
+          </div>
         </div>
-        <div class="summary-line">
-          声量
-          <span class="summary-value adjustment-value">{{
-            formatAdjustment(track.volumeRangeAdjustment)
-          }}</span>
-          音域
-          <span class="summary-value adjustment-value">{{
-            formatAdjustment(track.keyRangeAdjustment)
-          }}</span>
-        </div>
-      </div>
-      <SingingSettingsPopover :trackId="props.trackId" />
-    </QBtn>
+      </button>
+    </SingingSettingsPopover>
   </div>
 </template>
 
@@ -131,6 +125,8 @@ const formatAdjustment = (value: number) => {
 </script>
 
 <style scoped lang="scss">
+@use "@/styles/v2/song-mixin" as song-mixin;
+
 .singer-row {
   display: grid;
   grid-template-columns: 160px auto minmax(0, 1fr);
@@ -148,31 +144,24 @@ const formatAdjustment = (value: number) => {
 }
 
 .zone {
+  display: flex;
+  align-items: center;
   width: 100%;
   height: 100%;
   min-width: 0;
-  padding: 0;
-  border-radius: 0;
-
-  :deep(.q-btn__content) {
-    height: 100%;
-    flex-wrap: nowrap;
-  }
-}
-
-.singer-zone :deep(.q-btn__content) {
-  gap: 8px;
-  padding: 0 8px 0 4px;
-}
-
-.settings-zone :deep(.q-btn__content) {
-  min-width: 0;
-  gap: 2px;
   padding: 0 8px;
+  border: none;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+  @include song-mixin.state-layer;
+  @include song-mixin.focus-ring;
+  @include song-mixin.disabled;
 }
 
-.unknown-singer-mark {
-  color: var(--scheme-color-on-primary);
+.singer-zone {
+  gap: 8px;
+  padding-left: 4px;
 }
 
 .singer-info,

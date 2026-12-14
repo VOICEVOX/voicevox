@@ -49,19 +49,16 @@
         :class="props.draggableClass"
         @click.stop=""
       >
-        <div class="singer-icon-hitbox">
-          <SingerIcon
-            v-if="trackCharacter"
-            round
-            class="singer-icon"
-            size="3rem"
-            :style="trackCharacter.style"
-          />
-          <QAvatar v-else round size="3rem" color="primary"
-            ><span color="text-display-on-primary">?</span></QAvatar
+        <CharacterSelectMenu :trackId="props.trackId">
+          <button
+            type="button"
+            class="singer-icon-hitbox"
+            aria-label="シンガー"
+            :disabled="uiLocked"
           >
-          <CharacterSelectMenu :trackId="props.trackId" />
-        </div>
+            <SingerIcon size="3rem" :singerStyle="trackCharacter?.style" />
+          </button>
+        </CharacterSelectMenu>
       </QItemSection>
       <!-- トラック名、キャラ名表示 -->
       <QItemSection>
@@ -411,6 +408,10 @@ const singerName = computed(() => {
 }
 
 .singer-icon-hitbox {
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
   cursor: pointer;
 }
 
