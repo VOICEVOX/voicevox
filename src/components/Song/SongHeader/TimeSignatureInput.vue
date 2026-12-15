@@ -3,6 +3,7 @@
     <SongSelect
       v-model="beats"
       class="time-signature-select"
+      flat
       aria-label="拍子の分子"
     >
       <SongSelectItem
@@ -16,6 +17,7 @@
     <SongSelect
       v-model="beatType"
       class="time-signature-select"
+      flat
       aria-label="拍子の分母"
     >
       <SongSelectItem
