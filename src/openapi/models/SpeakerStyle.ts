@@ -12,7 +12,7 @@
  * Do not edit the class manually.
  */
 
-import { exists, mapValues } from '../runtime';
+import { mapValues } from '../runtime';
 /**
  * キャラクターのスタイル情報
  * @export
@@ -21,20 +21,14 @@ import { exists, mapValues } from '../runtime';
 export interface SpeakerStyle {
     /**
      * スタイル名
-     * @type {string}
-     * @memberof SpeakerStyle
      */
     name: string;
     /**
      * スタイルID
-     * @type {number}
-     * @memberof SpeakerStyle
      */
     id: number;
     /**
      * スタイルの種類。talk:音声合成クエリの作成と音声合成が可能。singing_teacher:歌唱音声合成用のクエリの作成が可能。frame_decode:歌唱音声合成が可能。sing:歌唱音声合成用のクエリの作成と歌唱音声合成が可能。streaming_talk:音声合成クエリの作成と音声合成とストリーミング音声合成が可能。
-     * @type {string}
-     * @memberof SpeakerStyle
      */
     type?: SpeakerStyleTypeEnum;
 }
@@ -48,7 +42,7 @@ export const SpeakerStyleTypeEnum = {
     SingingTeacher: 'singing_teacher',
     FrameDecode: 'frame_decode',
     Sing: 'sing',
-    StreamingTalk: 'streaming_talk'
+    StreamingTalk: 'streaming_talk',
 } as const;
 export type SpeakerStyleTypeEnum = typeof SpeakerStyleTypeEnum[keyof typeof SpeakerStyleTypeEnum];
 
@@ -56,12 +50,10 @@ export type SpeakerStyleTypeEnum = typeof SpeakerStyleTypeEnum[keyof typeof Spea
 /**
  * Check if a given object implements the SpeakerStyle interface.
  */
-export function instanceOfSpeakerStyle(value: object): boolean {
-    let isInstance = true;
-    isInstance = isInstance && "name" in value;
-    isInstance = isInstance && "id" in value;
-
-    return isInstance;
+export function instanceOfSpeakerStyle(value: object): value is SpeakerStyle {
+    if (!('name' in value) || value['name'] === undefined) return false;
+    if (!('id' in value) || value['id'] === undefined) return false;
+    return true;
 }
 
 export function SpeakerStyleFromJSON(json: any): SpeakerStyle {
@@ -69,29 +61,31 @@ export function SpeakerStyleFromJSON(json: any): SpeakerStyle {
 }
 
 export function SpeakerStyleFromJSONTyped(json: any, ignoreDiscriminator: boolean): SpeakerStyle {
-    if ((json === undefined) || (json === null)) {
+    if (json == null) {
         return json;
     }
     return {
         
         'name': json['name'],
         'id': json['id'],
-        'type': !exists(json, 'type') ? undefined : json['type'],
+        'type': json['type'] == null ? undefined : json['type'],
     };
 }
 
-export function SpeakerStyleToJSON(value?: SpeakerStyle | null): any {
-    if (value === undefined) {
-        return undefined;
+export function SpeakerStyleToJSON(json: any): SpeakerStyle {
+    return SpeakerStyleToJSONTyped(json, false);
+}
+
+export function SpeakerStyleToJSONTyped(value?: SpeakerStyle | null, ignoreDiscriminator: boolean = false): any {
+    if (value == null) {
+        return value;
     }
-    if (value === null) {
-        return null;
-    }
+
     return {
         
-        'name': value.name,
-        'id': value.id,
-        'type': value.type,
+        'name': value['name'],
+        'id': value['id'],
+        'type': value['type'],
     };
 }
 

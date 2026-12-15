@@ -12,7 +12,7 @@
  * Do not edit the class manually.
  */
 
-import { exists, mapValues } from '../runtime';
+import { mapValues } from '../runtime';
 /**
  * キャラクターの対応機能の情報
  * @export
@@ -21,8 +21,6 @@ import { exists, mapValues } from '../runtime';
 export interface SpeakerSupportedFeatures {
     /**
      * モーフィング機能への対応。'ALL' は「全て許可」、'SELF_ONLY' は「同じキャラクター内でのみ許可」、'NOTHING' は「全て禁止」
-     * @type {string}
-     * @memberof SpeakerSupportedFeatures
      */
     permittedSynthesisMorphing?: SpeakerSupportedFeaturesPermittedSynthesisMorphingEnum;
 }
@@ -34,7 +32,7 @@ export interface SpeakerSupportedFeatures {
 export const SpeakerSupportedFeaturesPermittedSynthesisMorphingEnum = {
     All: 'ALL',
     SelfOnly: 'SELF_ONLY',
-    Nothing: 'NOTHING'
+    Nothing: 'NOTHING',
 } as const;
 export type SpeakerSupportedFeaturesPermittedSynthesisMorphingEnum = typeof SpeakerSupportedFeaturesPermittedSynthesisMorphingEnum[keyof typeof SpeakerSupportedFeaturesPermittedSynthesisMorphingEnum];
 
@@ -42,10 +40,8 @@ export type SpeakerSupportedFeaturesPermittedSynthesisMorphingEnum = typeof Spea
 /**
  * Check if a given object implements the SpeakerSupportedFeatures interface.
  */
-export function instanceOfSpeakerSupportedFeatures(value: object): boolean {
-    let isInstance = true;
-
-    return isInstance;
+export function instanceOfSpeakerSupportedFeatures(value: object): value is SpeakerSupportedFeatures {
+    return true;
 }
 
 export function SpeakerSupportedFeaturesFromJSON(json: any): SpeakerSupportedFeatures {
@@ -53,25 +49,27 @@ export function SpeakerSupportedFeaturesFromJSON(json: any): SpeakerSupportedFea
 }
 
 export function SpeakerSupportedFeaturesFromJSONTyped(json: any, ignoreDiscriminator: boolean): SpeakerSupportedFeatures {
-    if ((json === undefined) || (json === null)) {
+    if (json == null) {
         return json;
     }
     return {
         
-        'permittedSynthesisMorphing': !exists(json, 'permitted_synthesis_morphing') ? undefined : json['permitted_synthesis_morphing'],
+        'permittedSynthesisMorphing': json['permitted_synthesis_morphing'] == null ? undefined : json['permitted_synthesis_morphing'],
     };
 }
 
-export function SpeakerSupportedFeaturesToJSON(value?: SpeakerSupportedFeatures | null): any {
-    if (value === undefined) {
-        return undefined;
+export function SpeakerSupportedFeaturesToJSON(json: any): SpeakerSupportedFeatures {
+    return SpeakerSupportedFeaturesToJSONTyped(json, false);
+}
+
+export function SpeakerSupportedFeaturesToJSONTyped(value?: SpeakerSupportedFeatures | null, ignoreDiscriminator: boolean = false): any {
+    if (value == null) {
+        return value;
     }
-    if (value === null) {
-        return null;
-    }
+
     return {
         
-        'permitted_synthesis_morphing': value.permittedSynthesisMorphing,
+        'permitted_synthesis_morphing': value['permittedSynthesisMorphing'],
     };
 }
 
