@@ -26,7 +26,7 @@ const TYPOS_DIRECTORY_PATH = path.join(BINARY_BASE_PATH, "typos");
 // typosのバージョンを保存しておくテキストファイル
 const TYPOS_VERSION_FILE_NAME = "version.txt";
 
-const TYPOS_VERSION = "v1.51.1";
+const TYPOS_VERSION = "v1.53.0";
 
 // 動作環境でのOSとCPUアーキテクチャ
 const currentOS = os.platform();
@@ -86,31 +86,31 @@ function getDownloadInfo(): { url: string; sha256: string } {
       [CPU_ARCHITECTURE.ARM]: {
         triplet: "aarch64-apple-darwin",
         sha256:
-          "316d50a32c3726a80ab39c6d12141b70080498973c5e8a9b068b12cde78b10c1",
+          "a4877e9ec7062dcd4115a65184c31452dbdc59f06e42c81e13a2230710d92717",
       },
       [CPU_ARCHITECTURE.X86_64]: {
         triplet: "x86_64-apple-darwin",
         sha256:
-          "f3451079971633a7f769fb958fe06b0d64b5f1dc46df0854aa1ddb9a6f4031d6",
+          "5324d78ad8e0ee0579e515fdfb473c5730b5c76ebbc3da99832f5c48bd08e3b2",
       },
     },
     [OS.LINUX]: {
       [CPU_ARCHITECTURE.ARM]: {
         triplet: "aarch64-unknown-linux-musl",
         sha256:
-          "2ac5e37b3236b3c07dec5cdf1527acf143aec4674a6089b0bf424d021b35e099",
+          "836dc050ba38f728ec8ed35ecb6d47d2959a8a6a9f22003c2dac0e08e605f7e6",
       },
       [CPU_ARCHITECTURE.X86_64]: {
         triplet: "x86_64-unknown-linux-musl",
         sha256:
-          "93c301fd4120ff076e2cc2a6d6a61cab4a4bdb81899287c0938b452e56d1f454",
+          "e9f7ad767336661a22b4977e929bdb8fef3d3d1ddb630e0cace651058e762681",
       },
     },
     [OS.WINDOWS]: {
       [CPU_ARCHITECTURE.X86_64]: {
         triplet: "x86_64-pc-windows-msvc",
         sha256:
-          "518f759fba43205f17a717656054c1d25bc883455a6296989e9d021c6edb7c59",
+          "275d91f4f695cd26a1f296154e4073ff1efbbe7ebbdd6d041ed5cd5dd96ebf1b",
       },
     },
   };

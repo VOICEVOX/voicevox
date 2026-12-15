@@ -46,8 +46,8 @@ const noStrictNullable = createRule({
     },
     schema: [],
     fixable: "code",
+    defaultOptions: [],
   },
-  defaultOptions: [],
 });
 
 export default noStrictNullable;

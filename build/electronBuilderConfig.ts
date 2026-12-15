@@ -165,7 +165,7 @@ const builderOptions: ElectronBuilderConfiguration = {
   publish: {
     provider: "github",
     repo: "voicevox",
-    vPrefixedTagName: false,
+    tagNamePrefix: "",
   },
   linux: {
     artifactName: LINUX_ARTIFACT_NAME || undefined,
