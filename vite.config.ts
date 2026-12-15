@@ -246,7 +246,6 @@ export default defineConfig((options) => {
               ui: false,
             },
             isolate: false,
-            setupFiles: ["./.storybook/vitest.setup.ts"],
             dir: path.join(import.meta.dirname, "src"),
           },
         },

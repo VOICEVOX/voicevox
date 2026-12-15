@@ -59,8 +59,8 @@ export const Close: Story = {
     const button = canvas.getByRole("button", { name: "A" });
     await userEvent.click(button);
 
-    await expect(args["onUpdate:modelValue"]).toBeCalledWith(false);
-    await expect(args["onOk"]).toBeCalledWith({ index: 0 });
+    await expect(args["onUpdate:modelValue"]).toHaveBeenCalledWith(false);
+    await expect(args["onOk"]).toHaveBeenCalledWith({ index: 0 });
   },
 };
 
@@ -72,8 +72,8 @@ export const ClickBackdropWithoutCancel: Story = {
     if (!backdrop) throw new UnreachableError();
     await userEvent.click(backdrop);
 
-    await expect(args["onUpdate:modelValue"]).not.toBeCalled();
-    await expect(args["onOk"]).not.toBeCalled();
+    await expect(args["onUpdate:modelValue"]).not.toHaveBeenCalled();
+    await expect(args["onOk"]).not.toHaveBeenCalled();
   },
 };
 
@@ -85,8 +85,8 @@ export const ClickBackdropWithCancel: Story = {
     if (!backdrop) throw new UnreachableError();
     await userEvent.click(backdrop);
 
-    await expect(args["onUpdate:modelValue"]).toBeCalledWith(false);
-    await expect(args["onOk"]).not.toBeCalled();
+    await expect(args["onUpdate:modelValue"]).toHaveBeenCalledWith(false);
+    await expect(args["onOk"]).not.toHaveBeenCalled();
   },
 };
 

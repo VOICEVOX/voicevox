@@ -111,8 +111,8 @@ export const Save: Story = {
     await userEvent.click(button);
 
     // 確定とダイアログを閉じるイベントが呼ばれる
-    await expect(args["onUpdate:template"]).toBeCalledWith("$連番$");
-    await expect(args["onUpdate:dialogOpened"]).toBeCalledWith(false);
+    await expect(args["onUpdate:template"]).toHaveBeenCalledWith("$連番$");
+    await expect(args["onUpdate:dialogOpened"]).toHaveBeenCalledWith(false);
   },
 };
 
@@ -141,8 +141,8 @@ export const Close: Story = {
     await userEvent.click(button);
 
     // ダイアログを閉じるイベントが呼ばれる、確定イベントは呼ばれない
-    await expect(args["onUpdate:template"]).not.toBeCalled();
-    await expect(args["onUpdate:dialogOpened"]).toBeCalledWith(false);
+    await expect(args["onUpdate:template"]).not.toHaveBeenCalled();
+    await expect(args["onUpdate:dialogOpened"]).toHaveBeenCalledWith(false);
   },
 };
 
