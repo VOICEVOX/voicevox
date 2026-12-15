@@ -393,9 +393,6 @@ importers:
       happy-dom:
         specifier: 21.0.4
         version: 21.0.4
-      jiti:
-        specifier: 2.7.0
-        version: 2.7.0
       license-checker-rseidelsohn:
         specifier: 5.0.1
         version: 5.0.1(supports-color@8.1.1)
