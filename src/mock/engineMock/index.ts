@@ -41,6 +41,7 @@ import type {
   SpeakerInfoRequest,
   SupportedDevicesInfo,
   SynthesisRequest,
+  HttpFile,
 } from "@/openapi";
 
 /**
@@ -136,7 +137,7 @@ export function createOpenAPIEngineMock(): DefaultApiInterface {
       return accentPhrase;
     },
 
-    async synthesis(payload: SynthesisRequest): Promise<Blob> {
+    async synthesis(payload: SynthesisRequest): Promise<HttpFile> {
       const frameAudioQuery = audioQueryToFrameAudioQueryMock(
         payload.audioQuery,
         {
@@ -148,7 +149,7 @@ export function createOpenAPIEngineMock(): DefaultApiInterface {
         frameAudioQuery,
         payload.speaker,
       );
-      return new Blob([new Uint8Array(buffer)], { type: "audio/wav" });
+      return new File([new Uint8Array(buffer)], "", { type: "audio/wav" });
     },
 
     async synthesisRaw(payload: SynthesisRequest) {
@@ -216,11 +217,11 @@ export function createOpenAPIEngineMock(): DefaultApiInterface {
       return volume;
     },
 
-    async frameSynthesis(payload: FrameSynthesisRequest): Promise<Blob> {
+    async frameSynthesis(payload: FrameSynthesisRequest): Promise<HttpFile> {
       const { speaker: styleId, frameAudioQuery } =
         cloneWithUnwrapProxy(payload);
       const buffer = synthesisFrameAudioQueryMock(frameAudioQuery, styleId);
-      return new Blob([new Uint8Array(buffer)], { type: "audio/wav" });
+      return new File([new Uint8Array(buffer)], "", { type: "audio/wav" });
     },
 
     // 辞書系

@@ -12,12 +12,13 @@
  * Do not edit the class manually.
  */
 
-import { exists, mapValues } from '../runtime';
+import { mapValues } from '../runtime';
 import type { Note } from './Note';
 import {
     NoteFromJSON,
     NoteFromJSONTyped,
     NoteToJSON,
+    NoteToJSONTyped,
 } from './Note';
 
 /**
@@ -28,8 +29,6 @@ import {
 export interface Score {
     /**
      * 音符のリスト
-     * @type {Array<Note>}
-     * @memberof Score
      */
     notes: Array<Note>;
 }
@@ -37,11 +36,9 @@ export interface Score {
 /**
  * Check if a given object implements the Score interface.
  */
-export function instanceOfScore(value: object): boolean {
-    let isInstance = true;
-    isInstance = isInstance && "notes" in value;
-
-    return isInstance;
+export function instanceOfScore(value: object): value is Score {
+    if (!('notes' in value) || value['notes'] === undefined) return false;
+    return true;
 }
 
 export function ScoreFromJSON(json: any): Score {
@@ -49,7 +46,7 @@ export function ScoreFromJSON(json: any): Score {
 }
 
 export function ScoreFromJSONTyped(json: any, ignoreDiscriminator: boolean): Score {
-    if ((json === undefined) || (json === null)) {
+    if (json == null) {
         return json;
     }
     return {
@@ -58,16 +55,18 @@ export function ScoreFromJSONTyped(json: any, ignoreDiscriminator: boolean): Sco
     };
 }
 
-export function ScoreToJSON(value?: Score | null): any {
-    if (value === undefined) {
-        return undefined;
+export function ScoreToJSON(json: any): Score {
+    return ScoreToJSONTyped(json, false);
+}
+
+export function ScoreToJSONTyped(value?: Score | null, ignoreDiscriminator: boolean = false): any {
+    if (value == null) {
+        return value;
     }
-    if (value === null) {
-        return null;
-    }
+
     return {
         
-        'notes': ((value.notes as Array<any>).map(NoteToJSON)),
+        'notes': ((value['notes'] as Array<any>).map(NoteToJSON)),
     };
 }
 
