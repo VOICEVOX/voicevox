@@ -15,8 +15,8 @@ export default createRule({
       unnecessary:
         "この値は型に null / undefined を含まないため、{{ functionName }} を呼び出す必要はありません。",
     },
+    defaultOptions: [],
   },
-  defaultOptions: [],
   create(context) {
     const services = ESLintUtils.getParserServices(context);
     const checker = services.program.getTypeChecker();

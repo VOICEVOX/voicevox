@@ -115,8 +115,8 @@ export default createRule({
     messages: {
       unify: 'インポートパスは "{{expected}}" にしてください。',
     },
+    defaultOptions: [],
   },
-  defaultOptions: [],
   create(context) {
     const filename = context.filename;
     if (!isInside(filename, SRC_DIR)) return {};

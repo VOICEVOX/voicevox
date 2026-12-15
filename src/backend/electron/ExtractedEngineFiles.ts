@@ -31,7 +31,7 @@ export class ExtractedEngineFiles {
   }
 
   async cleanup() {
-    await fs.promises.rmdir(this.extractedEngineDir, { recursive: true });
+    await fs.promises.rm(this.extractedEngineDir, { recursive: true });
   }
 
   /**
