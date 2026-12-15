@@ -30,7 +30,7 @@ class WelcomeIpcMainHandleManager {
         // installVvppEngineWithWarningではメインウィンドウを前提としてインストールのダイアログを出すが、
         // ここでメインウィンドウは使えないので、警告ダイアログの処理をここで行う。
         // TODO: getWindowManagerを抽象化して、installVvppEngineWithWarningの中でwindowManager.showMessageBoxを呼べるようにする
-        // （ウェルカム画面自体をなくして、ウェルカム画面自体をなくすことでも解決できる）
+        // ウェルカム画面自体をなくすことでも解決できる
         const confirmation = await windowManager.showMessageBox({
           type: "warning",
           title: "エンジン追加の確認",
