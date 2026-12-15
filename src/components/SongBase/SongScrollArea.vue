@@ -1,5 +1,5 @@
 <template>
-  <ScrollAreaRoot class="song-scroll-area" type="hover">
+  <ScrollAreaRoot class="song-scroll-area" :class="size" type="hover">
     <ScrollAreaViewport class="viewport">
       <slot />
     </ScrollAreaViewport>
@@ -19,6 +19,10 @@ import {
   ScrollAreaThumb,
   ScrollAreaViewport,
 } from "reka-ui";
+
+defineProps<{
+  size?: "default" | "small";
+}>();
 </script>
 
 <style scoped lang="scss">
@@ -44,11 +48,21 @@ import {
 
   &[data-orientation="vertical"] {
     width: 10px;
+
+    .small & {
+      width: song-vars.$space-8;
+      padding-block: song-vars.$space-8;
+    }
   }
 
   &[data-orientation="horizontal"] {
     flex-direction: column;
     height: 10px;
+
+    .small & {
+      height: song-vars.$space-8;
+      padding-inline: song-vars.$space-8;
+    }
   }
 }
 

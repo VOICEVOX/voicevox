@@ -10,15 +10,15 @@
       <SongIcon class="chevron" name="chevron_right" size="small" />
     </DropdownMenuSubTrigger>
     <DropdownMenuPortal>
-      <!-- 先頭項目の上端を親項目に揃えるため、枠線1pxと余白4pxの分だけ上にずらす -->
+      <!-- 枠線1pxと余白8pxを含めて、親メニューとの間隔を2pxにし、先頭項目の上端を揃える -->
       <DropdownMenuSubContent
         class="song-sub-menu"
-        :sideOffset="4"
-        :alignOffset="-5"
+        :sideOffset="11"
+        :alignOffset="-9"
         avoidCollisions
         :collisionPadding="8"
       >
-        <SongScrollArea>
+        <SongScrollArea size="small">
           <div class="items">
             <slot />
           </div>
@@ -58,6 +58,7 @@ if (menuScrollCount != undefined) {
 
 <style scoped lang="scss">
 @use "@/styles/v2/variables" as vars;
+@use "@/styles/v2/song-variables" as song-vars;
 @use "@/styles/v2/song-mixin" as song-mixin;
 
 .song-sub-menu-trigger {
@@ -80,6 +81,11 @@ if (menuScrollCount != undefined) {
 :deep(.song-sub-menu) {
   @include song-mixin.menu-surface;
   z-index: vars.$z-index-dropdown;
+  min-width: 160px;
   max-height: var(--reka-dropdown-menu-content-available-height);
+
+  .song-menu-item {
+    padding-right: song-vars.$space-16;
+  }
 }
 </style>

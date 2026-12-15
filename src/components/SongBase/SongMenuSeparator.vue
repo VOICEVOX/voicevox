@@ -11,7 +11,7 @@ import { DropdownMenuSeparator } from "reka-ui";
 
 .song-menu-separator {
   height: 1px;
-  margin: song-vars.$space-4 song-vars.$space-4;
+  margin: song-vars.$space-8 song-vars.$space-4;
   background-color: var(--scheme-color-song-divider);
 }
 </style>

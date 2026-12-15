@@ -12,7 +12,7 @@
         avoidCollisions
         :collisionPadding="8"
       >
-        <SongScrollArea @scroll.capture="scrollCount++">
+        <SongScrollArea size="small" @scroll.capture="scrollCount++">
           <div class="items">
             <slot />
           </div>
@@ -51,6 +51,7 @@ provide(songMenuScrollCountKey, readonly(scrollCount));
 :deep(.song-menu) {
   @include song-mixin.menu-surface;
   z-index: vars.$z-index-dropdown;
+  min-width: 200px;
   max-height: var(--reka-dropdown-menu-content-available-height);
 }
 </style>

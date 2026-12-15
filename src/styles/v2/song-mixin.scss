@@ -50,13 +50,12 @@
   @include popup-surface;
   display: flex;
   flex-direction: column;
-  min-width: 160px;
-  border-radius: song-vars.$radius-12;
+  border-radius: song-vars.$radius-16;
   box-shadow: song-vars.$shadow-popup;
   overflow: hidden;
 
   .items {
-    padding: song-vars.$space-4;
+    padding: song-vars.$space-8;
   }
 }
 
