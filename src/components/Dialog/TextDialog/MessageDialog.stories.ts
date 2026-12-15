@@ -43,7 +43,7 @@ export const Close: Story = {
     const button = canvas.getByRole("button", { name: "OK" });
     await userEvent.click(button);
 
-    await expect(args["onOk"]).toBeCalled();
+    await expect(args["onOk"]).toHaveBeenCalled();
   },
 };
 
