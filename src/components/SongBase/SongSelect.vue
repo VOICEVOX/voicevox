@@ -102,9 +102,7 @@ const open = defineModel<boolean>("open");
   @include song-mixin.popup-surface;
   min-width: max(120px, var(--reka-select-trigger-width));
   max-height: var(--reka-select-content-available-height);
-  padding: song-vars.$space-4;
-  border-radius: song-vars.$radius-12;
-  box-shadow: song-vars.$shadow-popup;
+  padding: song-vars.$space-8;
   z-index: vars.$z-index-dropdown;
 }
 </style>
