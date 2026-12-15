@@ -26,7 +26,7 @@
           <SongMenuItem
             v-for="style in character.styles"
             :key="`${style.engineId}-${style.styleId}`"
-            :label="getStyleLabel(character.speakerName, style)"
+            :label="style.styleName ?? DEFAULT_STYLE_NAME"
             :selected="isSelectedStyle(style)"
             @select="selectStyle(style)"
           >
@@ -71,7 +71,10 @@ import SongSubMenu from "@/components/SongBase/SongSubMenu.vue";
 import { useEngineIcons } from "@/composables/useEngineIcons";
 import { getOrThrow } from "@/helpers/mapHelper";
 import { useStore } from "@/store";
-import { filterCharacterInfosByStyle } from "@/store/utility";
+import {
+  DEFAULT_STYLE_NAME,
+  filterCharacterInfosByStyle,
+} from "@/store/utility";
 import type { StyleInfo, StyleType, TrackId } from "@/type/preload";
 
 defineOptions({
@@ -111,11 +114,6 @@ const singer = computed(
 const isSelectedStyle = (style: StyleInfo) =>
   style.engineId === singer.value?.engineId &&
   style.styleId === singer.value?.styleId;
-
-const getStyleLabel = (speakerName: string, style: StyleInfo) =>
-  style.styleName != undefined
-    ? `${speakerName} ${style.styleName}`
-    : speakerName;
 
 const selectStyle = (style: StyleInfo) => {
   void store.actions.COMMAND_SET_SINGER({

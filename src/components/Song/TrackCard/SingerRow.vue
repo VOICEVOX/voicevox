@@ -2,8 +2,8 @@
   <div class="singer-row">
     <CharacterSelectMenu :trackId="props.trackId">
       <button type="button" class="zone singer-zone" :disabled="uiLocked">
-        <QSkeleton v-if="showSkeleton" type="QAvatar" size="36px" />
-        <SingerIcon v-else size="36px" :singerStyle />
+        <QSkeleton v-if="showSkeleton" type="QAvatar" size="32px" />
+        <SingerIcon v-else size="32px" :singerStyle />
         <div class="singer-info">
           <template v-if="showSkeleton">
             <QSkeleton type="rect" width="64px" height="13px" />
@@ -16,9 +16,8 @@
         </div>
       </button>
     </CharacterSelectMenu>
-    <QSeparator vertical />
     <SingingSettingsPopover :trackId="props.trackId">
-      <button type="button" class="zone" :disabled="uiLocked">
+      <button type="button" class="zone settings-zone" :disabled="uiLocked">
         <div class="settings-summary">
           <div class="summary-line">
             歌い方
@@ -125,127 +124,103 @@ const formatAdjustment = (value: number) => {
 </script>
 
 <style scoped lang="scss">
+@use "@/styles/v2/song-variables" as song-vars;
 @use "@/styles/v2/song-mixin" as song-mixin;
 
 .singer-row {
-  display: grid;
-  grid-template-columns: 160px auto minmax(0, 1fr);
-  flex: 0 0 280px;
-  align-items: stretch;
+  display: flex;
+  align-items: center;
   height: 48px;
-  border: 1px solid var(--scheme-color-outline-variant);
-  border-radius: 4px;
-  background: var(--scheme-color-surface-container-highest);
-  overflow: hidden;
-
-  &:hover {
-    border-color: var(--scheme-color-outline);
-  }
 }
 
 .zone {
   display: flex;
   align-items: center;
-  width: 100%;
   height: 100%;
   min-width: 0;
-  padding: 0 8px;
+  padding: 0 song-vars.$space-12 0 song-vars.$space-8;
   border: none;
-  background: transparent;
+  border-radius: song-vars.$radius-12;
+  background-color: transparent;
+  color: var(--scheme-color-on-surface);
   font: inherit;
+  text-align: left;
   cursor: pointer;
   @include song-mixin.state-layer;
   @include song-mixin.focus-ring;
   @include song-mixin.disabled;
+
+  &[aria-expanded="true"]:not(:hover) {
+    background-color: var(--scheme-color-song-control-hovered);
+  }
 }
 
 .singer-zone {
-  gap: 8px;
-  padding-left: 4px;
+  gap: 10px;
+  width: 164px;
+}
+
+.settings-zone {
+  width: 120px;
 }
 
 .singer-info,
 .settings-summary {
   display: grid;
-  grid-template-rows: 16px 12px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 18px 14px;
   align-items: center;
   justify-items: start;
-  gap: 2px;
-}
-
-.singer-info {
-  width: 100%;
+  gap: song-vars.$space-2;
   min-width: 0;
   text-align: left;
   overflow: hidden;
 }
 
-.singer-name {
-  width: 100%;
+.singer-name,
+.singer-style {
   max-width: 100%;
-  color: var(--scheme-color-on-surface);
-  font-size: 13px;
-  font-weight: bold;
-  line-height: 16px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.singer-name {
+  font-size: song-vars.$font-size-value;
+  font-weight: 700;
+  line-height: 18px;
 }
 
 .singer-style {
-  width: 100%;
-  max-width: 100%;
-  color: var(--scheme-color-on-surface-variant);
-  font-size: 10px;
-  line-height: 12px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.settings-summary {
-  width: 100%;
-  min-width: 0;
-  overflow: hidden;
+  color: var(--scheme-color-song-on-surface-sub);
+  font-size: song-vars.$font-size-caption;
+  line-height: 14px;
 }
 
 .summary-line {
   display: flex;
-  width: 100%;
-  min-width: 0;
+  max-width: 100%;
   align-items: baseline;
-  gap: 4px;
-  color: var(--scheme-color-on-surface-variant);
-  font-size: 10px;
+  gap: song-vars.$space-4;
+  color: var(--scheme-color-song-on-surface-sub);
+  font-size: song-vars.$font-size-caption;
   white-space: nowrap;
-
-  &:first-child {
-    line-height: 16px;
-  }
-
-  &:last-child {
-    line-height: 12px;
-  }
 }
 
 .summary-value {
   color: var(--scheme-color-on-surface);
-  font-size: 10px;
-  font-weight: bold;
+  @include song-mixin.font-medium;
 }
 
 .teacher-value {
-  flex: 1;
   min-width: 0;
-  max-width: 112px;
-  text-align: left;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 // 値の増減で「音域」ラベルの位置が動かないように幅を確保する
 .adjustment-value {
-  min-width: 16px;
-  text-align: left;
+  min-width: 22px;
+  font-variant-numeric: tabular-nums;
 }
 </style>

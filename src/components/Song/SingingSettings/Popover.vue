@@ -76,7 +76,6 @@ import {
 import { useStore } from "@/store";
 import {
   filterCharacterInfosByStyle,
-  formatCharacterStyleName,
   isSingingTeacherStyle,
 } from "@/store/utility";
 import type { StyleId, StyleInfo, TrackId } from "@/type/preload";
@@ -112,10 +111,7 @@ const singingTeacherOptions = computed<SingingTeacherOption[]>(() => {
       style.engineId === singer.engineId && isSingingTeacherStyle(style),
   ).flatMap((characterInfo) =>
     characterInfo.metas.styles.map((style) => ({
-      label: formatCharacterStyleName(
-        characterInfo.metas.speakerName,
-        style.styleName,
-      ),
+      label: characterInfo.metas.speakerName,
       value: style.styleId,
       style,
     })),

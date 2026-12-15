@@ -10,15 +10,18 @@ test("シンガーと歌い方を個別に変更できる", async ({ page }) => 
   await test.step("ハミングのスタイルを選ぶ", async () => {
     await singer.click();
     await page.getByRole("menuitem", { name: "dummy1" }).hover();
-    await page.getByRole("menuitem", { name: "dummy1 style3" }).click();
+    await page.getByRole("menuitem", { name: "style3", exact: true }).click();
     await expect(singer).toHaveAccessibleName("dummy1 ハミング・style3");
   });
 
   await test.step("歌い方と声量、音域を変更する", async () => {
     const settings = page.getByRole("button", { name: /^歌い方/ });
     await settings.click();
-    await page.getByRole("combobox", { name: "歌い方" }).click();
-    await page.getByRole("option", { name: "dummy4（style0）" }).click();
+    const teacher = page.getByRole("combobox", { name: "歌い方" });
+    await teacher.click();
+    await page.getByRole("option", { name: "dummy4", exact: true }).click();
+    await expect(teacher).toContainText("dummy4");
+    await expect(teacher).not.toContainText("style0");
     await page.getByRole("button", { name: "声量を増やす" }).click();
     await page.getByRole("button", { name: "音域を減らす" }).click();
     await page.keyboard.press("Escape");
