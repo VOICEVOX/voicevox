@@ -99,6 +99,8 @@ export class HotkeyManager {
   private settings: HotkeySettingType[] | undefined; // ユーザーのショートカットキー設定
   /** hotkeys-jsに登録されたショートカットキーの組み合わせ */
   private registeredCombinations: RegisteredCombination[] = [];
+  /** 次のkeyupの伝播を止めるキー（KeyboardEvent.code） */
+  private keyupCodesToStop = new Set<string>();
 
   private hotkeys: HotkeysJs;
   private log: Log;
@@ -214,10 +216,13 @@ export class HotkeyManager {
         },
         (e) => {
           const element = e.target;
-          // メニュー項目ではショートカットキーを無効化
+          // メニュー項目などのQItemではショートカットキーを無効化
+          // ただしQItemの中の要素をマウスで押すとQItem本体にフォーカスが残ることがあるので、
+          // 「フォーカスされている要素より先に処理するショートカットキー」は、メニューの外のQItemでは無効化しない
           if (
             element instanceof HTMLElement &&
-            element.classList.contains("q-item")
+            element.classList.contains("q-item") &&
+            (!precedes || element.closest(".q-menu") != undefined)
           ) {
             return;
           }
@@ -243,6 +248,13 @@ export class HotkeyManager {
             }
           }
           e.preventDefault();
+          if (precedes) {
+            // reka-uiのメニュー項目はdefaultPreventedを確かめずにkeydownを処理し、
+            // QItemはkeydownを受け取らなくてもkeyupでクリックを発火するので、
+            // keydownと、同じキーの次のkeyupの伝播を止める
+            e.stopPropagation();
+            this.stopNextKeyupPropagation(e.code);
+          }
           action.callback(e);
         },
       );
@@ -256,6 +268,44 @@ export class HotkeyManager {
       });
     }
   }
+
+  /**
+   * 指定したキーの次のkeyupの伝播を、documentのcaptureフェーズで止める。
+   */
+  private stopNextKeyupPropagation(code: string): void {
+    if (this.keyupCodesToStop.size === 0) {
+      document.addEventListener(
+        "keyup",
+        this.stopKeyupPropagationIfRequested,
+        true,
+      );
+      // ウィンドウからフォーカスが外れている間にキーが離されるとkeyupが届かないので、
+      // ウィンドウからフォーカスが外れたときにもkeyupCodesToStopを空にする
+      window.addEventListener("blur", this.clearKeyupCodesToStop);
+    }
+    this.keyupCodesToStop.add(code);
+  }
+
+  private stopKeyupPropagationIfRequested = (e: KeyboardEvent): void => {
+    if (!this.keyupCodesToStop.has(e.code)) {
+      return;
+    }
+    e.stopPropagation();
+    this.keyupCodesToStop.delete(e.code);
+    if (this.keyupCodesToStop.size === 0) {
+      this.clearKeyupCodesToStop();
+    }
+  };
+
+  private clearKeyupCodesToStop = (): void => {
+    this.keyupCodesToStop.clear();
+    document.removeEventListener(
+      "keyup",
+      this.stopKeyupPropagationIfRequested,
+      true,
+    );
+    window.removeEventListener("blur", this.clearKeyupCodesToStop);
+  };
 
   /**
    * ショートカットキーの設定を変更する。
