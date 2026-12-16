@@ -514,6 +514,45 @@ export function assignSeedingToPhonemes(
 }
 
 /**
+ * 音素タイミングの編集で各音素の開始フレームが動いたフレーム数を、
+ * その音素の乱数列のオフセットとして設定する。
+ *
+ * 乱数列のオフセットは、シード値から生成される乱数列を先頭から何フレーム分ずらして使うかを表す。
+ * 開始フレームが動いたフレーム数だけ乱数列をずらすと、編集の前後どちらでもその音素に含まれるフレームでは、
+ * 編集前と同じ乱数値が使われるので、編集していない部分の歌い方が変わりにくくなる。
+ *
+ * @param phonemeTimings 音素タイミングの編集を適用した後の音素タイミング列。
+ * @param phonemeTimingsBeforeEdit 音素タイミングの編集を適用する前の音素タイミング列。
+ */
+export function assignSeedingOffsets(
+  phonemeTimings: PhonemeTiming[],
+  phonemeTimingsBeforeEdit: PhonemeTiming[],
+) {
+  if (phonemeTimings.length !== phonemeTimingsBeforeEdit.length) {
+    throw new Error(
+      "The number of phonemes differs between before and after the edit.",
+    );
+  }
+
+  for (const [i, phonemeTiming] of phonemeTimings.entries()) {
+    const phonemeTimingBeforeEdit = phonemeTimingsBeforeEdit[i];
+    if (
+      phonemeTiming.phoneme !== phonemeTimingBeforeEdit.phoneme ||
+      phonemeTiming.noteId !== phonemeTimingBeforeEdit.noteId
+    ) {
+      throw new Error("The phonemes differ between before and after the edit.");
+    }
+    if (phonemeTiming.seeding == undefined) {
+      throw new Error("phonemeTiming.seeding is undefined.");
+    }
+    phonemeTiming.seeding = {
+      ...phonemeTiming.seeding,
+      offset: phonemeTiming.startFrame - phonemeTimingBeforeEdit.startFrame,
+    };
+  }
+}
+
+/**
  * ユーザーによるピッチ編集データを、クエリのf0に適用する。
  * 単純な上書きではなく、編集箇所と未編集箇所の境界（つなぎ目）が自然になるように
  * スムージング処理も行う。
