@@ -2,6 +2,7 @@
   <Presentation
     v-model:editTarget="editTarget"
     v-model:volumeTool="volumeTool"
+    v-model:tensionTool="tensionTool"
     v-model:phonemeTimingTool="phonemeTimingTool"
   />
 </template>
@@ -28,6 +29,13 @@ const volumeTool = computed({
   get: () => store.state.sequencerVolumeTool,
   set: (sequencerVolumeTool) => {
     void store.actions.SET_SEQUENCER_VOLUME_TOOL({ sequencerVolumeTool });
+  },
+});
+
+const tensionTool = computed({
+  get: () => store.state.sequencerTensionTool,
+  set: (sequencerTensionTool) => {
+    void store.actions.SET_SEQUENCER_TENSION_TOOL({ sequencerTensionTool });
   },
 });
 

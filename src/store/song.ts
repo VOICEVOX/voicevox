@@ -77,6 +77,7 @@ import {
   VALUE_INDICATING_NO_DATA,
   isValidPitchEditData,
   isValidVolumeEditData,
+  isValidTensionEditData,
   DEFAULT_TPQN,
   DEPRECATED_DEFAULT_EDITOR_FRAME_RATE,
   createDefaultTrack,
@@ -768,6 +769,7 @@ export const songStoreState: SongStoreState = {
   sequencerNoteTool: "EDIT_FIRST",
   sequencerPitchTool: "DRAW",
   sequencerVolumeTool: "DRAW",
+  sequencerTensionTool: "DRAW",
   sequencerPhonemeTimingTool: "MOVE",
   parameterPanelEditTarget: "VOLUME",
   sequencerVolumeVisible: false,
@@ -1323,6 +1325,38 @@ export const songStore = createPartialStore<SongStoreTypes>({
     },
   },
 
+  SET_TENSION_EDIT_DATA: {
+    // テンション編集データをセットする。
+    // track.tensionEditDataの長さが足りない場合は、伸長も行う。
+    mutation(state, { tensionArray, startFrame, trackId }) {
+      const track = getOrThrow(state.tracks, trackId);
+      const tensionEditData = track.tensionEditData;
+      const tempData = [...tensionEditData];
+      const endFrame = startFrame + tensionArray.length;
+      if (tempData.length < endFrame) {
+        const valuesToPush = new Array<null>(endFrame - tempData.length).fill(
+          null,
+        );
+        tempData.push(...valuesToPush);
+      }
+      tempData.splice(startFrame, tensionArray.length, ...tensionArray);
+      track.tensionEditData = tempData;
+    },
+    async action({ mutations }, { tensionArray, startFrame, trackId }) {
+      if (startFrame < 0) {
+        throw new Error("startFrame must be greater than or equal to 0.");
+      }
+      if (!isValidTensionEditData(tensionArray)) {
+        throw new Error("The tension edit data is invalid.");
+      }
+      mutations.SET_TENSION_EDIT_DATA({
+        tensionArray,
+        startFrame,
+        trackId,
+      });
+    },
+  },
+
   ERASE_PITCH_EDIT_DATA: {
     mutation(state, { startFrame, frameLength, trackId }) {
       const track = getOrThrow(state.tracks, trackId);
@@ -1344,6 +1378,19 @@ export const songStore = createPartialStore<SongStoreTypes>({
         tempData.fill(null, range.startFrame, endFrame);
       }
       track.volumeEditData = tempData;
+    },
+  },
+
+  ERASE_TENSION_EDIT_DATA: {
+    mutation(state, { ranges, trackId }) {
+      const track = getOrThrow(state.tracks, trackId);
+      const tensionEditData = track.tensionEditData;
+      const tempData = [...tensionEditData];
+      for (const range of ranges) {
+        const endFrame = Math.min(range.endFrame, tempData.length);
+        tempData.fill(null, range.startFrame, endFrame);
+      }
+      track.tensionEditData = tempData;
     },
   },
 
@@ -1983,6 +2030,15 @@ export const songStore = createPartialStore<SongStoreTypes>({
     },
     async action({ mutations }, { sequencerVolumeTool }) {
       mutations.SET_SEQUENCER_VOLUME_TOOL({ sequencerVolumeTool });
+    },
+  },
+
+  SET_SEQUENCER_TENSION_TOOL: {
+    mutation(state, { sequencerTensionTool }) {
+      state.sequencerTensionTool = sequencerTensionTool;
+    },
+    async action({ mutations }, { sequencerTensionTool }) {
+      mutations.SET_SEQUENCER_TENSION_TOOL({ sequencerTensionTool });
     },
   },
 
@@ -3834,6 +3890,28 @@ export const songCommandStore = transformCommandStore(
         });
       },
     },
+    COMMAND_SET_TENSION_EDIT_DATA: {
+      mutation(draft, { tensionArray, startFrame, trackId }) {
+        songStore.mutations.SET_TENSION_EDIT_DATA(draft, {
+          tensionArray,
+          startFrame,
+          trackId,
+        });
+      },
+      action({ mutations }, { tensionArray, startFrame, trackId }) {
+        if (startFrame < 0) {
+          throw new Error("startFrame must be greater than or equal to 0.");
+        }
+        if (!isValidTensionEditData(tensionArray)) {
+          throw new Error("The tension edit data is invalid.");
+        }
+        mutations.COMMAND_SET_TENSION_EDIT_DATA({
+          tensionArray,
+          startFrame,
+          trackId,
+        });
+      },
+    },
     COMMAND_ERASE_PITCH_EDIT_DATA: {
       mutation(draft, { startFrame, frameLength, trackId }) {
         songStore.mutations.ERASE_PITCH_EDIT_DATA(draft, {
@@ -3876,6 +3954,31 @@ export const songCommandStore = transformCommandStore(
           }
         }
         mutations.COMMAND_ERASE_VOLUME_EDIT_DATA({
+          ranges,
+          trackId,
+        });
+      },
+    },
+    COMMAND_ERASE_TENSION_EDIT_DATA: {
+      mutation(draft, { ranges, trackId }) {
+        songStore.mutations.ERASE_TENSION_EDIT_DATA(draft, {
+          ranges,
+          trackId,
+        });
+      },
+      action({ mutations }, { ranges, trackId }) {
+        if (ranges.length === 0) {
+          throw new Error("The ranges must not be empty.");
+        }
+        for (const range of ranges) {
+          if (range.startFrame < 0) {
+            throw new Error("startFrame must be greater than or equal to 0.");
+          }
+          if (range.endFrame <= range.startFrame) {
+            throw new Error("endFrame must be greater than startFrame.");
+          }
+        }
+        mutations.COMMAND_ERASE_TENSION_EDIT_DATA({
           ranges,
           trackId,
         });

@@ -702,6 +702,43 @@ export function applyVolumeEdit(
 }
 
 /**
+ * テンションの編集を反映するフレーム区間を返す。
+ * pauではないフレームが続く区間を、絶対時間軸のフレームで返す。0より前のフレームは含めない。
+ * endFrameは範囲に含まない。
+ *
+ * @param framePhonemes - フレーズの各フレームの音素
+ * @param phraseStartFrame - フレーズの開始フレーム（絶対時間軸）
+ */
+export function getTensionEditableFrameRanges(
+  framePhonemes: readonly string[],
+  phraseStartFrame: number,
+) {
+  const phraseEndFrame = phraseStartFrame + framePhonemes.length;
+
+  const ranges: { startFrame: number; endFrame: number }[] = [];
+  let currentStartFrame: number | undefined = undefined;
+  for (let i = Math.max(0, phraseStartFrame); i < phraseEndFrame; i++) {
+    const phoneme = framePhonemes[i - phraseStartFrame];
+
+    if (phoneme !== "pau") {
+      if (currentStartFrame == undefined) {
+        currentStartFrame = i;
+      }
+    } else {
+      if (currentStartFrame != undefined) {
+        ranges.push({ startFrame: currentStartFrame, endFrame: i });
+        currentStartFrame = undefined;
+      }
+    }
+  }
+  // 最後の区間を閉じる
+  if (currentStartFrame != undefined) {
+    ranges.push({ startFrame: currentStartFrame, endFrame: phraseEndFrame });
+  }
+  return ranges;
+}
+
+/**
  * ユーザーが編集したテンションを、クエリのtensionに適用する。
  * pauではないフレームのうち、編集データがあるフレームのテンションを編集値に置き換える。
  * 編集箇所と未編集箇所の境界（つなぎ目）は滑らかにつなぐ。
@@ -735,41 +772,15 @@ export function applyTensionEdit(
     throw new Error("tension.length and framePhonemes.length do not match.");
   }
 
-  // フレーズの開始・終了フレーム（絶対時間軸）を計算
-  const phraseQueryFrameLength = tension.length;
+  // フレーズの開始フレーム（絶対時間軸）を計算
   const phraseQueryStartFrame = Math.round(
     phraseStartTime * phraseQuery.frameRate,
   );
-  const phraseQueryEndFrame = phraseQueryStartFrame + phraseQueryFrameLength;
 
-  // pauではない区間を抽出する
-  const nonPauseRanges: { startFrame: number; endFrame: number }[] = [];
-  let currentStartFrame: number | undefined = undefined;
-  for (
-    let i = Math.max(0, phraseQueryStartFrame);
-    i < phraseQueryEndFrame;
-    i++
-  ) {
-    const phoneme = framePhonemes[i - phraseQueryStartFrame];
-
-    if (phoneme !== "pau") {
-      if (currentStartFrame == undefined) {
-        currentStartFrame = i;
-      }
-    } else {
-      if (currentStartFrame != undefined) {
-        nonPauseRanges.push({ startFrame: currentStartFrame, endFrame: i });
-        currentStartFrame = undefined;
-      }
-    }
-  }
-  // 最後の区間を閉じる
-  if (currentStartFrame != undefined) {
-    nonPauseRanges.push({
-      startFrame: currentStartFrame,
-      endFrame: phraseQueryEndFrame,
-    });
-  }
+  const nonPauseRanges = getTensionEditableFrameRanges(
+    framePhonemes,
+    phraseQueryStartFrame,
+  );
 
   // NOTE: ピッチ編集と同じ遷移長にしている
   const TRANSITION_LENGTH_MS = 60;

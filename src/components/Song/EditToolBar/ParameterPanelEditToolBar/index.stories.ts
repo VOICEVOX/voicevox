@@ -8,6 +8,7 @@ const meta: Meta<typeof Presentation> = {
   args: {
     editTarget: "VOLUME",
     volumeTool: "DRAW",
+    tensionTool: "DRAW",
     phonemeTimingTool: "MOVE",
   },
   decorators: [
@@ -25,6 +26,13 @@ export const Volume: Story = {
   name: "ボリューム",
   args: {
     editTarget: "VOLUME",
+  },
+};
+
+export const Tension: Story = {
+  name: "テンション",
+  args: {
+    editTarget: "TENSION",
   },
 };
 
