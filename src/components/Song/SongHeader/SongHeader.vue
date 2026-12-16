@@ -227,32 +227,9 @@ const toggleLoop = async () => {
   if (!isLoopEnabled.value) {
     // ループ範囲が未設定の場合のみ、現在のplayheadが含まれる1小節をループ範囲とする
     if (store.state.loopStartTick === 0 && store.state.loopEndTick === 0) {
-      // NOTE: LoopLaneのaddOneMeasureLoopと基本的なロジックは同じなものの、
-      // 開始位置の指定方法が異なるため共通化はしていない。
-      // Toolbar内はplayhead位置を基準に設定
-      // LoopLaneはユーザーのクリック位置を基準に設定
-      // 共通化の意味ではむしろ特定の位置の拍子記号を取得する関数を作った方がいいかもです
-
-      // 現在のplayhead位置のTimeSignature位置index
-      const playheadTsIndex = tsPositions.value.findIndex(
-        (pos) => pos > playheadTicks.value,
-      );
-      // 現在の拍子index
-      const currentTsIndex =
-        playheadTsIndex === -1
-          ? tsPositions.value.length - 1
-          : playheadTsIndex - 1;
-      // 現在のplayheadがある拍子
-      const currentTs = timeSignatures.value[currentTsIndex];
-
-      if (!currentTs) {
-        throw new Error("Could not find current time signature");
-      }
-
-      // 現在のplayheadがある小節の長さ
       const oneMeasureTicks = getMeasureDuration(
-        currentTs.beats,
-        currentTs.beatType,
+        currentTimeSignature.value.beats,
+        currentTimeSignature.value.beatType,
         tpqn.value,
       );
 
