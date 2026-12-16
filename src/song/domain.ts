@@ -33,9 +33,8 @@ export const MIN_KEY_RANGE_ADJUSTMENT = -28;
 export const MAX_KEY_RANGE_ADJUSTMENT = 28;
 export const MIN_VOLUME_RANGE_ADJUSTMENT = -20;
 export const MAX_VOLUME_RANGE_ADJUSTMENT = 20;
-// TODO: 仮の範囲なので、エンジンのテンションの仕様が確定したら更新する。
-export const MIN_TENSION = -0.5;
-export const MAX_TENSION = 0.5;
+export const MIN_TENSION = -3;
+export const MAX_TENSION = 3;
 
 export const isTracksEmpty = (tracks: Track[]) =>
   tracks.length === 0 || (tracks.length === 1 && tracks[0].notes.length === 0);
