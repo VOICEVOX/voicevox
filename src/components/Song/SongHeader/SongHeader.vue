@@ -151,8 +151,8 @@ const currentTimeSignature = computed(() => {
   return maybeTimeSignature;
 });
 
-const setBeats = (beats: number | undefined) => {
-  if (beats == undefined || !isValidBeats(beats)) {
+const setBeats = (beats: number) => {
+  if (!isValidBeats(beats)) {
     return;
   }
 
@@ -165,8 +165,8 @@ const setBeats = (beats: number | undefined) => {
   });
 };
 
-const setBeatType = (beatType: number | undefined) => {
-  if (beatType == undefined || !isValidBeatType(beatType)) {
+const setBeatType = (beatType: number) => {
+  if (!isValidBeatType(beatType)) {
     return;
   }
   void store.actions.COMMAND_SET_TIME_SIGNATURE({
