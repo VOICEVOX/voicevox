@@ -31,7 +31,7 @@
           @click="toggleLoop"
         />
       </div>
-      <PlayheadPositionDisplay class="playhead-position" />
+      <PlayheadPositionDisplay class="playhead-position-display" />
     </div>
     <div class="end">
       <div class="history">
@@ -343,7 +343,7 @@ const volume = computed({
   gap: song-vars.$space-8;
 }
 
-.playhead-position {
+.playhead-position-display {
   justify-self: start;
 }
 
@@ -392,7 +392,7 @@ const volume = computed({
 }
 
 @container song-header (max-width: 820px) {
-  .playhead-position {
+  .playhead-position-display {
     display: none;
   }
 }
