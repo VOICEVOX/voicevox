@@ -1,12 +1,8 @@
 allowBuilds:
-  '@nestjs/core': true
   '@openapitools/openapi-generator-cli': true
   '@parcel/watcher': false
   electron-winstaller: false
   esbuild: true
-  tldjs: false
-  unrs-resolver: false
-  vue-demi: true
 
 engineStrict: true
 
