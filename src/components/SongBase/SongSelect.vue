@@ -18,7 +18,7 @@
       <SelectContent
         class="song-select-content"
         position="popper"
-        align="end"
+        :align="align ?? 'end'"
         :sideOffset="4"
         :collisionPadding="8"
         avoidCollisions
@@ -58,6 +58,7 @@ defineProps<{
   defaultValue?: T;
   disabled?: boolean;
   label?: string;
+  align?: "start" | "center" | "end";
 }>();
 
 const model = defineModel<T>();
