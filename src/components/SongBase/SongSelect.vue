@@ -10,7 +10,7 @@
         label
       }}</span>
       <SelectValue class="value" :placeholder>
-        <template v-if="$slots.value" #default="{ modelValue }">
+        <template v-if="$slots.value != undefined" #default="{ modelValue }">
           <slot name="value" :modelValue />
         </template>
       </SelectValue>
