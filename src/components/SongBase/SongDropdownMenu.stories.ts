@@ -20,14 +20,19 @@ const components = {
 
 const meta: Meta<typeof SongDropdownMenu> = {
   component: SongDropdownMenu,
+  // Portalに描画されるメニューがVRTの撮影範囲に収まるようにする
+  decorators: [
+    () => ({ template: '<div style="min-height: 320px"><story /></div>' }),
+  ],
   render: (args) => ({
     components,
     setup() {
+      const open = ref(true);
       const selected = ref("ノーマル");
-      return { args, selected };
+      return { args, open, selected };
     },
     template: `
-      <SongDropdownMenu v-bind="args">
+      <SongDropdownMenu v-bind="args" v-model:open="open">
         <template #trigger>
           <button type="button">メニューを開く</button>
         </template>
