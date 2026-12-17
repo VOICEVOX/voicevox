@@ -3,6 +3,7 @@
     <SongSelect
       v-model="beats"
       class="time-signature-select"
+      align="center"
       flat
       aria-label="拍子の分子"
     >
@@ -17,6 +18,7 @@
     <SongSelect
       v-model="beatType"
       class="time-signature-select"
+      align="center"
       flat
       aria-label="拍子の分母"
     >
