@@ -28,11 +28,11 @@ test("ソング：キーボードでフォーカスしたボタンでも、Space
   const sequencer = page.getByLabel("シーケンサ");
   await sequencer.click({ position: { x: 100, y: 171 } }); // ノートを追加
 
-  const loopButton = page.locator(".song-playback-loop");
+  const loopButton = page.getByRole("button", { name: "ループ" });
   await loopButton.focus();
   await page.keyboard.press("Space");
   await expect(page.getByText("stop", { exact: true })).toBeVisible();
-  await expect(loopButton).not.toHaveClass(/song-playback-loop-enabled/);
+  await expect(loopButton).toHaveAttribute("aria-pressed", "false");
   await page.keyboard.press("Space");
   await expect(page.getByText("play_arrow", { exact: true })).toBeVisible();
 });
@@ -45,11 +45,10 @@ test("ソング：キーボードでフォーカスしたボタンをEnterキー
   const sequencer = page.getByLabel("シーケンサ");
   await sequencer.click({ position: { x: 100, y: 171 } }); // ノートを追加
 
-  // QBtnはキーボードで押されたときのkeyupの伝播を止めるので、Enterで押したあともSpaceのショートカットキーが作動することを確かめる
-  const loopButton = page.locator(".song-playback-loop");
+  const loopButton = page.getByRole("button", { name: "ループ" });
   await loopButton.focus();
   await page.keyboard.press("Enter");
-  await expect(loopButton).toHaveClass(/song-playback-loop-enabled/);
+  await expect(loopButton).toHaveAttribute("aria-pressed", "true");
 
   await page.keyboard.press("Space");
   await expect(page.getByText("stop", { exact: true })).toBeVisible();

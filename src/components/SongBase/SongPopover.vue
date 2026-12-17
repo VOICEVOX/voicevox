@@ -10,6 +10,7 @@
         align="start"
         :sideOffset="4"
         avoidCollisions
+        hideWhenDetached
         :collisionPadding="8"
       >
         <slot name="content" />
