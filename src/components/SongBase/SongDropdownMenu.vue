@@ -12,7 +12,11 @@
         avoidCollisions
         :collisionPadding="8"
       >
-        <SongScrollArea size="small" @scroll.capture="scrollCount++">
+        <SongScrollArea
+          size="small"
+          verticalOnly
+          @scroll.capture="scrollCount++"
+        >
           <div class="items">
             <slot />
           </div>

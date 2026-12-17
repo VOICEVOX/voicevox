@@ -6,7 +6,11 @@
     <ScrollAreaScrollbar class="scrollbar" orientation="vertical">
       <ScrollAreaThumb class="thumb" />
     </ScrollAreaScrollbar>
-    <ScrollAreaScrollbar class="scrollbar" orientation="horizontal">
+    <ScrollAreaScrollbar
+      v-if="!verticalOnly"
+      class="scrollbar"
+      orientation="horizontal"
+    >
       <ScrollAreaThumb class="thumb" />
     </ScrollAreaScrollbar>
   </ScrollAreaRoot>
@@ -22,6 +26,7 @@ import {
 
 defineProps<{
   size?: "default" | "small";
+  verticalOnly?: boolean;
 }>();
 </script>
 
