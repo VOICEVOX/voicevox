@@ -40,6 +40,7 @@ defineOptions({
 const open = defineModel<boolean>("open", { default: false });
 
 // Portalに描画されたサブメニューだけが親項目から離れて残らないよう、スクロール時に閉じる
+// NOTE: 親メニューがスクロールされたことだけ分かればよいため、位置は保持せずカウンターで通知する
 const scrollCount = ref(0);
 provide(songMenuScrollCountKey, readonly(scrollCount));
 </script>
