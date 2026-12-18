@@ -103,6 +103,7 @@ const open = defineModel<boolean>("open");
   min-width: max(120px, var(--reka-select-trigger-width));
   max-height: var(--reka-select-content-available-height);
   padding: song-vars.$space-8;
+  border-radius: song-vars.$radius-16;
   z-index: vars.$z-index-dropdown;
 }
 </style>

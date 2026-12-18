@@ -39,9 +39,8 @@
   }
 }
 
-@mixin popup-surface($radius: song-vars.$radius-16) {
+@mixin popup-surface {
   border: 1px solid var(--scheme-color-song-border);
-  border-radius: $radius;
   box-shadow: song-vars.$shadow-popup;
   background: var(--scheme-color-surface-container-highest);
   color: var(--scheme-color-on-surface);
@@ -52,6 +51,7 @@
   display: flex;
   flex-direction: column;
   max-width: min(320px, var(--reka-dropdown-menu-content-available-width));
+  border-radius: song-vars.$radius-16;
   overflow: hidden;
 
   .items {

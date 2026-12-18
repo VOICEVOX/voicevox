@@ -45,6 +45,7 @@ const open = defineModel<boolean>("open");
 :deep(.song-popover) {
   @include song-mixin.popup-surface;
   padding: song-vars.$space-16;
+  border-radius: song-vars.$radius-16;
   z-index: vars.$z-index-dropdown;
 }
 </style>
