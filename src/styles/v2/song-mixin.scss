@@ -41,7 +41,7 @@
 
 @mixin popup-surface {
   border: 1px solid var(--scheme-color-song-border);
-  border-radius: song-vars.$radius-8;
+  box-shadow: song-vars.$shadow-popup;
   background: var(--scheme-color-surface-container-highest);
   color: var(--scheme-color-on-surface);
 }
@@ -52,7 +52,6 @@
   flex-direction: column;
   max-width: min(320px, var(--reka-dropdown-menu-content-available-width));
   border-radius: song-vars.$radius-16;
-  box-shadow: song-vars.$shadow-popup;
   overflow: hidden;
 
   .items {

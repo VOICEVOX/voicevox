@@ -64,7 +64,7 @@ withDefaults(
   box-sizing: border-box;
   height: song-vars.$size-control-small;
   padding: 0 song-vars.$space-8;
-  box-shadow: song-vars.$shadow-popup;
+  border-radius: song-vars.$radius-8;
   font-size: song-vars.$font-size-body;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
