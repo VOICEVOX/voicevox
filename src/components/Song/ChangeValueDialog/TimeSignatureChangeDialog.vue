@@ -36,6 +36,7 @@
 </template>
 
 <script setup lang="ts">
+import { useDialogPluginComponent } from "quasar";
 import { ref } from "vue";
 import CommonDialog from "./CommonDialog.vue";
 import type { TimeSignature } from "@/domain/project/type";
@@ -47,12 +48,7 @@ const props = defineProps<{
   timeSignatureChange: Omit<TimeSignature, "measureNumber">;
   mode: "add" | "edit";
 }>();
-// NOTE: Vueのバグにより型エラーが発生するため`useDialogPluginComponent`を使わずに直接定義する
-// ref: https://github.com/vuejs/language-tools/issues/6324
-defineEmits<{
-  ok: [payload: { timeSignatureChange: Omit<TimeSignature, "measureNumber"> }];
-  hide: [];
-}>();
+defineEmits({ ...useDialogPluginComponent.emitsObject });
 
 const timeSignatureChange = ref(
   cloneWithUnwrapProxy(props.timeSignatureChange),
