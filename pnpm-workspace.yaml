@@ -1,11 +1,28 @@
 allowBuilds:
   '@openapitools/openapi-generator-cli': true
   '@parcel/watcher': false
-  electron-winstaller: false
   esbuild: true
 
 engineStrict: true
 
 minimumReleaseAge: 10080
+
+overrides:
+  glob@>=13 <14.0.6: ^14.0.6
+  minimatch@>=8 <11.0.8: ^11.0.8
+  semver@>=7 <7.8.6: ^7.8.6
+  tar@>=7 <8.0.2: ^8.0.2
+  # ref: https://github.com/micromark/micromark-extension-math/pull/14
+  micromark-extension-math@^3.1.0>katex@<0.18.2: ^0.19.1
+  # '@electron/*'はesmのみになったときメジャーバージョンを更新したため
+  '@electron/asar@>=3 <4.3.2': ^4.3.2
+  '@electron/get@>=3 <4': ^4.0.0
+  '@electron/universal@>=2 <3.0.4': ^3.0.4
+  # ref: https://github.com/gajus/global-agent/releases/tag/v4.0.0
+  global-agent@^3: ^4.0.0
+  # VOICEVOXでは使用しない上に古いパッケージを引き込む
+  app-builder-lib@^26>electron-builder-squirrel-windows:peer: '-'
+  # ejsはjakeをcliのみで使用する
+  ejs@3.1.10>jake: '-'
 
 saveExact: true
