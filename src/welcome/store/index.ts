@@ -308,6 +308,12 @@ function createWelcomeStore() {
       return;
     }
 
+    if (engineState.installState.type !== "idle") {
+      window.welcomeBackend.logWarn(
+        `Engine package ${engineId} is already being installed. Skipping automatic installation.`,
+      );
+      return;
+    }
     const result = await downloadAndInstallEngine(engineId);
     if (result === "succeeded") {
       await window.welcomeBackend.launchMainWindow();
