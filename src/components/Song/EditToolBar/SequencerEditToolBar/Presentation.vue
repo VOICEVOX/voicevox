@@ -43,7 +43,7 @@
     </template>
     <template #end>
       <div class="snap-type">
-        <SongSelect v-model="snapType" label="スナップ">
+        <SongSelect v-model="snapType" size="small" flat label="スナップ">
           <SongSelectItem
             v-for="option in snapTypeOptions"
             :key="option.value"
