@@ -127,6 +127,7 @@ export interface Sandbox {
     engineId: EngineId,
     engineSetting: EngineSettingType,
   ): Promise<void>;
+  checkVvppEngineInstallType(path: string): Promise<VvppEngineInstallType>;
   installVvppEngine(path: string): Promise<void>;
   uninstallVvppEngine(engineId: EngineId): Promise<void>;
   validateEngineDir(engineDir: string): Promise<EngineDirValidationResult>;
@@ -513,6 +514,9 @@ export type EngineDirValidationResult =
   | "alreadyExists";
 
 export type VvppFilePathValidationResult = "ok" | "fileNotFound";
+
+/** VVPPエンジンのインストール種別。新規追加か、既存エンジンの置き換えか */
+export type VvppEngineInstallType = "add" | "replace";
 
 // base: Electron.MessageBoxReturnValue
 // FIXME: MessageBoxUIの戻り値として使用したい値が決まったら書き換える

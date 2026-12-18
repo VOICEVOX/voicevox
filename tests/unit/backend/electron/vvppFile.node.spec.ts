@@ -44,6 +44,46 @@ test("分割されたVVPPファイルからエンジンを切り出せる", asyn
   expectIsEngineDir(outputDir);
 });
 
+test("VVPPファイルを展開せずにmanifestを読み取れる", async () => {
+  const targetName = "perfect.vvpp";
+  const vvppFilePath = await createVvppFile(targetName, tmpDir);
+
+  const manifest = await new VvppFileExtractor({
+    vvppLikeFilePath: vvppFilePath,
+    outputDir: buildOutputDir(),
+    tmpDir,
+  }).readManifestWithoutExtracting();
+  expect(manifest.uuid).toBe("00000000-0000-0000-0000-000000000001");
+});
+
+test("分割されたVVPPファイルを展開せずにmanifestを読み取れる", async () => {
+  const targetName = "perfect.vvpp";
+  const vvppFilePath = await createVvppFile(targetName, tmpDir);
+
+  const vvpppFilePath1 = vvppFilePath + ".1.vvppp";
+  const vvpppFilePath2 = vvppFilePath + ".2.vvppp";
+  splitFile(vvppFilePath, vvpppFilePath1, vvpppFilePath2);
+
+  const manifest = await new VvppFileExtractor({
+    vvppLikeFilePath: vvpppFilePath1,
+    outputDir: buildOutputDir(),
+    tmpDir,
+  }).readManifestWithoutExtracting();
+  expect(manifest.uuid).toBe("00000000-0000-0000-0000-000000000001");
+});
+
+test("manifestが無いVVPPファイルは展開せずに読み取れない", async () => {
+  const vvppFilePath = await createVvppFile("no_manifest.vvpp", tmpDir);
+
+  await expect(
+    new VvppFileExtractor({
+      vvppLikeFilePath: vvppFilePath,
+      outputDir: buildOutputDir(),
+      tmpDir,
+    }).readManifestWithoutExtracting(),
+  ).rejects.toThrow();
+});
+
 test.each([
   ["invalid_manifest.vvpp", /SyntaxError|is not valid JSON/],
   ["no_engine_id.vvpp", undefined], // TODO: エンジンIDが見つからない専用のエラーを用意する

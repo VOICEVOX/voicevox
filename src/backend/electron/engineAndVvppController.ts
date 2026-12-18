@@ -11,6 +11,7 @@ import type { ExtractedEngineFiles } from "./ExtractedEngineFiles";
 import {
   type EngineId,
   type EngineInfo,
+  type VvppEngineInstallType,
   engineSettingSchema,
   UrlString,
 } from "@/type/preload";
@@ -29,6 +30,7 @@ import { createLogger } from "@/helpers/log";
 import { DisplayableError, errorToMessage } from "@/helpers/errorHelper";
 import { isLinux, isMac, isWindows } from "@/helpers/platform";
 import { assertNonNullable } from "@/type/utility";
+import { buildVvppEngineInstallConfirmation } from "@/domain/vvppEngineInstall";
 
 const log = createLogger("EngineAndVvppController");
 
@@ -107,6 +109,24 @@ export class EngineAndVvppController {
   }
 
   /**
+   * VVPPエンジンのインストールが、新規追加か既存エンジンの置き換えかを確認する。
+   * manifestが読めない場合は、インストール時にエラーになるため「追加」として扱う。
+   */
+  async checkVvppEngineInstallType(
+    vvppPath: string,
+  ): Promise<VvppEngineInstallType> {
+    try {
+      const manifest = await this.vvppManager.readManifest(vvppPath);
+      return this.engineInfoManager.hasEngineInfo(manifest.uuid)
+        ? "replace"
+        : "add";
+    } catch (e) {
+      log.warn(`Failed to read manifest of ${vvppPath}: ${errorToMessage(e)}`);
+      return "add";
+    }
+  }
+
+  /**
    * 危険性を案内してからVVPPエンジンをインストールする。
    * FIXME: こちらで案内せず、GUIでのインストール側に合流させる
    */
@@ -121,12 +141,14 @@ export class EngineAndVvppController {
     reloadNeeded: boolean;
     reloadCallback?: () => void; // 再読み込みが必要な場合のコールバック
   }) {
+    const installType = await this.checkVvppEngineInstallType(vvppPath);
+    const confirmation = buildVvppEngineInstallConfirmation(installType);
     const windowManager = getMainWindowManager();
     const result = windowManager.showMessageBoxSync({
       type: "warning",
-      title: "エンジン追加の確認",
-      message: `この操作はコンピュータに損害を与える可能性があります。エンジンの配布元が信頼できない場合は追加しないでください。`,
-      buttons: ["追加", "キャンセル"],
+      title: confirmation.title,
+      message: confirmation.message,
+      buttons: [confirmation.buttonLabel, "キャンセル"],
       noLink: true,
       cancelId: 1,
     });

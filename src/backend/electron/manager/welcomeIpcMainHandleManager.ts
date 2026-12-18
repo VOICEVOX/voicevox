@@ -7,6 +7,7 @@ import { getWelcomeWindowManager } from "./windowManager/welcome";
 import type { WelcomeIpcIHData } from "@/welcome/backend/ipcType";
 import { createLogger } from "@/helpers/log";
 import { assertNonNullable } from "@/type/utility";
+import { buildVvppEngineInstallConfirmation } from "@/domain/vvppEngineInstall";
 
 const log = createLogger("WelcomeIpcMainHandle");
 
@@ -31,12 +32,15 @@ class WelcomeIpcMainHandleManager {
         // ここでメインウィンドウは使えないので、警告ダイアログの処理をここで行う。
         // TODO: getWindowManagerを抽象化して、installVvppEngineWithWarningの中でwindowManager.showMessageBoxを呼べるようにする
         // ウェルカム画面自体をなくすことでも解決できる
+        const installType =
+          await engineAndVvppController.checkVvppEngineInstallType(vvppPath);
+        const confirmationMessage =
+          buildVvppEngineInstallConfirmation(installType);
         const confirmation = windowManager.showMessageBoxSync({
           type: "warning",
-          title: "エンジン追加の確認",
-          message:
-            "この操作はコンピュータに損害を与える可能性があります。エンジンの配布元が信頼できない場合は追加しないでください。",
-          buttons: ["追加", "キャンセル"],
+          title: confirmationMessage.title,
+          message: confirmationMessage.message,
+          buttons: [confirmationMessage.buttonLabel, "キャンセル"],
           noLink: true,
           cancelId: 1,
           defaultId: 1,

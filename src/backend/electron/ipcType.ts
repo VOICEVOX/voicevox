@@ -8,6 +8,7 @@ import type {
   NativeThemeType,
   ToolbarSettingType,
   UrlString,
+  VvppEngineInstallType,
 } from "@/type/preload";
 import type { AltPortInfos } from "@/store/type";
 import type { Result } from "@/type/result";
@@ -194,6 +195,11 @@ export type IpcIHData = {
   SET_NATIVE_THEME: {
     args: [source: NativeThemeType];
     return: void;
+  };
+
+  CHECK_VVPP_ENGINE_INSTALL_TYPE: {
+    args: [path: string];
+    return: Promise<VvppEngineInstallType>;
   };
 
   INSTALL_VVPP_ENGINE: {

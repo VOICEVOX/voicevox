@@ -145,6 +145,18 @@ export class VvppManager {
     return extractedEngineFiles;
   }
 
+  /**
+   * VVPPファイルを展開せずに、engine_manifest.jsonだけを読み取る。
+   */
+  async readManifest(vvppPath: string) {
+    return new VvppFileExtractor({
+      vvppLikeFilePath: vvppPath,
+      // 展開しないため使われない
+      outputDir: this.buildTemporaryEngineDir(this.vvppEngineDir),
+      tmpDir: this.tmpDir,
+    }).readManifestWithoutExtracting();
+  }
+
   private buildTemporaryEngineDir(vvppEngineDir: string): string {
     const nonce = new Date().getTime().toString();
     return path.join(vvppEngineDir, ".tmp", nonce);
