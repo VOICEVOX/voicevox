@@ -40,6 +40,7 @@ import type {
   EngineInfo,
   ConfirmedTips,
   EngineDirValidationResult,
+  VvppEngineInstallType,
   EngineSettings,
   MorphableTargetInfoTable,
   EngineSettingType,
@@ -1937,6 +1938,10 @@ export type EngineStoreTypes = {
 
   REMOVE_ENGINE_DIR: {
     action(payload: { engineDir: string }): Promise<void>;
+  };
+
+  CHECK_VVPP_ENGINE_INSTALL_TYPE: {
+    action: (path: string) => Promise<VvppEngineInstallType>;
   };
 
   INSTALL_VVPP_ENGINE: {

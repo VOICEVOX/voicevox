@@ -281,6 +281,7 @@ import type { SupportedFeatures } from "@/openapi/models/SupportedFeatures";
 import { useEngineIcons } from "@/composables/useEngineIcons";
 import { errorToMessage } from "@/helpers/errorHelper";
 import { ExhaustiveError } from "@/type/utility";
+import { buildVvppEngineInstallConfirmation } from "@/domain/vvppEngineInstall";
 
 type EngineLoaderType = "dir" | "vvpp";
 
@@ -404,11 +405,16 @@ const getEngineDirValidationMessage = (result: EngineDirValidationResult) => {
 };
 
 const addEngine = async () => {
+  // VVPPファイルの場合は、既存エンジンの置き換えかどうかで文面を変える
+  const installType =
+    engineLoaderType.value === "vvpp"
+      ? await store.actions.CHECK_VVPP_ENGINE_INSTALL_TYPE(vvppFilePath.value)
+      : "add";
+  const confirmation = buildVvppEngineInstallConfirmation(installType);
   const result = await store.actions.SHOW_WARNING_DIALOG({
-    title: "エンジンを追加しますか？",
-    message:
-      "この操作はコンピュータに損害を与える可能性があります。エンジンの配布元が信頼できない場合は追加しないでください。",
-    actionName: "追加する",
+    title: `エンジンを${confirmation.verb}しますか？`,
+    message: confirmation.message,
+    actionName: `${confirmation.verb}する`,
   });
   if (result === "OK") {
     if (engineLoaderType.value === "dir") {
@@ -430,12 +436,12 @@ const addEngine = async () => {
         );
 
         void requireReload(
-          "エンジンを追加しました。反映には再読み込みが必要です。",
+          `エンジンを${confirmation.verb}しました。反映には再読み込みが必要です。`,
         );
       } catch (e) {
         console.error(e);
         void store.actions.SHOW_ALERT_DIALOG({
-          title: "エンジンの追加に失敗しました",
+          title: `エンジンの${confirmation.verb}に失敗しました`,
           message: errorToMessage(e),
         });
       }

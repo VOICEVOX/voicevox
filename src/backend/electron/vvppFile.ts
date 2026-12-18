@@ -42,8 +42,7 @@ export class VvppFileExtractor {
 
   async extract(): Promise<ExtractedEngineFiles> {
     log.info("Extracting vvpp to", this.outputDir);
-    const archiveFileParts = await this.getArchiveFileParts();
-    const manifest = await this.extractOrCleanup(archiveFileParts);
+    const manifest = await this.extractOrCleanup();
     return new ExtractedEngineFiles({
       manifest,
       engineDir: this.outputDir,
@@ -99,11 +98,27 @@ export class VvppFileExtractor {
     return parseInt(match[1]);
   }
 
-  private async extractOrCleanup(
-    archiveFileParts: string[],
-  ): Promise<MinimumEngineManifestType> {
+  /**
+   * VVPPファイルを展開せずに、engine_manifest.jsonだけを読み取る。
+   * インストール前の確認（追加か置き換えか）などに使う。
+   */
+  async readManifestWithoutExtracting(): Promise<MinimumEngineManifestType> {
+    return this.withArchiveFile(async (archiveFile) => {
+      const format = await this.detectFileFormat(archiveFile);
+      const stdout = await this.spawnSevenZipToStdout([
+        "e",
+        "-so",
+        archiveFile,
+        "-t" + format,
+        "engine_manifest.json",
+      ]);
+      return minimumEngineManifestSchema.parse(JSON.parse(stdout));
+    });
+  }
+
+  private async extractOrCleanup(): Promise<MinimumEngineManifestType> {
     try {
-      return await this.extractAndReadManifest(archiveFileParts);
+      return await this.extractAndReadManifest();
     } catch (e) {
       log.info("Failed to extract vvpp");
       await this.cleanupOutputDir();
@@ -111,20 +126,25 @@ export class VvppFileExtractor {
     }
   }
 
-  private async extractAndReadManifest(
-    archiveFileParts: string[],
-  ): Promise<MinimumEngineManifestType> {
-    if (archiveFileParts.length > 1) {
-      await this.concatenateAndUnarchive(archiveFileParts);
-    } else {
-      log.info("Single file, not concatenating");
-      await this.unarchive(archiveFileParts[0]);
-    }
-
-    return await this.readManifest();
+  private async extractAndReadManifest(): Promise<MinimumEngineManifestType> {
+    return this.withArchiveFile(async (archiveFile) => {
+      await this.unarchive(archiveFile);
+      return await this.readManifest();
+    });
   }
 
-  private async concatenateAndUnarchive(archiveFileParts: string[]) {
+  /**
+   * 分割されたVVPPファイルを連結した一時ファイル、または単一のVVPPファイルに対して処理を行う。
+   */
+  private async withArchiveFile<T>(
+    fn: (archiveFile: string) => Promise<T>,
+  ): Promise<T> {
+    const archiveFileParts = await this.getArchiveFileParts();
+    if (archiveFileParts.length <= 1) {
+      log.info("Single file, not concatenating");
+      return fn(archiveFileParts[0]);
+    }
+
     // -siオプションでの7z解凍はサポートされていないため、
     // ファイルを連結した一次ファイルを作成し、それを7zで解凍する。
     const tmpConcatenatedFile = this.buildTmpConcatenatedFilePath();
@@ -132,7 +152,7 @@ export class VvppFileExtractor {
 
     try {
       await this.concatenateVvppFiles(archiveFileParts, tmpConcatenatedFile);
-      await this.unarchive(tmpConcatenatedFile);
+      return await fn(tmpConcatenatedFile);
     } finally {
       log.info("Removing temporary file", tmpConcatenatedFile);
       await fs.promises.rm(tmpConcatenatedFile);
@@ -258,6 +278,44 @@ export class VvppFileExtractor {
     child.on("error", reject);
 
     await promise;
+  }
+
+  /** 7zを実行し、標準出力を文字列として返す */
+  private async spawnSevenZipToStdout(args: string[]): Promise<string> {
+    const sevenZipPath = this.getSevenZipPath();
+    log.info("Spawning 7z:", sevenZipPath, args.join(" "));
+
+    // manifestが想定より大きい場合は、不正なファイルとして扱う
+    const maxStdoutBytes = 1024 * 1024;
+    const { promise, resolve, reject } = Promise.withResolvers<string>();
+    const child = spawn(sevenZipPath, args, {
+      stdio: ["pipe", "pipe", "pipe"],
+    });
+
+    const chunks: Buffer[] = [];
+    let totalBytes = 0;
+    child.stdout?.on("data", (data: Buffer) => {
+      totalBytes += data.length;
+      if (totalBytes > maxStdoutBytes) {
+        child.kill();
+        reject(new Error("engine_manifest.json is too large"));
+        return;
+      }
+      chunks.push(data);
+    });
+    child.stderr?.on("data", (data: Buffer) => {
+      log.error(`7z STDERR: ${data.toString("utf-8")}`);
+    });
+    child.on("exit", (code) => {
+      if (code === 0) {
+        resolve(Buffer.concat(chunks).toString("utf-8"));
+      } else {
+        reject(new Error(`7z exited with code ${code}`));
+      }
+    });
+    child.on("error", reject);
+
+    return promise;
   }
 
   private handleStdout(data: Buffer) {

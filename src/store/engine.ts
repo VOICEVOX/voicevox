@@ -407,6 +407,12 @@ export const engineStore = createPartialStore<EngineStoreTypes>({
     },
   },
 
+  CHECK_VVPP_ENGINE_INSTALL_TYPE: {
+    action: async (_, path) => {
+      return window.backend.checkVvppEngineInstallType(path);
+    },
+  },
+
   INSTALL_VVPP_ENGINE: {
     action: async (_, path) => {
       return window.backend.installVvppEngine(path);

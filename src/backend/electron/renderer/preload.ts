@@ -231,6 +231,12 @@ const api: Sandbox = {
     await ipcRendererInvokeProxy.SET_ENGINE_SETTING(engineId, engineSetting);
   },
 
+  checkVvppEngineInstallType: async (filePath) => {
+    return await ipcRendererInvokeProxy.CHECK_VVPP_ENGINE_INSTALL_TYPE(
+      filePath,
+    );
+  },
+
   installVvppEngine: async (filePath) => {
     return await ipcRendererInvokeProxy.INSTALL_VVPP_ENGINE(filePath);
   },

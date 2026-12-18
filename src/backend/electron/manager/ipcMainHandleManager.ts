@@ -335,6 +335,10 @@ class IpcMainHandleManager {
         nativeTheme.themeSource = source;
       },
 
+      CHECK_VVPP_ENGINE_INSTALL_TYPE: async (_, path: string) => {
+        return engineAndVvppController.checkVvppEngineInstallType(path);
+      },
+
       INSTALL_VVPP_ENGINE: async (_, path: string) => {
         await engineAndVvppController.installVvppEngine({
           vvppPath: path,

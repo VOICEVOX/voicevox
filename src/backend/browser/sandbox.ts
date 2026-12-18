@@ -194,6 +194,11 @@ export const api: Sandbox = {
     await this.setSetting("engineSettings", engineSettings);
     return;
   },
+  checkVvppEngineInstallType(/* path: string */) {
+    throw new Error(
+      `Not supported on Browser version: checkVvppEngineInstallType`,
+    );
+  },
   installVvppEngine(/* path: string */) {
     throw new Error(`Not supported on Browser version: installVvppEngine`);
   },
