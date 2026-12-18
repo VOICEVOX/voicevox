@@ -10,7 +10,11 @@ import type { RuntimeTarget } from "@/domain/defaultEngine/latestDefaultEngine";
  * invoke, handle
  */
 export type WelcomeIpcIHData = {
-  INSTALL_ENGINE: {
+  INSTALL_ENGINE_FROM_LOCAL_VVPP: {
+    args: [obj: { engineId: EngineId }];
+    return: boolean;
+  };
+  DOWNLOAD_AND_INSTALL_ENGINE: {
     args: [
       obj: {
         engineId: EngineId;
@@ -69,7 +73,7 @@ export type WelcomeIpcIHData = {
  * send, on
  */
 export type WelcomeIpcSOData = {
-  UPDATE_ENGINE_DOWNLOAD_PROGRESS: {
+  UPDATE_ENGINE_INSTALL_PROGRESS: {
     args: [
       obj: {
         engineId: EngineId;

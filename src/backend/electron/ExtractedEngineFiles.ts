@@ -6,6 +6,7 @@ import type { MinimumEngineManifestType } from "@/type/preload";
  * VVPPインストール直前に展開されたエンジンファイル群。
  * 実態はディレクトリ。
  */
+// TODO: cleanupをSymbol.asyncDisposeにして、自動的にcleanupされるようにする
 export class ExtractedEngineFiles {
   private manifest: MinimumEngineManifestType;
   private extractedEngineDir: string;
