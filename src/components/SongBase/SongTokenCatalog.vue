@@ -89,7 +89,13 @@ const spaceNames = [
   "space-16",
   "space-24",
 ];
-const radiusNames = ["radius-6", "radius-8", "radius-12", "radius-full"];
+const radiusNames = [
+  "radius-6",
+  "radius-8",
+  "radius-12",
+  "radius-16",
+  "radius-full",
+];
 const fontSizeNames = [
   "font-size-caption",
   "font-size-body",

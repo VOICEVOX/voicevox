@@ -46,6 +46,53 @@
   color: var(--scheme-color-on-surface);
 }
 
+@mixin menu-surface {
+  @include popup-surface;
+  display: flex;
+  flex-direction: column;
+  max-width: min(320px, var(--reka-dropdown-menu-content-available-width));
+  border-radius: song-vars.$radius-16;
+  box-shadow: song-vars.$shadow-popup;
+  overflow: hidden;
+
+  .items {
+    padding: song-vars.$space-8;
+  }
+}
+
+@mixin menu-item {
+  display: flex;
+  align-items: center;
+  gap: song-vars.$space-12;
+  min-height: 40px;
+  padding: 0 song-vars.$space-8;
+  border-radius: song-vars.$radius-8;
+  font-size: song-vars.$font-size-control;
+  outline: none;
+  cursor: pointer;
+  user-select: none;
+  @include disabled;
+
+  &.selected {
+    background-color: var(--scheme-color-song-control-selected);
+  }
+
+  // 選択状態の背景色を上書きしないよう、ハイライトを背景画像として重ねる
+  &[data-highlighted] {
+    background-image: linear-gradient(
+      var(--scheme-color-song-control-hovered),
+      var(--scheme-color-song-control-hovered)
+    );
+  }
+
+  .label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
 // 値が変わっても桁の位置がずれないよう、数字の幅をそろえる
 @mixin value-text {
   color: var(--scheme-color-on-surface);
