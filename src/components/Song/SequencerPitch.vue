@@ -13,7 +13,11 @@ import { frequencyToNoteNumber, secondToTick } from "@/song/music";
 import {
   UNVOICED_PHONEMES,
   VALUE_INDICATING_NO_DATA,
+  adjustPhonemeTimings,
+  applyPhonemeTimingEdit,
   convertToFramePhonemes,
+  toPhonemes,
+  toPhonemeTimings,
 } from "@/song/domain";
 import { noteNumberToBaseY, tickToBaseX } from "@/song/viewHelper";
 import { Color } from "@/song/graphics/lineStrip";
@@ -47,6 +51,9 @@ const tempos = computed(() => store.state.tempos);
 const pitchEditData = computed(() => {
   return store.getters.SELECTED_TRACK.pitchEditData;
 });
+const phonemeTimingEditData = computed(() => {
+  return store.getters.SELECTED_TRACK.phonemeTimingEditData;
+});
 const previewPitchEdit = computed(() => props.previewPitchEdit);
 const selectedTrackId = computed(() => store.getters.SELECTED_TRACK_ID);
 const editorFrameRate = computed(() => store.state.editorFrameRate);
@@ -73,10 +80,23 @@ const singingGuidesInSelectedTrack = computed(() => {
       phrase.singingPitchKey,
     );
 
+    // NOTE: ピッチは編集後の音素タイミングで生成されるので、音素列にも編集を適用する
+    const phonemeTimings = toPhonemeTimings(phraseQuery.phonemes);
+    applyPhonemeTimingEdit(
+      phonemeTimings,
+      phonemeTimingEditData.value,
+      phraseQuery.frameRate,
+    );
+    adjustPhonemeTimings(
+      phonemeTimings,
+      phrase.minNonPauseStartFrame,
+      phrase.maxNonPauseEndFrame,
+    );
+
     singingGuides.push({
       startTime: phrase.startTime,
       frameRate: phraseQuery.frameRate,
-      phonemes: phraseQuery.phonemes,
+      phonemes: toPhonemes(phonemeTimings),
       f0: phraseSingingPitch,
     });
   }
