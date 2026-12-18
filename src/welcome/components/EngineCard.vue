@@ -61,7 +61,7 @@
               store.setSelectedRuntimeTarget(props.engineId, $event)
             "
           />
-          <div v-if="downloadButton" class="engine-actions">
+          <div class="engine-actions">
             <BaseButton
               v-bind="downloadButton"
               :disabled="disableInstallButton"
@@ -119,7 +119,7 @@ import { useStore } from "../store";
 import EngineRuntimeTargetSelect from "./EngineRuntimeTargetSelect.vue";
 import BaseButton from "@/components/Base/BaseButton.vue";
 import { sizeToHumanReadable } from "@/helpers/sizeHelper";
-import { assertNonNullable } from "@/type/utility";
+import { assertNonNullable, UnreachableError } from "@/type/utility";
 import type { EngineId } from "@/type/preload";
 import { showErrorDialog } from "@/components/Dialog/Dialog";
 
@@ -148,8 +148,13 @@ watch(
         ? latestInfo.value.selectedRuntimeTarget
         : undefined,
   ],
-  () => {
-    hasJustCompletedInstallation.value = false;
+  ([installType, target], [previousInstallType, previousTarget]) => {
+    if (
+      installType !== previousInstallType ||
+      (previousTarget != undefined && target !== previousTarget)
+    ) {
+      hasJustCompletedInstallation.value = false;
+    }
   },
 );
 
@@ -161,7 +166,7 @@ const disableInstallButton = computed(
 
 const installationAction = computed(() => {
   const latest = latestInfo.value;
-  if (latest.type !== "fetched") return undefined;
+  if (latest.type !== "fetched") return latest;
 
   const selected = latest.info.availableRuntimeTargets.find(
     (info) => info.target === latest.selectedRuntimeTarget,
@@ -184,9 +189,9 @@ const installationAction = computed(() => {
 });
 
 const engineMetaMessage = computed(() => {
-  if (latestInfo.value.type === "loading") return "最新情報を取得中...";
   const action = installationAction.value;
-  if (action == undefined) {
+  if (action.type === "loading") return "最新情報を取得中...";
+  if (action.type === "fetchError") {
     const { currentInfo } = engineState.value;
     return currentInfo.status === "notInstalled"
       ? "このエンジンは未インストールです。"
@@ -207,7 +212,9 @@ const engineMetaMessage = computed(() => {
 
 const downloadButton = computed(() => {
   const action = installationAction.value;
-  if (action == undefined) return undefined;
+  if (action.type === "loading" || action.type === "fetchError") {
+    throw new UnreachableError();
+  }
   const size = sizeToHumanReadable(
     action.packageInfo.files.reduce((sum, file) => sum + file.size, 0),
   );

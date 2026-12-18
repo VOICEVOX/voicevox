@@ -31,7 +31,7 @@ class WelcomeIpcMainHandleManager {
         // ここでメインウィンドウは使えないので、警告ダイアログの処理をここで行う。
         // TODO: getWindowManagerを抽象化して、installVvppEngineWithWarningの中でwindowManager.showMessageBoxを呼べるようにする
         // ウェルカム画面自体をなくすことでも解決できる
-        const confirmation = await windowManager.showMessageBox({
+        const confirmation = windowManager.showMessageBoxSync({
           type: "warning",
           title: "エンジン追加の確認",
           message:
@@ -41,7 +41,7 @@ class WelcomeIpcMainHandleManager {
           cancelId: 1,
           defaultId: 1,
         });
-        if (confirmation.response !== 0) return false;
+        if (confirmation !== 0) return false;
 
         await engineAndVvppController.installVvppEngine({
           vvppPath,
