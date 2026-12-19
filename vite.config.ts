@@ -96,7 +96,7 @@ export default defineConfig((options) => {
       outDir: path.join(import.meta.dirname, "dist"),
       chunkSizeWarningLimit: 10000,
       sourcemap,
-      rollupOptions: {
+      rolldownOptions: {
         input: {
           main: path.join(import.meta.dirname, "src/index.html"),
           welcome: path.join(import.meta.dirname, "src/welcome/index.html"),
@@ -246,7 +246,6 @@ export default defineConfig((options) => {
               ui: false,
             },
             isolate: false,
-            setupFiles: ["./.storybook/vitest.setup.ts"],
             dir: path.join(import.meta.dirname, "src"),
           },
         },
@@ -316,7 +315,7 @@ const electronPreloadOptions = (
         outDir: path.join(import.meta.dirname, "dist"),
         sourcemap: options.sourcemap,
         target: options.electronTargetVersion?.node,
-        rollupOptions: {
+        rolldownOptions: {
           input: {
             [name]: path.join(import.meta.dirname, entry),
           },

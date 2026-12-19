@@ -12,18 +12,20 @@
  * Do not edit the class manually.
  */
 
-import { exists, mapValues } from '../runtime';
+import { mapValues } from '../runtime';
 import type { SpeakerStyle } from './SpeakerStyle';
 import {
     SpeakerStyleFromJSON,
     SpeakerStyleFromJSONTyped,
     SpeakerStyleToJSON,
+    SpeakerStyleToJSONTyped,
 } from './SpeakerStyle';
 import type { SpeakerSupportedFeatures } from './SpeakerSupportedFeatures';
 import {
     SpeakerSupportedFeaturesFromJSON,
     SpeakerSupportedFeaturesFromJSONTyped,
     SpeakerSupportedFeaturesToJSON,
+    SpeakerSupportedFeaturesToJSONTyped,
 } from './SpeakerSupportedFeatures';
 
 /**
@@ -34,32 +36,22 @@ import {
 export interface Speaker {
     /**
      * 名前
-     * @type {string}
-     * @memberof Speaker
      */
     name: string;
     /**
      * キャラクターのUUID
-     * @type {string}
-     * @memberof Speaker
      */
     speakerUuid: string;
     /**
      * スタイルの一覧
-     * @type {Array<SpeakerStyle>}
-     * @memberof Speaker
      */
     styles: Array<SpeakerStyle>;
     /**
      * キャラクターのバージョン
-     * @type {string}
-     * @memberof Speaker
      */
     version: string;
     /**
      * キャラクターの対応機能
-     * @type {SpeakerSupportedFeatures}
-     * @memberof Speaker
      */
     supportedFeatures?: SpeakerSupportedFeatures;
 }
@@ -67,14 +59,12 @@ export interface Speaker {
 /**
  * Check if a given object implements the Speaker interface.
  */
-export function instanceOfSpeaker(value: object): boolean {
-    let isInstance = true;
-    isInstance = isInstance && "name" in value;
-    isInstance = isInstance && "speakerUuid" in value;
-    isInstance = isInstance && "styles" in value;
-    isInstance = isInstance && "version" in value;
-
-    return isInstance;
+export function instanceOfSpeaker(value: object): value is Speaker {
+    if (!('name' in value) || value['name'] === undefined) return false;
+    if ((!('speakerUuid' in (value as Record<string, any>)) && !('speaker_uuid' in (value as Record<string, any>))) || ((value as Record<string, any>)['speakerUuid'] === undefined && (value as Record<string, any>)['speaker_uuid'] === undefined)) return false;
+    if (!('styles' in value) || value['styles'] === undefined) return false;
+    if (!('version' in value) || value['version'] === undefined) return false;
+    return true;
 }
 
 export function SpeakerFromJSON(json: any): Speaker {
@@ -82,7 +72,7 @@ export function SpeakerFromJSON(json: any): Speaker {
 }
 
 export function SpeakerFromJSONTyped(json: any, ignoreDiscriminator: boolean): Speaker {
-    if ((json === undefined) || (json === null)) {
+    if (json == null) {
         return json;
     }
     return {
@@ -91,24 +81,26 @@ export function SpeakerFromJSONTyped(json: any, ignoreDiscriminator: boolean): S
         'speakerUuid': json['speaker_uuid'],
         'styles': ((json['styles'] as Array<any>).map(SpeakerStyleFromJSON)),
         'version': json['version'],
-        'supportedFeatures': !exists(json, 'supported_features') ? undefined : SpeakerSupportedFeaturesFromJSON(json['supported_features']),
+        'supportedFeatures': json['supported_features'] == null ? undefined : SpeakerSupportedFeaturesFromJSON(json['supported_features']),
     };
 }
 
-export function SpeakerToJSON(value?: Speaker | null): any {
-    if (value === undefined) {
-        return undefined;
+export function SpeakerToJSON(json: any): Speaker {
+    return SpeakerToJSONTyped(json, false);
+}
+
+export function SpeakerToJSONTyped(value?: Speaker | null, ignoreDiscriminator: boolean = false): any {
+    if (value == null) {
+        return value;
     }
-    if (value === null) {
-        return null;
-    }
+
     return {
         
-        'name': value.name,
-        'speaker_uuid': value.speakerUuid,
-        'styles': ((value.styles as Array<any>).map(SpeakerStyleToJSON)),
-        'version': value.version,
-        'supported_features': SpeakerSupportedFeaturesToJSON(value.supportedFeatures),
+        'name': value['name'],
+        'speaker_uuid': value['speakerUuid'],
+        'styles': ((value['styles'] as Array<any>).map(SpeakerStyleToJSON)),
+        'version': value['version'],
+        'supported_features': SpeakerSupportedFeaturesToJSON(value['supportedFeatures']),
     };
 }
 

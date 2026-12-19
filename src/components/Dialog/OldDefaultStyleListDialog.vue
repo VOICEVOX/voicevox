@@ -81,8 +81,7 @@
                       selectedStyles[speaker.metas.speakerUuid]
                         ? selectedStyles[speaker.metas.speakerUuid].styleName
                         : DEFAULT_STYLE_NAME
-                    }}</span
-                    ><span class="text-caption"
+                    }}</span><span class="text-caption"
                       >全{{
                         characterInfosMap[speaker.metas.speakerUuid].metas
                           .styles.length
