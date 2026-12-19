@@ -51,7 +51,10 @@
             }"
           ></div>
         </div>
-        <!-- シーケンサ -->
+        <!--
+          TODO: ソングエディタ全体のキーボード操作とフォーカス管理を見直す。
+          現状は既存のTabキーによる移動順を維持するため、暫定的にtabindex="-1" としている。
+        -->
         <div
           ref="sequencerBody"
           class="sequencer-body"
@@ -61,6 +64,8 @@
             [cursorClass]: true,
           }"
           aria-label="シーケンサ"
+          tabindex="-1"
+          @keydown.self="handleNoteKeydown"
           @pointerdown="onPointerDown"
           @pointerenter="onPointerEnter"
           @pointerleave="onPointerLeave"
@@ -725,12 +730,22 @@ const onLyricInput = (event: Event) => {
   });
 };
 
+const focusSequencer = () => {
+  const el = sequencerBody.value;
+  assertNonNullable(el);
+  el.focus({ preventScroll: true });
+};
+
 const onLyricInputKeydown = (event: KeyboardEvent) => {
   stateMachineProcess({
     type: "keyboardEvent",
     targetArea: "LyricInput",
     keyboardEvent: event,
   });
+
+  if (state.editingLyricNoteId == undefined) {
+    void nextTick(focusSequencer);
+  }
 };
 
 const onLyricInputBlur = () => {
@@ -799,10 +814,6 @@ const handleNotesArrowRight = () => {
     const position = note.position + snapTicks.value;
     editedNotes.push({ ...note, position });
   }
-  if (editedNotes.length === 0) {
-    // TODO: 例外処理は`UPDATE_NOTES`内に移す？
-    return;
-  }
   void store.actions.COMMAND_UPDATE_NOTES({
     notes: editedNotes,
     trackId: selectedTrackId.value,
@@ -815,10 +826,7 @@ const handleNotesArrowLeft = () => {
     const position = note.position - snapTicks.value;
     editedNotes.push({ ...note, position });
   }
-  if (
-    editedNotes.length === 0 ||
-    editedNotes.some((note) => note.position < 0)
-  ) {
+  if (editedNotes.some((note) => note.position < 0)) {
     return;
   }
   void store.actions.COMMAND_UPDATE_NOTES({
@@ -827,25 +835,40 @@ const handleNotesArrowLeft = () => {
   });
 };
 
+const selectAllNotes = async () => {
+  await store.actions.SELECT_ALL_NOTES_IN_TRACK({
+    trackId: selectedTrackId.value,
+  });
+  focusSequencer();
+};
+
+const pasteNotes = async () => {
+  await store.actions.COMMAND_PASTE_NOTES_FROM_CLIPBOARD();
+  focusSequencer();
+};
+
 const handleNotesBackspaceOrDelete = () => {
-  if (selectedNoteIds.value.size === 0) {
-    // TODO: 例外処理は`COMMAND_REMOVE_SELECTED_NOTES`内に移す？
-    return;
-  }
   void store.actions.COMMAND_REMOVE_SELECTED_NOTES();
 };
 
-const handleKeydown = (event: KeyboardEvent) => {
+const handleDocumentKeyboardEvent = (event: KeyboardEvent) => {
   stateMachineProcess({
     type: "keyboardEvent",
     targetArea: "Document",
     keyboardEvent: event,
   });
+};
 
-  // プレビュー中の操作は想定外の挙動をしそうなので防止
-  if (nowPreviewing.value) {
+const handleNoteKeydown = (event: KeyboardEvent) => {
+  if (nowPreviewing.value || !isNoteSelected.value) {
     return;
   }
+
+  // ノートを移動するときにシーケンサーもスクロールするのを防ぐ
+  if (event.key.startsWith("Arrow")) {
+    event.preventDefault();
+  }
+
   switch (event.key) {
     case "ArrowUp":
       handleNotesArrowUp();
@@ -869,14 +892,6 @@ const handleKeydown = (event: KeyboardEvent) => {
       void store.actions.DESELECT_ALL_NOTES();
       break;
   }
-};
-
-const handleKeyUp = (event: KeyboardEvent) => {
-  stateMachineProcess({
-    type: "keyboardEvent",
-    targetArea: "Document",
-    keyboardEvent: event,
-  });
 };
 
 // X軸ズーム
@@ -1045,16 +1060,16 @@ onActivated(() => {
 
 // リスナー登録
 onActivated(() => {
-  document.addEventListener("keydown", handleKeydown);
-  document.addEventListener("keyup", handleKeyUp);
+  document.addEventListener("keydown", handleDocumentKeyboardEvent);
+  document.addEventListener("keyup", handleDocumentKeyboardEvent);
   window.addEventListener("pointermove", onPointerMove);
   window.addEventListener("pointerup", onPointerUp);
 });
 
 // リスナー解除
 onDeactivated(() => {
-  document.removeEventListener("keydown", handleKeydown);
-  document.removeEventListener("keyup", handleKeyUp);
+  document.removeEventListener("keydown", handleDocumentKeyboardEvent);
+  document.removeEventListener("keyup", handleDocumentKeyboardEvent);
   window.removeEventListener("pointermove", onPointerMove);
   window.removeEventListener("pointerup", onPointerUp);
 });
@@ -1098,7 +1113,7 @@ registerHotkeyWithCleanup({
     if (nowPreviewing.value) {
       return;
     }
-    void store.actions.COMMAND_PASTE_NOTES_FROM_CLIPBOARD();
+    void pasteNotes();
   },
 });
 
@@ -1109,9 +1124,7 @@ registerHotkeyWithCleanup({
     if (nowPreviewing.value) {
       return;
     }
-    void store.actions.SELECT_ALL_NOTES_IN_TRACK({
-      trackId: selectedTrackId.value,
-    });
+    void selectAllNotes();
   },
 });
 
@@ -1198,7 +1211,7 @@ const contextMenuData = computed<ContextMenuItemData[]>(() => {
       label: "貼り付け",
       onClick: () => {
         contextMenu.value?.hide();
-        void store.actions.COMMAND_PASTE_NOTES_FROM_CLIPBOARD();
+        void pasteNotes();
       },
       disableWhenUiLocked: true,
     },
@@ -1208,9 +1221,7 @@ const contextMenuData = computed<ContextMenuItemData[]>(() => {
       label: "すべて選択",
       onClick: () => {
         contextMenu.value?.hide();
-        void store.actions.SELECT_ALL_NOTES_IN_TRACK({
-          trackId: selectedTrackId.value,
-        });
+        void selectAllNotes();
       },
       disableWhenUiLocked: true,
     },
@@ -1318,6 +1329,8 @@ const contextMenuData = computed<ContextMenuItemData[]>(() => {
   backface-visibility: hidden;
   overflow: auto;
   position: relative;
+  // フォーカス管理を見直すまでは従来の見た目を維持する
+  outline: none;
   touch-action: none;
 
   // スクロールバー上のカーソルが要素のものになってしまうためデフォルトカーソルにする
