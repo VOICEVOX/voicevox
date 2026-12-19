@@ -318,7 +318,9 @@ export const migrateProjectFileObject = async (
   if (semver.satisfies(projectAppVersion, "<0.27.0", semverSatisfiesOptions)) {
     // テンション編集値の追加
     for (const trackId in projectData.song.tracks) {
-      projectData.song.tracks[trackId].tensionEditData = [];
+      if (projectData.song.tracks[trackId].tensionEditData == undefined) {
+        projectData.song.tracks[trackId].tensionEditData = [];
+      }
     }
   }
 
