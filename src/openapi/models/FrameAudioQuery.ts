@@ -39,17 +39,17 @@ export interface FrameAudioQuery {
      */
     volume: Array<number>;
     /**
-     * フレームごとのテンション。省略時は全フレームを 0.0 とする。
-     * @type {Array<number>}
-     * @memberof FrameAudioQuery
-     */
-    tension?: Array<number>;
-    /**
      * 音素のリスト
      * @type {Array<FramePhoneme>}
      * @memberof FrameAudioQuery
      */
     phonemes: Array<FramePhoneme>;
+    /**
+     * フレームごとのテンション。省略時は全フレームを 0.0 とする。
+     * @type {Array<number>}
+     * @memberof FrameAudioQuery
+     */
+    tension?: Array<number>;
     /**
      * 全体の音量
      * @type {number}
@@ -97,8 +97,8 @@ export function FrameAudioQueryFromJSONTyped(json: any, ignoreDiscriminator: boo
         
         'f0': json['f0'],
         'volume': json['volume'],
-        'tension': !exists(json, 'tension') ? undefined : json['tension'],
         'phonemes': ((json['phonemes'] as Array<any>).map(FramePhonemeFromJSON)),
+        'tension': !exists(json, 'tension') ? undefined : json['tension'],
         'volumeScale': json['volumeScale'],
         'outputSamplingRate': json['outputSamplingRate'],
         'outputStereo': json['outputStereo'],
@@ -116,8 +116,8 @@ export function FrameAudioQueryToJSON(value?: FrameAudioQuery | null): any {
         
         'f0': value.f0,
         'volume': value.volume,
-        'tension': value.tension,
         'phonemes': ((value.phonemes as Array<any>).map(FramePhonemeToJSON)),
+        'tension': value.tension,
         'volumeScale': value.volumeScale,
         'outputSamplingRate': value.outputSamplingRate,
         'outputStereo': value.outputStereo,

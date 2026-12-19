@@ -381,6 +381,8 @@ const getFeatureName = (name: keyof SupportedFeatures) => {
       interrogativeUpspeak: "疑問文の自動調整",
       synthesisMorphing: "2種類のスタイルでモーフィングした音声を合成",
       sing: "歌唱音声合成",
+      singPhonemeSeed: "歌唱の音素ごとの乱数シード",
+      singTension: "歌唱のフレームごとのテンション",
       manageLibrary: "音声ライブラリのインストール・アンインストール",
       returnResourceUrl: "キャラクター情報のリソースをURLで返送",
       applyKatakanaEnglish: "未知の英単語をカタカナ読みに変換",
