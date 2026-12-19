@@ -31,6 +31,7 @@ import type {
   Singer,
   SingingTeacher,
   Tempo,
+  TensionEditValue,
   Track,
 } from "@/domain/project/type";
 
@@ -49,17 +50,20 @@ export class SongTrackRendererTestUtility {
   private readonly tempos: Tempo[];
   private readonly engineId: EngineId;
   private readonly frameRate: number;
+  private readonly isTensionSupported: boolean;
 
   constructor(constants: {
     tpqn: number;
     tempos: Tempo[];
     engineId: EngineId;
     frameRate: number;
+    isTensionSupported: boolean;
   }) {
     this.tpqn = constants.tpqn;
     this.tempos = constants.tempos;
     this.engineId = constants.engineId;
     this.frameRate = constants.frameRate;
+    this.isTensionSupported = constants.isTensionSupported;
   }
 
   /**
@@ -93,7 +97,12 @@ export class SongTrackRendererTestUtility {
             speaker: 0,
             score: { notes: args.notes },
           });
-          return { ...query, frameRate: this.frameRate };
+          return {
+            ...query,
+            // テンションに対応していないエンジンは、tensionの無いクエリを返す
+            tension: this.isTensionSupported ? query.tension : undefined,
+            frameRate: this.frameRate,
+          };
         },
         fetchSingFrameF0: async (args) => {
           onEngineSongApiCall?.({
@@ -141,13 +150,18 @@ export class SongTrackRendererTestUtility {
   /**
    * テスト用のスナップショットオブジェクトを生成する。
    *
-   * @param trackEntries トラックIDとトラック情報（シンガー、ノーツ）のエントリー配列。
+   * @param trackEntries トラックIDとトラック情報（シンガー、ノーツ、テンションの編集データ）のエントリー配列。
    * @returns スナップショットオブジェクト。
    */
   createSnapshotObject(
     trackEntries: [
       TrackId,
-      { singer?: Singer; singingTeacher?: SingingTeacher; notes: Note[] },
+      {
+        singer?: Singer;
+        singingTeacher?: SingingTeacher;
+        notes: Note[];
+        tensionEditData?: TensionEditValue[];
+      },
     ][],
   ): SnapshotForRender {
     const tracks = new Map<TrackId, Track>();
@@ -171,6 +185,9 @@ export class SongTrackRendererTestUtility {
       tracks,
       trackOverlappingNoteIds,
       engineFrameRates: new Map([[this.engineId, this.frameRate]]),
+      engineTensionSupports: new Map([
+        [this.engineId, this.isTensionSupported],
+      ]),
       editorFrameRate: this.frameRate,
       defaultLyricMode: "doremi",
     };

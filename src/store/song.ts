@@ -2383,6 +2383,14 @@ export const songStore = createPartialStore<SongStoreTypes>({
               ],
             ),
           ),
+          engineTensionSupports: new Map(
+            Object.entries(state.engineManifests).map(
+              ([engineId, engineManifest]) => [
+                engineId as EngineId,
+                engineManifest.supportedFeatures.singTension === true,
+              ],
+            ),
+          ),
           editorFrameRate: state.editorFrameRate,
           defaultLyricMode: state.defaultLyricMode,
         } as const;

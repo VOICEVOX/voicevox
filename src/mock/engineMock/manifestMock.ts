@@ -30,6 +30,7 @@ export function getEngineManifestMock() {
       interrogativeUpspeak: true,
       synthesisMorphing: false,
       sing: true,
+      singTension: true,
       manageLibrary: false,
       returnResourceUrl: true,
     },

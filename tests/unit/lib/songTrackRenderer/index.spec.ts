@@ -17,6 +17,7 @@ const constants = {
   singingTeacherStyleId: StyleId(0),
   singerStyleId: StyleId(0),
   frameRate: 93.75,
+  isTensionSupported: true,
 };
 
 const utility = new SongTrackRendererTestUtility(constants);
@@ -480,6 +481,52 @@ describe("SongTrackRenderer", { timeout: 10000 }, () => {
       ...errorEventSequence,
       ...normalEventSequence,
     ]);
+  });
+
+  test("エンジンがテンションに対応していない場合、テンションの編集を反映せずにレンダリングされる", async () => {
+    const utility = new SongTrackRendererTestUtility({
+      ...constants,
+      isTensionSupported: false,
+    });
+    const trackId = TrackId(uuid4());
+    const track = {
+      singer: {
+        engineId: constants.engineId,
+        styleId: constants.singerStyleId,
+      },
+      singingTeacher: {
+        styleId: constants.singingTeacherStyleId,
+      },
+      notes: utility.createTestNotes(0),
+    };
+
+    const songTrackRenderer = utility.createSongTrackRendererUsingMock({
+      playheadPositionGetter: () => 0,
+    });
+
+    const uneditedResultInfo = await utility.toRenderingResultInfo(
+      await songTrackRenderer.render(
+        utility.createSnapshotObject([[trackId, track]]),
+      ),
+    );
+    const editedResultInfo = await utility.toRenderingResultInfo(
+      await songTrackRenderer.render(
+        utility.createSnapshotObject([
+          [
+            trackId,
+            { ...track, tensionEditData: new Array<number>(1000).fill(1) },
+          ],
+        ]),
+      ),
+    );
+
+    if (editedResultInfo.type !== "complete") {
+      throw new Error("Rendering was interrupted.");
+    }
+    const phraseInfos = [...editedResultInfo.phraseInfos.values()];
+    expect(phraseInfos.length).toEqual(1);
+    expect(phraseInfos[0].singingVoiceHash).toBeDefined();
+    expect(editedResultInfo).toEqual(uneditedResultInfo);
   });
 
   test("トラックにシンガーまたは歌い方が割り当てられていない場合、そのトラックのフレーズはレンダリングされない", async () => {
