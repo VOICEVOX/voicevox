@@ -6,19 +6,18 @@
         <SongToggleGroupItem label="音素タイミング" value="PHONEME_TIMING" />
       </SongToggleGroup>
     </template>
-    <!-- TODO: ツール名の語彙（描画・削除など）を、ピッチ・ボリューム・音素タイミングで揃える -->
     <template #center>
       <template v-if="editTarget === 'VOLUME'">
         <SongIconButton
           icon="stylus"
-          label="ボリューム描画"
+          :label="drawEraseEditToolLabels.DRAW"
           size="small"
           :pressed="volumeTool === 'DRAW'"
           @click="volumeTool = 'DRAW'"
         />
         <SongIconButton
           icon="ink_eraser"
-          label="ボリューム削除"
+          :label="drawEraseEditToolLabels.ERASE"
           size="small"
           :pressed="volumeTool === 'ERASE'"
           @click="volumeTool = 'ERASE'"
@@ -27,14 +26,14 @@
       <template v-else-if="editTarget === 'PHONEME_TIMING'">
         <SongIconButton
           icon="swap_horiz"
-          label="移動"
+          :label="phonemeTimingEditToolLabels.MOVE"
           size="small"
           :pressed="phonemeTimingTool === 'MOVE'"
           @click="phonemeTimingTool = 'MOVE'"
         />
         <SongIconButton
           icon="ink_eraser"
-          label="削除"
+          :label="phonemeTimingEditToolLabels.ERASE"
           size="small"
           :pressed="phonemeTimingTool === 'ERASE'"
           @click="phonemeTimingTool = 'ERASE'"
@@ -49,6 +48,10 @@ import EditToolBar from "../EditToolBar.vue";
 import SongToggleGroup from "@/components/SongBase/SongToggleGroup.vue";
 import SongToggleGroupItem from "@/components/SongBase/SongToggleGroupItem.vue";
 import SongIconButton from "@/components/SongBase/SongIconButton.vue";
+import {
+  drawEraseEditToolLabels,
+  phonemeTimingEditToolLabels,
+} from "@/song/editToolLabels";
 import { SEQUENCER_KEYS_WIDTH } from "@/song/viewHelper";
 import type {
   ParameterPanelEditTarget,
