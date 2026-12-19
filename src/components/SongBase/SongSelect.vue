@@ -108,6 +108,7 @@ const open = defineModel<boolean>("open");
 }
 
 .value {
+  min-width: 0;
   margin-right: auto;
   color: var(--scheme-color-on-surface);
   font-size: song-vars.$font-size-control;

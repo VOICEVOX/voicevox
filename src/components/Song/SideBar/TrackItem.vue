@@ -49,19 +49,28 @@
         :class="props.draggableClass"
         @click.stop=""
       >
-        <div class="singer-icon-hitbox">
-          <SingerIcon
-            v-if="trackCharacter"
-            round
-            class="singer-icon"
-            size="3rem"
-            :style="trackCharacter.style"
-          />
-          <QAvatar v-else round size="3rem" color="primary"
-            ><span color="text-display-on-primary">?</span></QAvatar
+        <CharacterSelectMenu :trackId="props.trackId">
+          <button
+            type="button"
+            class="singer-icon-hitbox"
+            :aria-label="
+              props.isSingerLoading ? 'シンガー読み込み中' : singerName
+            "
+            :disabled="uiLocked || props.isSingerLoading"
+            @keyup.enter.stop
           >
-          <CharacterSelectMenu :trackId="props.trackId" />
-        </div>
+            <SongSkeleton
+              v-if="props.isSingerLoading"
+              width="3rem"
+              height="3rem"
+            />
+            <SongAvatar
+              v-else
+              size="3rem"
+              :src="trackCharacter?.style.iconPath"
+            />
+          </button>
+        </CharacterSelectMenu>
       </QItemSection>
       <!-- トラック名、キャラ名表示 -->
       <QItemSection>
@@ -77,7 +86,10 @@
             {{ track.name }}
           </div>
         </QItemLabel>
-        <QItemLabel v-if="trackCharacter" caption class="singer-name">
+        <QItemLabel v-if="props.isSingerLoading" caption>
+          <SongSkeleton width="72px" height="10px" />
+        </QItemLabel>
+        <QItemLabel v-else-if="trackCharacter" caption class="singer-name">
           <!-- ミュート中はアイコンを表示 -->
           <QIcon
             v-if="!shouldPlayTrack"
@@ -169,14 +181,16 @@
 <script setup lang="ts">
 import { computed, watchEffect, ref } from "vue";
 import CharacterSelectMenu from "../CharacterMenuButton/CharacterSelectMenu.vue";
-import SingerIcon from "../SingerIcon.vue";
 import ContextMenu from "@/components/Menu/ContextMenu/Container.vue";
+import SongAvatar from "@/components/SongBase/SongAvatar.vue";
+import SongSkeleton from "@/components/SongBase/SongSkeleton.vue";
 import { useStore } from "@/store";
 import { shouldPlayTracks } from "@/song/domain";
 import type { CharacterInfo, StyleInfo, TrackId } from "@/type/preload";
 
 const props = defineProps<{
   trackId: TrackId;
+  isSingerLoading: boolean;
 
   draggableClass: string;
 }>();
@@ -271,7 +285,7 @@ const trackCharacter = computed<
 
   for (const character of store.state.characterInfos[
     track.value.singer.engineId
-  ]) {
+  ] ?? []) {
     for (const style of character.metas.styles) {
       if (style.styleId === track.value.singer.styleId) {
         return { character, style };
@@ -411,7 +425,15 @@ const singerName = computed(() => {
 }
 
 .singer-icon-hitbox {
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
   cursor: pointer;
+
+  &:disabled {
+    cursor: default;
+  }
 }
 
 .track-name :deep(.q-field__control) {

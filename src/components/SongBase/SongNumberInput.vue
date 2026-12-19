@@ -11,6 +11,7 @@
       :step
       :disabled
       @change="commit"
+      @keydown.esc="cancel"
     />
     <SongIconButton
       icon="remove"
@@ -76,6 +77,11 @@ const getInputOrThrow = () => {
     throw new Error("input element is not mounted");
   }
   return input;
+};
+
+// ポップオーバーが閉じてフォーカスが外れる前に、未確定の入力を取り消す
+const cancel = () => {
+  getInputOrThrow().value = String(props.modelValue);
 };
 
 const commit = () => {
