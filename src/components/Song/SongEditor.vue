@@ -1,5 +1,5 @@
 <template>
-  <SongHeader />
+  <SongHeader :isSingerLoading="!isCompletedInitialStartup" />
   <div class="song-main" :class="{ 'sidebar-open': isSidebarOpen }">
     <EngineStartupOverlay :isCompletedInitialStartup />
     <ExportOverlay />
@@ -15,7 +15,10 @@
       @update:modelValue="setSidebarWidth"
     >
       <template #before>
-        <SideBar v-if="isSidebarOpen" />
+        <SideBar
+          v-if="isSidebarOpen"
+          :isSingerLoading="!isCompletedInitialStartup"
+        />
       </template>
       <template #after>
         <!-- full-heightで高さをQSplitterの高さに揃える -->

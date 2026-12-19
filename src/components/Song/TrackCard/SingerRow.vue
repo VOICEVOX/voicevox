@@ -1,20 +1,43 @@
 <template>
-  <div class="singer-row">
+  <div class="singer-row" :aria-busy="props.isSingerLoading">
     <CharacterSelectMenu :trackId="props.trackId">
-      <button type="button" class="zone singer-zone" :disabled="uiLocked">
-        <SongAvatar size="32px" :src="singerStyle?.iconPath" />
+      <button
+        type="button"
+        class="zone singer-zone"
+        :disabled="uiLocked || props.isSingerLoading"
+        :aria-label="props.isSingerLoading ? 'シンガー読み込み中' : undefined"
+      >
+        <SongSkeleton v-if="props.isSingerLoading" width="32px" height="32px" />
+        <SongAvatar v-else size="32px" :src="singerStyle?.iconPath" />
         <span class="singer-info">
-          <span class="singer-name">{{ singerName }}</span>
-          <span class="singer-style">{{ styleDescription }}</span>
+          <template v-if="props.isSingerLoading">
+            <SongSkeleton width="80px" height="12px" />
+            <SongSkeleton width="56px" height="9px" />
+          </template>
+          <template v-else>
+            <span class="singer-name">{{ singerName }}</span>
+            <span class="singer-style">{{ styleDescription }}</span>
+          </template>
         </span>
       </button>
     </CharacterSelectMenu>
     <SingingSettingsPopover :trackId="props.trackId">
-      <button type="button" class="zone settings-zone" :disabled="uiLocked">
+      <button
+        type="button"
+        class="zone settings-zone"
+        :disabled="uiLocked || props.isSingerLoading"
+        :aria-label="props.isSingerLoading ? '歌い方読み込み中' : undefined"
+      >
         <span class="settings-summary">
           <span class="summary-line">
             歌い方
-            <span class="summary-value teacher-value">{{
+            <SongSkeleton
+              v-if="props.isSingerLoading"
+              class="teacher-skeleton"
+              width="48px"
+              height="10px"
+            />
+            <span v-else class="summary-value teacher-value">{{
               singingTeacherName
             }}</span>
           </span>
@@ -39,6 +62,7 @@ import { computed } from "vue";
 import CharacterSelectMenu from "../CharacterMenuButton/CharacterSelectMenu.vue";
 import SingingSettingsPopover from "../SingingSettings/Popover.vue";
 import SongAvatar from "@/components/SongBase/SongAvatar.vue";
+import SongSkeleton from "@/components/SongBase/SongSkeleton.vue";
 import { getOrThrow } from "@/helpers/mapHelper";
 import { getStyleDescription } from "@/song/viewHelper";
 import { useStore } from "@/store";
@@ -50,6 +74,7 @@ defineOptions({
 
 const props = defineProps<{
   trackId: TrackId;
+  isSingerLoading: boolean;
 }>();
 
 const store = useStore();
@@ -58,7 +83,10 @@ const track = computed(() => getOrThrow(store.state.tracks, props.trackId));
 
 const singer = computed(() => track.value.singer);
 const characterInfo = computed(() => {
-  if (singer.value == undefined) {
+  if (
+    singer.value == undefined ||
+    store.state.characterInfos[singer.value.engineId] == undefined
+  ) {
     return undefined;
   }
   return store.getters.CHARACTER_INFO(
@@ -83,7 +111,7 @@ const singerName = computed(() => {
   if (singer.value == undefined) {
     return "未設定";
   }
-  return characterInfo.value?.metas.speakerName ?? "読み込み中";
+  return characterInfo.value?.metas.speakerName ?? "不明なキャラクター";
 });
 
 const styleDescription = computed(() => {
@@ -98,12 +126,15 @@ const singingTeacherName = computed(() => {
     return "未設定";
   }
 
+  if (store.state.characterInfos[currentSinger.engineId] == undefined) {
+    return "不明なキャラクター";
+  }
   const teacherCharacterInfo = store.getters.CHARACTER_INFO(
     currentSinger.engineId,
     singingTeacher.styleId,
   );
   if (teacherCharacterInfo == undefined) {
-    return "読み込み中";
+    return "不明なキャラクター";
   }
 
   return teacherCharacterInfo.metas.speakerName;
@@ -140,6 +171,14 @@ const formatAdjustment = (value: number) => {
   @include song-mixin.state-layer;
   @include song-mixin.focus-ring;
   @include song-mixin.disabled;
+}
+
+.singer-row[aria-busy="true"] .zone {
+  opacity: 1;
+}
+
+.teacher-skeleton {
+  align-self: center;
 }
 
 .singer-zone {
