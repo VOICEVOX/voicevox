@@ -16,11 +16,10 @@
           :selected="character.styles.some(isSelectedStyle)"
         >
           <template #icon>
-            <SingerIcon
+            <SongAvatar
               :size="ICON_SIZE"
-              :singerStyle="character.styles[0]"
-              :showEngineIcon="isMultipleEngine"
-              :engineIcons
+              :src="character.styles[0].iconPath"
+              :badgeSrc="getEngineIcon(character.styles[0])"
             />
           </template>
           <SongMenuItem
@@ -31,11 +30,10 @@
             @select="selectStyle(style)"
           >
             <template #icon>
-              <SingerIcon
+              <SongAvatar
                 :size="ICON_SIZE"
-                :singerStyle="style"
-                :showEngineIcon="isMultipleEngine"
-                :engineIcons
+                :src="style.iconPath"
+                :badgeSrc="getEngineIcon(style)"
               />
             </template>
           </SongMenuItem>
@@ -47,11 +45,10 @@
           @select="selectStyle(character.styles[0])"
         >
           <template #icon>
-            <SingerIcon
+            <SongAvatar
               :size="ICON_SIZE"
-              :singerStyle="character.styles[0]"
-              :showEngineIcon="isMultipleEngine"
-              :engineIcons
+              :src="character.styles[0].iconPath"
+              :badgeSrc="getEngineIcon(character.styles[0])"
             />
           </template>
         </SongMenuItem>
@@ -62,7 +59,7 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
-import SingerIcon from "../SingerIcon.vue";
+import SongAvatar from "@/components/SongBase/SongAvatar.vue";
 import SongDropdownMenu from "@/components/SongBase/SongDropdownMenu.vue";
 import SongMenuItem from "@/components/SongBase/SongMenuItem.vue";
 import SongMenuLabel from "@/components/SongBase/SongMenuLabel.vue";
@@ -73,13 +70,9 @@ import { getOrThrow } from "@/helpers/mapHelper";
 import { useStore } from "@/store";
 import {
   DEFAULT_STYLE_NAME,
-  filterCharacterInfosByStyle,
+  filterCharacterInfosByStyleType,
 } from "@/store/utility";
 import type { StyleInfo, StyleType, TrackId } from "@/type/preload";
-
-defineOptions({
-  name: "CharacterSelectMenu",
-});
 
 const props = defineProps<{
   trackId: TrackId;
@@ -94,17 +87,19 @@ const SECTIONS: { label: string; styleType: StyleType }[] = [
   { label: "ハミング", styleType: "frame_decode" },
 ];
 
-// ソングとハミングの両方のスタイルを持つキャラクターは、両方の見出しの下に出す
 const sections = computed(() => {
   const characterInfos =
     store.getters.USER_ORDERED_CHARACTER_INFOS("singerLike") ?? [];
-  return SECTIONS.map(({ label, styleType }) => ({
+
+  // シンガー選択メニューをソングとハミングのセクションに分けて表示する
+  const sectionsByStyleType = SECTIONS.map(({ label, styleType }) => ({
     label,
-    characters: filterCharacterInfosByStyle(
-      characterInfos,
-      (style) => style.styleType === styleType,
-    ).map((character) => character.metas),
-  })).filter((section) => section.characters.length > 0);
+    characters: filterCharacterInfosByStyleType(characterInfos, styleType).map(
+      (character) => character.metas,
+    ),
+  }));
+
+  return sectionsByStyleType.filter((section) => section.characters.length > 0);
 });
 
 const singer = computed(
@@ -123,6 +118,9 @@ const selectStyle = (style: StyleInfo) => {
   });
 };
 
-const isMultipleEngine = computed(() => store.state.engineIds.length > 1);
 const engineIcons = useEngineIcons(() => store.state.engineManifests);
+const getEngineIcon = (style: StyleInfo) =>
+  store.state.engineIds.length > 1
+    ? engineIcons.value[style.engineId]
+    : undefined;
 </script>

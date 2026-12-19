@@ -2,30 +2,23 @@
   <div class="singer-row">
     <CharacterSelectMenu :trackId="props.trackId">
       <button type="button" class="zone singer-zone" :disabled="uiLocked">
-        <QSkeleton v-if="showSkeleton" type="QAvatar" size="32px" />
-        <SingerIcon v-else size="32px" :singerStyle />
-        <div class="singer-info">
-          <template v-if="showSkeleton">
-            <QSkeleton type="rect" width="64px" height="13px" />
-            <QSkeleton type="rect" width="48px" height="9px" />
-          </template>
-          <template v-else>
-            <div class="singer-name">{{ singerName }}</div>
-            <div class="singer-style">{{ styleDescription }}</div>
-          </template>
-        </div>
+        <SongAvatar size="32px" :src="singerStyle?.iconPath" />
+        <span class="singer-info">
+          <span class="singer-name">{{ singerName }}</span>
+          <span class="singer-style">{{ styleDescription }}</span>
+        </span>
       </button>
     </CharacterSelectMenu>
     <SingingSettingsPopover :trackId="props.trackId">
       <button type="button" class="zone settings-zone" :disabled="uiLocked">
-        <div class="settings-summary">
-          <div class="summary-line">
+        <span class="settings-summary">
+          <span class="summary-line">
             歌い方
             <span class="summary-value teacher-value">{{
               singingTeacherName
             }}</span>
-          </div>
-          <div class="summary-line">
+          </span>
+          <span class="summary-line">
             声量
             <span class="summary-value adjustment-value">{{
               formatAdjustment(track.volumeRangeAdjustment)
@@ -34,8 +27,8 @@
             <span class="summary-value adjustment-value">{{
               formatAdjustment(track.keyRangeAdjustment)
             }}</span>
-          </div>
-        </div>
+          </span>
+        </span>
       </button>
     </SingingSettingsPopover>
   </div>
@@ -44,8 +37,8 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import CharacterSelectMenu from "../CharacterMenuButton/CharacterSelectMenu.vue";
-import SingerIcon from "../SingerIcon.vue";
 import SingingSettingsPopover from "../SingingSettings/Popover.vue";
+import SongAvatar from "@/components/SongBase/SongAvatar.vue";
 import { getOrThrow } from "@/helpers/mapHelper";
 import { getStyleDescription } from "@/song/viewHelper";
 import { useStore } from "@/store";
@@ -74,11 +67,6 @@ const characterInfo = computed(() => {
   );
 });
 
-// シンガー設定済みでキャラクター情報が未ロードの間だけスケルトンを表示する
-const showSkeleton = computed(
-  () => singer.value != undefined && characterInfo.value == undefined,
-);
-
 const singerStyle = computed(() => {
   const currentSinger = singer.value;
   if (currentSinger == undefined) {
@@ -91,9 +79,12 @@ const singerStyle = computed(() => {
   );
 });
 
-const singerName = computed(
-  () => characterInfo.value?.metas.speakerName ?? "未設定",
-);
+const singerName = computed(() => {
+  if (singer.value == undefined) {
+    return "未設定";
+  }
+  return characterInfo.value?.metas.speakerName ?? "読み込み中";
+});
 
 const styleDescription = computed(() => {
   const style = singerStyle.value;
@@ -149,19 +140,16 @@ const formatAdjustment = (value: number) => {
   @include song-mixin.state-layer;
   @include song-mixin.focus-ring;
   @include song-mixin.disabled;
-
-  &[aria-expanded="true"]:not(:hover) {
-    background-color: var(--scheme-color-song-control-hovered);
-  }
 }
 
 .singer-zone {
-  gap: 10px;
-  width: 164px;
+  gap: song-vars.$space-8;
+  width: 160px;
 }
 
 .settings-zone {
-  width: 120px;
+  width: 112px;
+  padding: 0 song-vars.$space-6;
 }
 
 .singer-info,
@@ -170,11 +158,8 @@ const formatAdjustment = (value: number) => {
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: 18px 14px;
   align-items: center;
-  justify-items: start;
   gap: song-vars.$space-2;
   min-width: 0;
-  text-align: left;
-  overflow: hidden;
 }
 
 .singer-name,

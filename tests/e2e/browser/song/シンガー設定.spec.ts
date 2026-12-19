@@ -5,11 +5,11 @@ test.beforeEach(gotoHome);
 
 test("シンガーと歌い方を個別に変更できる", async ({ page }) => {
   await navigateToSong(page);
-  const singer = page.getByRole("button", { name: /dummy1 ハミング/ });
+  const singer = page.getByRole("button", { name: "dummy1 ハミング" });
 
   await test.step("ハミングのスタイルを選ぶ", async () => {
     await singer.click();
-    await page.getByRole("menuitem", { name: "dummy1" }).hover();
+    await page.getByRole("menuitem", { name: "dummy1", exact: true }).hover();
     await page.getByRole("menuitem", { name: "style3", exact: true }).click();
     await expect(singer).toHaveAccessibleName("dummy1 ハミング・style3");
   });
@@ -17,14 +17,18 @@ test("シンガーと歌い方を個別に変更できる", async ({ page }) => 
   await test.step("歌い方と声量、音域を変更する", async () => {
     const settings = page.getByRole("button", { name: /^歌い方/ });
     await settings.click();
+
     const teacher = page.getByRole("combobox", { name: "歌い方" });
     await teacher.click();
-    await page.getByRole("option", { name: "dummy4", exact: true }).click();
-    await expect(teacher).toContainText("dummy4");
-    await expect(teacher).not.toContainText("style0");
+    await page
+      .getByRole("option", { name: "dummy4・style0", exact: true })
+      .click();
+    await expect(teacher).toContainText("dummy4・style0");
+
     await page.getByRole("button", { name: "声量を増やす" }).click();
     await page.getByRole("button", { name: "音域を減らす" }).click();
     await page.keyboard.press("Escape");
+
     await expect(settings).toHaveAccessibleName(
       "歌い方 dummy4 声量 +1 音域 -1",
     );
@@ -32,9 +36,15 @@ test("シンガーと歌い方を個別に変更できる", async ({ page }) => 
   });
 
   await test.step("サイドバーからソングのシンガーを選ぶ", async () => {
-    await page.getByText("menu", { exact: true }).click();
-    await page.getByRole("button", { name: "シンガー", exact: true }).click();
+    await page.getByRole("button", { name: "トラック一覧" }).click();
+    const trackList = page.getByRole("list");
+    await trackList
+      .getByRole("button", { name: "dummy1", exact: true })
+      .click();
     await page.getByRole("menuitem", { name: "dummy4" }).click();
+    await expect(
+      trackList.getByRole("button", { name: "dummy4", exact: true }),
+    ).toBeVisible();
     await expect(
       page.getByRole("button", { name: "dummy4 ソング・style0" }),
     ).toBeVisible();

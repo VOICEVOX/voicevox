@@ -11,13 +11,16 @@
           @update:modelValue="setSingingTeacher"
         >
           <template #value>
-            <span v-if="selectedSingingTeacher" class="teacher-option">
-              <SingerIcon
+            <span
+              v-if="selectedSingingTeacherOption != undefined"
+              class="teacher-option"
+            >
+              <SongAvatar
                 size="20px"
-                :singerStyle="selectedSingingTeacher.style"
+                :src="selectedSingingTeacherOption.iconPath"
               />
               <span class="teacher-label">{{
-                selectedSingingTeacher.label
+                selectedSingingTeacherOption.label
               }}</span>
             </span>
             <template v-else>未設定</template>
@@ -29,7 +32,7 @@
             :value="option.value"
           >
             <span class="teacher-option">
-              <SingerIcon size="20px" :singerStyle="option.style" />
+              <SongAvatar size="20px" :src="option.iconPath" />
               {{ option.label }}
             </span>
           </SongSelectItem>
@@ -59,7 +62,7 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
-import SingerIcon from "../SingerIcon.vue";
+import SongAvatar from "@/components/SongBase/SongAvatar.vue";
 import SongNumberInput from "@/components/SongBase/SongNumberInput.vue";
 import SongPopover from "@/components/SongBase/SongPopover.vue";
 import SongSelect from "@/components/SongBase/SongSelect.vue";
@@ -75,10 +78,11 @@ import {
 } from "@/song/domain";
 import { useStore } from "@/store";
 import {
+  DEFAULT_STYLE_NAME,
   filterCharacterInfosByStyle,
   isSingingTeacherStyle,
 } from "@/store/utility";
-import type { StyleId, StyleInfo, TrackId } from "@/type/preload";
+import type { StyleId, TrackId } from "@/type/preload";
 
 defineOptions({
   name: "SingingSettingsPopover",
@@ -95,7 +99,7 @@ const track = computed(() => getOrThrow(store.state.tracks, props.trackId));
 type SingingTeacherOption = {
   label: string;
   value: StyleId;
-  style: StyleInfo;
+  iconPath: string;
 };
 
 const singingTeacherOptions = computed<SingingTeacherOption[]>(() => {
@@ -105,15 +109,17 @@ const singingTeacherOptions = computed<SingingTeacherOption[]>(() => {
   }
   const characterInfos =
     store.getters.USER_ORDERED_CHARACTER_INFOS("all") ?? [];
-  return filterCharacterInfosByStyle(
+  const singingTeacherCharacters = filterCharacterInfosByStyle(
     characterInfos,
     (style) =>
       style.engineId === singer.engineId && isSingingTeacherStyle(style),
-  ).flatMap((characterInfo) =>
+  );
+
+  return singingTeacherCharacters.flatMap((characterInfo) =>
     characterInfo.metas.styles.map((style) => ({
-      label: characterInfo.metas.speakerName,
+      label: `${characterInfo.metas.speakerName}・${style.styleName ?? DEFAULT_STYLE_NAME}`,
       value: style.styleId,
-      style,
+      iconPath: style.iconPath,
     })),
   );
 });
@@ -122,7 +128,7 @@ const singingTeacherStyleId = computed(() => {
   return track.value.singingTeacher?.styleId;
 });
 
-const selectedSingingTeacher = computed(() =>
+const selectedSingingTeacherOption = computed(() =>
   singingTeacherOptions.value.find(
     (option) => option.value === singingTeacherStyleId.value,
   ),
@@ -180,10 +186,6 @@ const setVolumeRangeAdjustment = (volumeRangeAdjustment: number) => {
   display: flex;
   align-items: center;
   gap: song-vars.$space-8;
-}
-
-.settings :deep(.value) {
-  min-width: 0;
 }
 
 .teacher-label {

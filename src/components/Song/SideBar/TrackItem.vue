@@ -53,10 +53,10 @@
           <button
             type="button"
             class="singer-icon-hitbox"
-            aria-label="シンガー"
+            :aria-label="singerName"
             :disabled="uiLocked"
           >
-            <SingerIcon size="3rem" :singerStyle="trackCharacter?.style" />
+            <SongAvatar size="3rem" :src="trackCharacter?.style.iconPath" />
           </button>
         </CharacterSelectMenu>
       </QItemSection>
@@ -166,8 +166,8 @@
 <script setup lang="ts">
 import { computed, watchEffect, ref } from "vue";
 import CharacterSelectMenu from "../CharacterMenuButton/CharacterSelectMenu.vue";
-import SingerIcon from "../SingerIcon.vue";
 import ContextMenu from "@/components/Menu/ContextMenu/Container.vue";
+import SongAvatar from "@/components/SongBase/SongAvatar.vue";
 import { useStore } from "@/store";
 import { shouldPlayTracks } from "@/song/domain";
 import type { CharacterInfo, StyleInfo, TrackId } from "@/type/preload";

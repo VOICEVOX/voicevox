@@ -1,6 +1,7 @@
 import { ref } from "vue";
 import type { Meta, StoryObj } from "@storybook/vue3-vite";
 
+import SongAvatar from "./SongAvatar.vue";
 import SongSelect from "./SongSelect.vue";
 import SongSelectItem from "./SongSelectItem.vue";
 import icon1 from "@/mock/engineMock/assets/icon_1.png";
@@ -44,7 +45,7 @@ export const Disabled: Story = {
 
 export const WithIcon: Story = {
   render: (args) => ({
-    components: { SongSelect, SongSelectItem },
+    components: { SongAvatar, SongSelect, SongSelectItem },
     setup() {
       const options = [
         { label: "シンガー1", icon: icon1 },
@@ -57,13 +58,13 @@ export const WithIcon: Story = {
       <SongSelect v-bind="args" v-model="selected" label="歌い方">
         <template #value="{ modelValue }">
           <span style="display: flex; align-items: center; gap: 8px">
-            <img :src="options[modelValue].icon" alt="" width="20" height="20" style="border-radius: 50%" />
+            <SongAvatar size="20px" :src="options[modelValue].icon" />
             {{ options[modelValue].label }}
           </span>
         </template>
         <SongSelectItem v-for="(option, index) in options" :key="index" :value="index" :label="option.label">
           <span style="display: flex; align-items: center; gap: 8px">
-            <img :src="option.icon" alt="" width="20" height="20" style="border-radius: 50%" />
+            <SongAvatar size="20px" :src="option.icon" />
             {{ option.label }}
           </span>
         </SongSelectItem>

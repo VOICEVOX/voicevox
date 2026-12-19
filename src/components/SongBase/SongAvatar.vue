@@ -1,29 +1,21 @@
 <template>
-  <span class="singer-icon" aria-hidden="true">
-    <img v-if="singerStyle" class="avatar" :src="singerStyle.iconPath" alt="" />
+  <span class="song-avatar" aria-hidden="true">
+    <img v-if="src != undefined" class="avatar" :src alt="" />
     <span v-else class="unknown">?</span>
-    <img
-      v-if="singerStyle && showEngineIcon && engineIcons"
-      class="engine-icon"
-      :src="engineIcons[singerStyle.engineId]"
-      alt=""
-    />
+    <img v-if="badgeSrc != undefined" class="badge" :src="badgeSrc" alt="" />
   </span>
 </template>
 
 <script setup lang="ts">
-import type { EngineId, StyleInfo } from "@/type/preload";
-
 const props = defineProps<{
   size: string;
-  singerStyle?: StyleInfo;
-  showEngineIcon?: boolean;
-  engineIcons?: Record<EngineId, string>;
+  src: string | undefined;
+  badgeSrc?: string;
 }>();
 </script>
 
 <style scoped lang="scss">
-.singer-icon {
+.song-avatar {
   display: block;
   position: relative;
   flex-shrink: 0;
@@ -38,6 +30,10 @@ const props = defineProps<{
   border-radius: 50%;
 }
 
+.avatar {
+  object-fit: cover;
+}
+
 .unknown {
   display: grid;
   place-items: center;
@@ -45,7 +41,7 @@ const props = defineProps<{
   background-color: var(--scheme-color-primary);
 }
 
-.engine-icon {
+.badge {
   border-radius: 4px;
   position: absolute;
   width: 13px;
