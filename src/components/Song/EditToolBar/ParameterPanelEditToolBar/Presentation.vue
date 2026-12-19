@@ -3,7 +3,11 @@
     <template #start>
       <SongToggleGroup v-model="editTarget" class="edit-target" type="single">
         <SongToggleGroupItem label="ボリューム" value="VOLUME" />
-        <SongToggleGroupItem label="テンション" value="TENSION" />
+        <SongToggleGroupItem
+          label="テンション"
+          value="TENSION"
+          :disabled="!isTensionSupported"
+        />
         <SongToggleGroupItem label="音素タイミング" value="PHONEME_TIMING" />
       </SongToggleGroup>
     </template>
@@ -77,6 +81,10 @@ import type {
 defineOptions({
   name: "ParameterPanelEditToolBarPresentation",
 });
+
+defineProps<{
+  isTensionSupported: boolean;
+}>();
 
 const editTarget = defineModel<ParameterPanelEditTarget>("editTarget", {
   required: true,

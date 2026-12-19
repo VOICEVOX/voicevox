@@ -10,6 +10,7 @@ const meta: Meta<typeof Presentation> = {
     volumeTool: "DRAW",
     tensionTool: "DRAW",
     phonemeTimingTool: "MOVE",
+    isTensionSupported: true,
   },
   decorators: [
     () => ({
