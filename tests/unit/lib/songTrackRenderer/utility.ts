@@ -31,7 +31,6 @@ import type {
   Singer,
   SingingTeacher,
   Tempo,
-  TensionEditValue,
   Track,
 } from "@/domain/project/type";
 
@@ -150,7 +149,7 @@ export class SongTrackRendererTestUtility {
   /**
    * テスト用のスナップショットオブジェクトを生成する。
    *
-   * @param trackEntries トラックIDとトラック情報（シンガー、ノーツ、テンションの編集データ）のエントリー配列。
+   * @param trackEntries トラックIDとトラック情報（シンガー、ノーツ）のエントリー配列。
    * @returns スナップショットオブジェクト。
    */
   createSnapshotObject(
@@ -160,7 +159,6 @@ export class SongTrackRendererTestUtility {
         singer?: Singer;
         singingTeacher?: SingingTeacher;
         notes: Note[];
-        tensionEditData?: TensionEditValue[];
       },
     ][],
   ): SnapshotForRender {

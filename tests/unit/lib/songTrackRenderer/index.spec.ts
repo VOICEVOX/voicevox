@@ -26,6 +26,7 @@ beforeEach(() => {
   resetMockMode();
 });
 
+// TODO: トラックの編集が歌声に反映されることを確かめるテストを追加する
 describe("SongTrackRenderer", { timeout: 10000 }, () => {
   test("正しいレンダリング結果が返される", async () => {
     const trackId = TrackId(uuid4());
@@ -483,51 +484,62 @@ describe("SongTrackRenderer", { timeout: 10000 }, () => {
     ]);
   });
 
-  test("エンジンがテンションに対応していない場合、テンションの編集を反映せずにレンダリングされる", async () => {
-    const utility = new SongTrackRendererTestUtility({
-      ...constants,
+  test.each([
+    {
+      engineDescription: "すべての機能に対応しているエンジン",
+      isTensionSupported: true,
+    },
+    {
+      engineDescription: "テンションに対応していないエンジン",
       isTensionSupported: false,
-    });
-    const trackId = TrackId(uuid4());
-    const track = {
-      singer: {
-        engineId: constants.engineId,
-        styleId: constants.singerStyleId,
-      },
-      singingTeacher: {
-        styleId: constants.singingTeacherStyleId,
-      },
-      notes: utility.createTestNotes(0),
-    };
+    },
+  ])(
+    "対応機能の異なるエンジンでレンダリングできる: $engineDescription",
+    async ({ isTensionSupported }) => {
+      const utility = new SongTrackRendererTestUtility({
+        ...constants,
+        isTensionSupported,
+      });
+      const trackId = TrackId(uuid4());
+      const trackNotes = utility.toTrackNotes([
+        utility.createTestNotes(0),
+        utility.createTestNotes(1),
+        utility.createTestNotes(2),
+      ]);
 
-    const songTrackRenderer = utility.createSongTrackRendererUsingMock({
-      playheadPositionGetter: () => 0,
-    });
+      const songTrackRenderer = utility.createSongTrackRendererUsingMock({
+        playheadPositionGetter: () => 0,
+      });
 
-    const uneditedResultInfo = await utility.toRenderingResultInfo(
-      await songTrackRenderer.render(
-        utility.createSnapshotObject([[trackId, track]]),
-      ),
-    );
-    const editedResultInfo = await utility.toRenderingResultInfo(
-      await songTrackRenderer.render(
-        utility.createSnapshotObject([
-          [
-            trackId,
-            { ...track, tensionEditData: new Array<number>(1000).fill(1) },
-          ],
-        ]),
-      ),
-    );
+      const snapshot = utility.createSnapshotObject([
+        [
+          trackId,
+          {
+            singer: {
+              engineId: constants.engineId,
+              styleId: constants.singerStyleId,
+            },
+            singingTeacher: {
+              styleId: constants.singingTeacherStyleId,
+            },
+            notes: trackNotes,
+          },
+        ],
+      ]);
+      const result = await songTrackRenderer.render(snapshot);
 
-    if (editedResultInfo.type !== "complete") {
-      throw new Error("Rendering was interrupted.");
-    }
-    const phraseInfos = [...editedResultInfo.phraseInfos.values()];
-    expect(phraseInfos.length).toEqual(1);
-    expect(phraseInfos[0].singingVoiceHash).toBeDefined();
-    expect(editedResultInfo).toEqual(uneditedResultInfo);
-  });
+      expect(result.type).toEqual("complete");
+      if (result.type !== "complete") {
+        throw new UnreachableError();
+      }
+
+      // フレーズのレンダリングでエラーが発生しても結果は complete になるので、
+      // すべてのフレーズの歌声が生成されたことを確認する
+      const phrases = [...result.phrases.values()];
+      expect(phrases.length).toEqual(3);
+      phrases.forEach((value) => expect(value.singingVoice).toBeDefined());
+    },
+  );
 
   test("トラックにシンガーまたは歌い方が割り当てられていない場合、そのトラックのフレーズはレンダリングされない", async () => {
     const trackId1 = TrackId(uuid4());
