@@ -55,6 +55,7 @@
             class="singer-icon-hitbox"
             :aria-label="singerName"
             :disabled="uiLocked"
+            @keyup.enter.stop
           >
             <SongAvatar size="3rem" :src="trackCharacter?.style.iconPath" />
           </button>
