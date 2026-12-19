@@ -315,6 +315,15 @@ export const migrateProjectFileObject = async (
     }
   }
 
+  if (semver.satisfies(projectAppVersion, "<0.27.0", semverSatisfiesOptions)) {
+    // テンション編集値の追加
+    for (const trackId in projectData.song.tracks) {
+      if (projectData.song.tracks[trackId].tensionEditData == undefined) {
+        projectData.song.tracks[trackId].tensionEditData = [];
+      }
+    }
+  }
+
   // Validation check
   // トークはvalidateTalkProjectで検証する
   // ソングはSET_SCOREの中の`isValidScore`関数で検証される

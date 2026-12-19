@@ -2,12 +2,14 @@
   <Presentation
     v-model:editTarget="editTarget"
     v-model:volumeTool="volumeTool"
+    v-model:tensionTool="tensionTool"
     v-model:phonemeTimingTool="phonemeTimingTool"
+    :isTensionSupported
   />
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, watch } from "vue";
 import Presentation from "./Presentation.vue";
 import { useStore } from "@/store";
 
@@ -31,6 +33,13 @@ const volumeTool = computed({
   },
 });
 
+const tensionTool = computed({
+  get: () => store.state.sequencerTensionTool,
+  set: (sequencerTensionTool) => {
+    void store.actions.SET_SEQUENCER_TENSION_TOOL({ sequencerTensionTool });
+  },
+});
+
 const phonemeTimingTool = computed({
   get: () => store.state.sequencerPhonemeTimingTool,
   set: (sequencerPhonemeTimingTool) => {
@@ -39,4 +48,28 @@ const phonemeTimingTool = computed({
     });
   },
 });
+
+// 選択中のトラックのシンガーのエンジンが、テンションに対応しているか。
+// シンガーが未設定のトラックは、対応しているものとして扱う
+const isTensionSupported = computed(() => {
+  const singer = store.getters.SELECTED_TRACK.singer;
+  if (singer == undefined) {
+    return true;
+  }
+  return (
+    store.state.engineManifests[singer.engineId]?.supportedFeatures
+      .singTension === true
+  );
+});
+
+// テンションに対応していないのに編集対象がテンションになっている場合は、ボリュームに切り替える
+watch(
+  isTensionSupported,
+  (isSupported) => {
+    if (!isSupported && editTarget.value === "TENSION") {
+      editTarget.value = "VOLUME";
+    }
+  },
+  { immediate: true },
+);
 </script>

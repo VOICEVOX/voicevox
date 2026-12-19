@@ -174,10 +174,12 @@ export function createOpenAPIEngineMock(): DefaultApiInterface {
         f0,
         styleId,
       );
+      const tension = f0.map(() => 0.0);
 
       return {
         f0,
         volume,
+        tension,
         phonemes,
         volumeScale: 1.0,
         outputSamplingRate: getEngineManifestMock().defaultSamplingRate,

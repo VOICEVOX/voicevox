@@ -17,6 +17,7 @@ const constants = {
   singingTeacherStyleId: StyleId(0),
   singerStyleId: StyleId(0),
   frameRate: 93.75,
+  isTensionSupported: true,
 };
 
 const utility = new SongTrackRendererTestUtility(constants);
@@ -25,6 +26,7 @@ beforeEach(() => {
   resetMockMode();
 });
 
+// TODO: トラックの編集が歌声に反映されることを確かめるテストを追加する
 describe("SongTrackRenderer", { timeout: 10000 }, () => {
   test("正しいレンダリング結果が返される", async () => {
     const trackId = TrackId(uuid4());
@@ -481,6 +483,63 @@ describe("SongTrackRenderer", { timeout: 10000 }, () => {
       ...normalEventSequence,
     ]);
   });
+
+  test.each([
+    {
+      engineDescription: "すべての機能に対応しているエンジン",
+      isTensionSupported: true,
+    },
+    {
+      engineDescription: "テンションに対応していないエンジン",
+      isTensionSupported: false,
+    },
+  ])(
+    "対応機能の異なるエンジンでレンダリングできる: $engineDescription",
+    async ({ isTensionSupported }) => {
+      const utility = new SongTrackRendererTestUtility({
+        ...constants,
+        isTensionSupported,
+      });
+      const trackId = TrackId(uuid4());
+      const trackNotes = utility.toTrackNotes([
+        utility.createTestNotes(0),
+        utility.createTestNotes(1),
+        utility.createTestNotes(2),
+      ]);
+
+      const songTrackRenderer = utility.createSongTrackRendererUsingMock({
+        playheadPositionGetter: () => 0,
+      });
+
+      const snapshot = utility.createSnapshotObject([
+        [
+          trackId,
+          {
+            singer: {
+              engineId: constants.engineId,
+              styleId: constants.singerStyleId,
+            },
+            singingTeacher: {
+              styleId: constants.singingTeacherStyleId,
+            },
+            notes: trackNotes,
+          },
+        ],
+      ]);
+      const result = await songTrackRenderer.render(snapshot);
+
+      expect(result.type).toEqual("complete");
+      if (result.type !== "complete") {
+        throw new UnreachableError();
+      }
+
+      // フレーズのレンダリングでエラーが発生しても結果は complete になるので、
+      // すべてのフレーズの歌声が生成されたことを確認する
+      const phrases = [...result.phrases.values()];
+      expect(phrases.length).toEqual(3);
+      phrases.forEach((value) => expect(value.singingVoice).toBeDefined());
+    },
+  );
 
   test("トラックにシンガーまたは歌い方が割り当てられていない場合、そのトラックのフレーズはレンダリングされない", async () => {
     const trackId1 = TrackId(uuid4());

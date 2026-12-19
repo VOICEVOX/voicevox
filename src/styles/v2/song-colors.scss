@@ -840,6 +840,35 @@ SASSのmapなどで構造化+mixin一括処理などで処理可能ですが、
   );
 }
 
+/* テンション編集: ボリューム編集と同じ色にする。 */
+:root {
+  --scheme-color-song-tension-zero-line: var(
+    --scheme-color-song-volume-zero-line
+  );
+  --scheme-color-song-tension-line: var(--scheme-color-song-volume-line);
+  --scheme-color-song-tension-line-hover: var(
+    --scheme-color-song-volume-line-hover
+  );
+  --scheme-color-song-tension-line-editing: var(
+    --scheme-color-song-volume-line-editing
+  );
+  --scheme-color-song-tension-area-container: var(
+    --scheme-color-song-volume-area-container
+  );
+  --scheme-color-song-tension-indicator: var(
+    --scheme-color-song-volume-indicator
+  );
+  --scheme-color-song-tension-axis-label: var(
+    --scheme-color-song-volume-axis-label
+  );
+  --scheme-color-song-tension-erase-preview: var(
+    --scheme-color-song-volume-erase-preview
+  );
+  --scheme-color-song-tension-value-guide-line: var(
+    --scheme-color-song-volume-value-guide-line
+  );
+}
+
 /* パラメータパネル: 各レーンの値表示で共通に使う色。 */
 :root {
   --scheme-color-song-parameter-tooltip-container: var(--scheme-color-surface);

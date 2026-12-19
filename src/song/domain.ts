@@ -2,6 +2,7 @@ import { getDoremiFromNoteNumber } from "./viewHelper";
 import {
   applySmoothTransitions,
   calculateHash,
+  clamp,
   getNext,
   getPrev,
 } from "./utility";
@@ -19,6 +20,7 @@ import { NoteId, type TrackId } from "@/type/preload";
 import type {
   PhonemeTimingEditData,
   Tempo,
+  TensionEditValue,
   TimeSignature,
   Track,
   VolumeEditValue,
@@ -31,6 +33,8 @@ export const MIN_KEY_RANGE_ADJUSTMENT = -28;
 export const MAX_KEY_RANGE_ADJUSTMENT = 28;
 export const MIN_VOLUME_RANGE_ADJUSTMENT = -20;
 export const MAX_VOLUME_RANGE_ADJUSTMENT = 20;
+export const MIN_TENSION = -3;
+export const MAX_TENSION = 3;
 
 export const isTracksEmpty = (tracks: Track[]) =>
   tracks.length === 0 || (tracks.length === 1 && tracks[0].notes.length === 0);
@@ -41,7 +45,8 @@ export const isValidTrack = (track: Track) => {
     isValidVolumeRangeAdjustment(track.volumeRangeAdjustment) &&
     isValidNotes(track.notes) &&
     isValidPitchEditData(track.pitchEditData) &&
-    isValidVolumeEditData(track.volumeEditData)
+    isValidVolumeEditData(track.volumeEditData) &&
+    isValidTensionEditData(track.tensionEditData)
   );
 };
 
@@ -101,6 +106,7 @@ export function createDefaultTrack(): Track {
     notes: [],
     pitchEditData: [],
     volumeEditData: [],
+    tensionEditData: [],
     phonemeTimingEditData: new Map(),
 
     solo: false,
@@ -150,6 +156,14 @@ export function isValidVolumeEditData(volumeEditData: VolumeEditValue[]) {
     (value) =>
       value == null ||
       (Number.isFinite(value) && Number.isFinite(decibelToLinear(value))),
+  );
+}
+
+export function isValidTensionEditData(tensionEditData: TensionEditValue[]) {
+  return tensionEditData.every(
+    (value) =>
+      value == null ||
+      (Number.isFinite(value) && value <= MAX_TENSION && value >= MIN_TENSION),
   );
 }
 
@@ -684,6 +698,147 @@ export function applyVolumeEdit(
       continue;
     }
     volume[i - phraseQueryStartFrame] *= decibelToLinear(volumeAdjustmentDb);
+  }
+}
+
+/**
+ * テンションの編集を反映するフレーム区間を返す。
+ * pauではないフレームが続く区間を、絶対時間軸のフレームで返す。0より前のフレームは含めない。
+ * endFrameは範囲に含まない。
+ *
+ * @param framePhonemes - フレーズの各フレームの音素
+ * @param phraseStartFrame - フレーズの開始フレーム（絶対時間軸）
+ */
+export function getTensionEditableFrameRanges(
+  framePhonemes: readonly string[],
+  phraseStartFrame: number,
+) {
+  const phraseEndFrame = phraseStartFrame + framePhonemes.length;
+
+  const ranges: { startFrame: number; endFrame: number }[] = [];
+  let currentStartFrame: number | undefined = undefined;
+  for (let i = Math.max(0, phraseStartFrame); i < phraseEndFrame; i++) {
+    const phoneme = framePhonemes[i - phraseStartFrame];
+
+    if (phoneme !== "pau") {
+      if (currentStartFrame == undefined) {
+        currentStartFrame = i;
+      }
+    } else {
+      if (currentStartFrame != undefined) {
+        ranges.push({ startFrame: currentStartFrame, endFrame: i });
+        currentStartFrame = undefined;
+      }
+    }
+  }
+  // 最後の区間を閉じる
+  if (currentStartFrame != undefined) {
+    ranges.push({ startFrame: currentStartFrame, endFrame: phraseEndFrame });
+  }
+  return ranges;
+}
+
+/**
+ * ユーザーが編集したテンションを、クエリのtensionに適用する。
+ * pauではないフレームのうち、編集データがあるフレームのテンションを編集値に置き換える。
+ * 編集箇所と未編集箇所の境界（つなぎ目）は滑らかにつなぐ。
+ * 適用後のテンションは、テンションの最小値から最大値までの範囲に収める。
+ *
+ * @param phraseQuery - 適用対象のクエリ
+ * @param phraseStartTime - フレーズの開始時刻（秒）
+ * @param tensionEditData - ユーザーが編集したテンションの配列
+ * @param editorFrameRate - エディターのフレームレート
+ */
+export function applyTensionEdit(
+  phraseQuery: EditorFrameAudioQuery,
+  phraseStartTime: number,
+  tensionEditData: TensionEditValue[],
+  editorFrameRate: number,
+) {
+  if (phraseQuery.frameRate !== editorFrameRate) {
+    throw new Error(
+      "The frame rate between the phrase query and the editor does not match.",
+    );
+  }
+
+  const tension = phraseQuery.tension;
+  if (tension == undefined) {
+    throw new Error("phraseQuery.tension is undefined.");
+  }
+
+  // 各フレームに対応する音素情報を生成
+  const framePhonemes = convertToFramePhonemes(phraseQuery.phonemes);
+  if (tension.length !== framePhonemes.length) {
+    throw new Error("tension.length and framePhonemes.length do not match.");
+  }
+
+  // フレーズの開始フレーム（絶対時間軸）を計算
+  const phraseQueryStartFrame = Math.round(
+    phraseStartTime * phraseQuery.frameRate,
+  );
+
+  const nonPauseRanges = getTensionEditableFrameRanges(
+    framePhonemes,
+    phraseQueryStartFrame,
+  );
+
+  // NOTE: ピッチ編集と同じ遷移長にしている
+  const TRANSITION_LENGTH_MS = 60;
+  const transitionLength = Math.round(
+    (TRANSITION_LENGTH_MS / 1000) * phraseQuery.frameRate,
+  );
+  const transitionConstraint = {
+    left: Math.floor(transitionLength / 2),
+    right: Math.floor(transitionLength / 2),
+  };
+
+  // 各区間に対してテンション編集を適用
+  for (const nonPauseRange of nonPauseRanges) {
+    const isEditedFlags: boolean[] = [];
+
+    // 元のテンションとの差分を格納する配列
+    const tensionDiff: number[] = [];
+
+    for (let i = nonPauseRange.startFrame; i < nonPauseRange.endFrame; i++) {
+      const indexInPhrase = i - phraseQueryStartFrame;
+      const editValue =
+        i < tensionEditData.length ? tensionEditData[i] : undefined;
+      const isEdited = editValue != null;
+
+      isEditedFlags.push(isEdited);
+      tensionDiff.push(isEdited ? editValue - tension[indexInPhrase] : 0);
+    }
+
+    // 編集データが一つもない場合はスキップ
+    if (!isEditedFlags.includes(true)) {
+      continue;
+    }
+
+    // 「編集済み」と「未編集」の境界を滑らかにつなぐ
+    if (transitionConstraint.left !== 0 || transitionConstraint.right !== 0) {
+      const editBoundaryIndices: number[] = [];
+      for (let i = 1; i < isEditedFlags.length; i++) {
+        if (isEditedFlags[i] !== isEditedFlags[i - 1]) {
+          editBoundaryIndices.push(i);
+        }
+      }
+      applySmoothTransitions(
+        tensionDiff,
+        editBoundaryIndices,
+        transitionConstraint,
+      );
+    }
+
+    // 処理結果をphraseQuery.tensionに書き戻す
+    for (let i = 0; i < tensionDiff.length; i++) {
+      const indexInPhrase =
+        nonPauseRange.startFrame + i - phraseQueryStartFrame;
+      tension[indexInPhrase] = clamp(
+        tension[indexInPhrase] + tensionDiff[i],
+        MIN_TENSION,
+        MAX_TENSION,
+      );
+    }
   }
 }
 
