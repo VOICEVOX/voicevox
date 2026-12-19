@@ -1,8 +1,6 @@
-import type {
-  TensionEditValue,
-  TensionPreviewEdit,
-} from "./tensionEditorStateMachine/common";
+import type { TensionPreviewEdit } from "./tensionEditorStateMachine/common";
 import type { VolumeEditableFrameRange } from "./volumeEditRanges";
+import type { TensionEditValue } from "@/domain/project/type";
 import { ExhaustiveError } from "@/type/utility";
 
 /**

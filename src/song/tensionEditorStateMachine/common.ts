@@ -4,9 +4,6 @@ import type { VolumeEditableFrameRange } from "../volumeEditRanges";
 import type { Store } from "@/store";
 import type { TrackId } from "@/type/preload";
 
-/** 編集データの1フレーム分の値。nullは未編集のフレームを表す。 */
-export type TensionEditValue = number | null;
-
 export type PositionOnTensionEditor = {
   readonly frame: number;
   readonly value: number;

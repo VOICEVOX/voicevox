@@ -74,12 +74,9 @@ import {
 import ContextMenu, {
   type ContextMenuItemData,
 } from "@/components/Menu/ContextMenu/Presentation.vue";
-import type { Note, Tempo } from "@/domain/project/type";
+import type { Note, Tempo, TensionEditValue } from "@/domain/project/type";
 import type { TensionValueScale } from "@/song/tensionEditMode";
-import type {
-  TensionEditValue,
-  TensionEditorPreviewMode,
-} from "@/song/tensionEditorStateMachine/common";
+import type { TensionEditorPreviewMode } from "@/song/tensionEditorStateMachine/common";
 import { secondToTick } from "@/song/music";
 import {
   getXInBorderBox,
