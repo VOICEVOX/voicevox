@@ -50,3 +50,33 @@ test("シンガーと歌い方を個別に変更できる", async ({ page }) => 
     ).toBeVisible();
   });
 });
+
+test("声量・音域の手入力を外側クリックで確定し、Escで取り消せる", async ({
+  page,
+}) => {
+  await navigateToSong(page);
+  const settings = page.getByRole("button", { name: /^歌い方/ });
+
+  for (const name of ["声量", "音域"]) {
+    const input = page.getByRole("spinbutton", { name, exact: true });
+
+    await test.step(`${name}を手入力して外側をクリックすると変更が確定する`, async () => {
+      await settings.click();
+      await input.fill("7");
+      await page.getByRole("button", { name: "先頭へ", exact: true }).click();
+      await expect(input).toBeHidden();
+      await settings.click();
+      await expect(input).toHaveValue("7");
+    });
+
+    await test.step(`${name}を再入力してEscを押すと元の値に戻る`, async () => {
+      await input.fill("3");
+      await input.press("Escape");
+      await expect(input).toBeHidden();
+      await settings.click();
+      await expect(input).toHaveValue("7");
+      await input.press("Escape");
+      await expect(input).toBeHidden();
+    });
+  }
+});

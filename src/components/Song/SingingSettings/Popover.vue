@@ -1,8 +1,8 @@
 <template>
-  <SongPopover>
+  <SongPopover :open="popoverOpen" @update:open="setOpen">
     <slot />
     <template #content>
-      <div class="settings">
+      <div ref="content" class="settings">
         <span class="field-label">歌い方</span>
         <SongSelect
           :modelValue="singingTeacherStyleId"
@@ -61,7 +61,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref, useTemplateRef } from "vue";
 import SongAvatar from "@/components/SongBase/SongAvatar.vue";
 import SongNumberInput from "@/components/SongBase/SongNumberInput.vue";
 import SongPopover from "@/components/SongBase/SongPopover.vue";
@@ -95,6 +95,17 @@ const props = defineProps<{
 const store = useStore();
 const uiLocked = computed(() => store.getters.UI_LOCKED);
 const track = computed(() => getOrThrow(store.state.tracks, props.trackId));
+
+const content = useTemplateRef<HTMLElement>("content");
+const popoverOpen = ref(false);
+
+const setOpen = (open = false) => {
+  // 入力欄が消える前にフォーカスを外し、変更を確定する
+  if (!open) {
+    content.value?.querySelector<HTMLInputElement>("input:focus")?.blur();
+  }
+  popoverOpen.value = open;
+};
 
 type SingingTeacherOption = {
   label: string;
