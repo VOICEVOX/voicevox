@@ -1,10 +1,3 @@
-import type {
-  NoteEditTool,
-  PhonemeTimingEditTool,
-  PitchEditTool,
-  VolumeEditTool,
-} from "@/store/type";
-
 /**
  * ソングの編集ツールの表示名。
  *
@@ -12,6 +5,14 @@ import type {
  * ここで一元管理する。名前は操作対象（ピッチ・ボリュームなど）ではなく
  * 手段で呼ぶ（例: 「ピッチ削除」ではなく「消しゴム」）。
  */
+
+import type {
+  NoteEditTool,
+  PhonemeTimingEditTool,
+  PitchEditTool,
+  VolumeEditTool,
+} from "@/store/type";
+
 export const noteEditToolLabels: Record<NoteEditTool, string> = {
   SELECT_FIRST: "選択優先",
   EDIT_FIRST: "入力優先",
