@@ -10,7 +10,8 @@ import type { Result } from "@/type/result";
 export interface WelcomeSandbox {
   getStartupOptions(): Promise<{ target: RuntimeTarget | undefined }>;
   finishAutoInstall(result: Result<void>): Promise<void>;
-  installEngine(obj: {
+  installEngineFromLocalVvpp(engineId: EngineId): Promise<boolean>;
+  downloadAndInstallEngine(obj: {
     engineId: EngineId;
     target: RuntimeTarget;
   }): Promise<void>;
@@ -28,7 +29,7 @@ export interface WelcomeSandbox {
   getCurrentTheme(): Promise<string>;
   displayReady(): Promise<void>;
   registerIpcHandler(listeners: {
-    updateEngineDownloadProgress?: (obj: {
+    updateEngineInstallProgress?: (obj: {
       engineId: EngineId;
       progress: number;
       type: "download" | "install";

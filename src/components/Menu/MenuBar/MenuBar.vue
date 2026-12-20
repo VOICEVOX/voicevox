@@ -177,6 +177,7 @@ watch(uiLocked, () => {
 @use "@/styles/colors" as colors;
 
 .q-bar {
+  height: vars.$menubar-height;
   min-height: vars.$menubar-height;
   -webkit-app-region: drag; // Electronのドラッグ領域
   :deep(.q-btn) {

@@ -1,6 +1,7 @@
 import type { Patch } from "immer";
 import { z } from "zod";
 import type { Project as UfProject } from "@sevenc-nanashi/utaformatix-ts";
+import { createCommandMutationTree, type PayloadRecipeTree } from "./command";
 import type {
   MutationTree,
   MutationsBase,
@@ -11,7 +12,6 @@ import type {
   Store,
   DotNotationActionContext,
 } from "./vuex";
-import { createCommandMutationTree, type PayloadRecipeTree } from "./command";
 import type { WavStream } from "@/domain/wavStream";
 import type {
   AccentPhrase,
@@ -396,10 +396,6 @@ export type AudioStoreTypes = {
       styleId: StyleId;
       copyIndexes: number[];
     }): Promise<AccentPhrase[]>;
-  };
-
-  DEFAULT_PROJECT_FILE_BASE_NAME: {
-    getter: string;
   };
 
   DEFAULT_AUDIO_FILE_NAME: {
@@ -1820,6 +1816,10 @@ export type CommandStoreTypes = {
     action(payload: { editor: EditorType }): void;
   };
 
+  ACTIVATE_NEAREST_AUDIO_ITEM_IF_REMOVED: {
+    action(payload: { previousAudioKeys: AudioKey[] }): void;
+  };
+
   LAST_COMMAND_IDS: {
     getter: Record<EditorType, CommandId | null>;
   };
@@ -2075,6 +2075,10 @@ export type ProjectStoreTypes = {
 
   PROJECT_NAME: {
     getter: string | undefined;
+  };
+
+  DEFAULT_PROJECT_FILE_BASE_NAME: {
+    getter: string;
   };
 
   SET_PROJECT_FILEPATH: {

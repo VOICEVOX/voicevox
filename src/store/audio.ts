@@ -1,5 +1,28 @@
 import { toBase64 } from "fast-base64";
-import { createUILockAction } from "./ui";
+import { convertAudioQueryFromEngineToEditor } from "./proxy";
+import {
+  generateUniqueIdAndQuery,
+  NotMorphableError,
+  generateLabFromAudioQuery,
+  handlePossiblyNotMorphableError,
+  isMorphable,
+  type AudioUniqueId,
+} from "./audioGenerate";
+import { determineNextPresetKey } from "./preset";
+import { createPartialStore } from "./vuex";
+import {
+  buildAudioFileNameFromRawData,
+  isAccentPhrasesTextDifferent,
+  currentDateString,
+  extractExportText,
+  extractYomiText,
+  DEFAULT_STYLE_NAME,
+  formatCharacterStyleName,
+  TuningTranscription,
+  filterCharacterInfosByStyleType,
+  DEFAULT_PROJECT_NAME,
+  generateUniqueFilePath,
+} from "./utility";
 import {
   type AudioItem,
   type SaveResultObject,
@@ -11,31 +34,7 @@ import {
   transformCommandStore,
   type EditorAudioQuery,
 } from "./type";
-import {
-  buildAudioFileNameFromRawData,
-  isAccentPhrasesTextDifferent,
-  currentDateString,
-  extractExportText,
-  extractYomiText,
-  sanitizeFileName,
-  DEFAULT_STYLE_NAME,
-  formatCharacterStyleName,
-  TuningTranscription,
-  filterCharacterInfosByStyleType,
-  DEFAULT_PROJECT_NAME,
-  generateUniqueFilePath,
-} from "./utility";
-import { createPartialStore } from "./vuex";
-import { determineNextPresetKey } from "./preset";
-import {
-  generateUniqueIdAndQuery,
-  NotMorphableError,
-  generateLabFromAudioQuery,
-  handlePossiblyNotMorphableError,
-  isMorphable,
-  type AudioUniqueId,
-} from "./audioGenerate";
-import { convertAudioQueryFromEngineToEditor } from "./proxy";
+import { createUILockAction } from "./ui";
 import { LruCache } from "@/helpers/lruCache";
 import {
   convertHiraToKana,
@@ -1203,32 +1202,6 @@ export const audioStore = createPartialStore<AudioStoreTypes>({
         accentPhrases[index] = fetchedAccentPhrases[index];
       }
       return accentPhrases;
-    },
-  },
-
-  DEFAULT_PROJECT_FILE_BASE_NAME: {
-    getter: (state) => {
-      // NOTE: 起動時にソングエディタが開かれた場合、トークの初期化が行われずAudioCellが作成されない
-      // TODO: ソングエディタが開かれてい場合はこの関数を呼ばないようにし、warningを出す
-      if (state.audioKeys.length === 0) {
-        return DEFAULT_PROJECT_NAME;
-      }
-
-      const headItemText = state.audioItems[state.audioKeys[0]].text;
-
-      const tailItemText =
-        state.audioItems[state.audioKeys[state.audioKeys.length - 1]].text;
-
-      const headTailItemText =
-        state.audioKeys.length === 1
-          ? headItemText
-          : headItemText + "..." + tailItemText;
-
-      const defaultFileBaseName = sanitizeFileName(headTailItemText);
-
-      return defaultFileBaseName === ""
-        ? DEFAULT_PROJECT_NAME
-        : defaultFileBaseName;
     },
   },
 
