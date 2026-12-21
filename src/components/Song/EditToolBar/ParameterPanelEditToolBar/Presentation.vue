@@ -2,13 +2,13 @@
   <EditToolBar>
     <template #start>
       <SongToggleGroup v-model="editTarget" class="edit-target" type="single">
-        <SongToggleGroupItem label="ボリューム" value="VOLUME" />
+        <SongToggleGroupItem label="音素タイミング" value="PHONEME_TIMING" />
         <SongToggleGroupItem
           label="テンション"
           value="TENSION"
           :disabled="!isTensionSupported"
         />
-        <SongToggleGroupItem label="音素タイミング" value="PHONEME_TIMING" />
+        <SongToggleGroupItem label="ボリューム" value="VOLUME" />
       </SongToggleGroup>
     </template>
     <!-- TODO: ツール名の語彙（描画・削除など）を、ピッチ・ボリューム・音素タイミングで揃える -->

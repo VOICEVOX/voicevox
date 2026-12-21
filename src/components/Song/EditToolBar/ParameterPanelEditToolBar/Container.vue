@@ -62,12 +62,12 @@ const isTensionSupported = computed(() => {
   );
 });
 
-// テンションに対応していないのに編集対象がテンションになっている場合は、ボリュームに切り替える
+// テンションに対応していないのに編集対象がテンションになっている場合は、先頭の音素タイミングに切り替える
 watch(
   isTensionSupported,
   (isSupported) => {
     if (!isSupported && editTarget.value === "TENSION") {
-      editTarget.value = "VOLUME";
+      editTarget.value = "PHONEME_TIMING";
     }
   },
   { immediate: true },

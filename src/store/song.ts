@@ -771,7 +771,7 @@ export const songStoreState: SongStoreState = {
   sequencerVolumeTool: "DRAW",
   sequencerTensionTool: "DRAW",
   sequencerPhonemeTimingTool: "MOVE",
-  parameterPanelEditTarget: "VOLUME",
+  parameterPanelEditTarget: "PHONEME_TIMING",
   sequencerVolumeVisible: false,
   _selectedNoteIds: new Set(),
   nowPlaying: false,
