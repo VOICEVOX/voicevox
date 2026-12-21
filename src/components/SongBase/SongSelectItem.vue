@@ -1,9 +1,11 @@
 <template>
-  <SelectItem class="song-select-item" :value :disabled>
+  <SelectItem class="song-select-item" :value :disabled :textValue="label">
     <SelectItemIndicator class="indicator">
       <SongIcon name="check" size="small" />
     </SelectItemIndicator>
-    <SelectItemText>{{ label }}</SelectItemText>
+    <SelectItemText>
+      <slot>{{ label }}</slot>
+    </SelectItemText>
   </SelectItem>
 </template>
 

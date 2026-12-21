@@ -10,6 +10,7 @@
         align="start"
         :sideOffset="4"
         avoidCollisions
+        hideWhenDetached
         :collisionPadding="8"
       >
         <slot name="content" />
@@ -44,8 +45,7 @@ const open = defineModel<boolean>("open");
 :deep(.song-popover) {
   @include song-mixin.popup-surface;
   padding: song-vars.$space-16;
-  border-radius: song-vars.$radius-12;
-  box-shadow: song-vars.$shadow-popup;
+  border-radius: song-vars.$radius-16;
   z-index: vars.$z-index-dropdown;
 }
 </style>

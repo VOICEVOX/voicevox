@@ -4,11 +4,16 @@
       :aria-label="label"
       v-bind="$attrs"
       class="song-select-trigger"
+      :class="[size, { flat }]"
     >
       <span v-if="label != undefined" class="label" aria-hidden="true">{{
         label
       }}</span>
-      <SelectValue class="value" :placeholder />
+      <SelectValue class="value" :placeholder>
+        <template v-if="$slots.value != undefined" #default="{ modelValue }">
+          <slot name="value" :modelValue />
+        </template>
+      </SelectValue>
       <SelectIcon asChild>
         <SongIcon name="keyboard_arrow_down" size="small" />
       </SelectIcon>
@@ -18,7 +23,7 @@
       <SelectContent
         class="song-select-content"
         position="popper"
-        align="end"
+        :align="align ?? 'end'"
         :sideOffset="4"
         :collisionPadding="8"
         avoidCollisions
@@ -57,7 +62,10 @@ defineProps<{
   placeholder?: string;
   defaultValue?: T;
   disabled?: boolean;
+  size?: "default" | "small";
+  flat?: boolean;
   label?: string;
+  align?: "start" | "center" | "end";
 }>();
 
 const model = defineModel<T>();
@@ -73,9 +81,9 @@ const open = defineModel<boolean>("open");
   display: flex;
   align-items: center;
   gap: song-vars.$space-6;
-  height: song-vars.$size-control-small;
+  height: song-vars.$size-control;
   padding: 0 song-vars.$space-4 0 song-vars.$space-8;
-  border: none;
+  border: 1px solid var(--scheme-color-song-border);
   border-radius: song-vars.$radius-8;
   background-color: transparent;
   color: var(--scheme-color-song-on-surface-sub);
@@ -85,6 +93,14 @@ const open = defineModel<boolean>("open");
   @include song-mixin.state-layer;
   @include song-mixin.focus-ring;
   @include song-mixin.disabled;
+
+  &.small {
+    height: song-vars.$size-control-small;
+  }
+
+  &.flat {
+    border: none;
+  }
 }
 
 .label {
@@ -92,6 +108,7 @@ const open = defineModel<boolean>("open");
 }
 
 .value {
+  margin-right: auto;
   color: var(--scheme-color-on-surface);
   font-size: song-vars.$font-size-control;
   font-variant-numeric: tabular-nums;
@@ -101,9 +118,8 @@ const open = defineModel<boolean>("open");
   @include song-mixin.popup-surface;
   min-width: max(120px, var(--reka-select-trigger-width));
   max-height: var(--reka-select-content-available-height);
-  padding: song-vars.$space-4;
-  border-radius: song-vars.$radius-12;
-  box-shadow: song-vars.$shadow-popup;
+  padding: song-vars.$space-8;
+  border-radius: song-vars.$radius-16;
   z-index: vars.$z-index-dropdown;
 }
 </style>
