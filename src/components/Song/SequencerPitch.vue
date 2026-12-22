@@ -80,7 +80,6 @@ const singingGuidesInSelectedTrack = computed(() => {
       phrase.singingPitchKey,
     );
 
-    // NOTE: ピッチは編集後の音素タイミングで生成されるので、音素列にも編集を適用する
     const phonemeTimings = toPhonemeTimings(phraseQuery.phonemes);
     applyPhonemeTimingEdit(
       phonemeTimings,
