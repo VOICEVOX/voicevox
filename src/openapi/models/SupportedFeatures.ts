@@ -80,6 +80,18 @@ export interface SupportedFeatures {
      */
     sing?: boolean;
     /**
+     * 歌唱の音素ごとの乱数シード
+     * @type {boolean}
+     * @memberof SupportedFeatures
+     */
+    singPhonemeSeed?: boolean;
+    /**
+     * 歌唱のフレームごとのテンション
+     * @type {boolean}
+     * @memberof SupportedFeatures
+     */
+    singTension?: boolean;
+    /**
      * 音声ライブラリのインストール・アンインストール
      * @type {boolean}
      * @memberof SupportedFeatures
@@ -142,6 +154,8 @@ export function SupportedFeaturesFromJSONTyped(json: any, ignoreDiscriminator: b
         'interrogativeUpspeak': json['interrogative_upspeak'],
         'synthesisMorphing': json['synthesis_morphing'],
         'sing': !exists(json, 'sing') ? undefined : json['sing'],
+        'singPhonemeSeed': !exists(json, 'sing_phoneme_seed') ? undefined : json['sing_phoneme_seed'],
+        'singTension': !exists(json, 'sing_tension') ? undefined : json['sing_tension'],
         'manageLibrary': !exists(json, 'manage_library') ? undefined : json['manage_library'],
         'returnResourceUrl': !exists(json, 'return_resource_url') ? undefined : json['return_resource_url'],
         'applyKatakanaEnglish': !exists(json, 'apply_katakana_english') ? undefined : json['apply_katakana_english'],
@@ -168,6 +182,8 @@ export function SupportedFeaturesToJSON(value?: SupportedFeatures | null): any {
         'interrogative_upspeak': value.interrogativeUpspeak,
         'synthesis_morphing': value.synthesisMorphing,
         'sing': value.sing,
+        'sing_phoneme_seed': value.singPhonemeSeed,
+        'sing_tension': value.singTension,
         'manage_library': value.manageLibrary,
         'return_resource_url': value.returnResourceUrl,
         'apply_katakana_english': value.applyKatakanaEnglish,
