@@ -58,6 +58,7 @@
             "
             :disabled="uiLocked || props.isSingerLoading"
             @keyup.enter.stop
+            @keyup.space.stop
           >
             <SongSkeleton
               v-if="props.isSingerLoading"
