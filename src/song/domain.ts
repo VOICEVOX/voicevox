@@ -7,7 +7,11 @@ import {
 } from "./utility";
 import { getRepresentableNoteTypes, isValidNotes } from "./music";
 import { decibelToLinear } from "./audio";
-import { convertLongVowel, moraPattern } from "@/domain/japanese";
+import {
+  convertHiraToKana,
+  convertLongVowel,
+  moraPattern,
+} from "@/domain/japanese";
 import {
   type Phrase,
   type PhraseSource,
@@ -728,6 +732,16 @@ export const splitLyricsByMoras = (
     );
   }
   return moraAndNonMoras;
+};
+
+/**
+ * 歌詞がちょうど1モーラかどうかを判定する。
+ * 長音のみの歌詞は、単独では発音が決まらないため1モーラとみなさない。
+ */
+export const isSingleMoraLyric = (lyric: string): boolean => {
+  const kana = convertHiraToKana(lyric);
+  const matches = [...kana.matchAll(moraPattern)];
+  return matches.length === 1 && matches[0][0] === kana && kana !== "ー";
 };
 
 /**

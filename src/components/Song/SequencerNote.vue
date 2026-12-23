@@ -45,7 +45,7 @@
       transitionShow=""
       transitionHide=""
     >
-      フレーズが生成できません。歌詞は日本語1文字までです。
+      {{ phraseErrorMessage }}
     </QTooltip>
   </div>
   <div
@@ -70,7 +70,7 @@ import ContextMenu, {
 } from "@/components/Menu/ContextMenu/Container.vue";
 import { useStore } from "@/store";
 import type { Note } from "@/domain/project/type";
-import { getDefaultLyric } from "@/song/domain";
+import { getDefaultLyric, isSingleMoraLyric } from "@/song/domain";
 import {
   getKeyBaseHeight,
   tickToBaseX,
@@ -164,14 +164,24 @@ const hasPhraseError = computed(() => {
   );
 });
 
+// ノートの歌詞。未設定の場合はデフォルトの歌詞
+const noteLyric = computed(
+  () =>
+    props.note.lyric ??
+    getDefaultLyric(props.note.noteNumber, state.defaultLyricMode),
+);
+
+// フレーズ生成エラーのメッセージ。
+// 歌詞以外が原因のこともあるため、このノートの歌詞が正しくないときだけ歌詞について案内する
+const phraseErrorMessage = computed(() =>
+  isSingleMoraLyric(noteLyric.value)
+    ? "フレーズが生成できません。"
+    : "フレーズが生成できません。歌詞は日本語1文字までです。",
+);
+
 // 表示する歌詞。
 // 優先度：入力中の歌詞 > 渡された（=Storeの）歌詞
-const lyricToDisplay = computed(() => {
-  const noteLyric =
-    props.note.lyric ??
-    getDefaultLyric(props.note.noteNumber, state.defaultLyricMode);
-  return props.previewLyric ?? noteLyric;
-});
+const lyricToDisplay = computed(() => props.previewLyric ?? noteLyric.value);
 
 // 状態に応じたCSSクラス
 const classes = computed(() => {

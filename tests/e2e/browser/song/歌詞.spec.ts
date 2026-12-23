@@ -99,3 +99,46 @@ test("複数ノートの歌詞を一度に編集できる", async ({ page }) => 
     expect(afterLyrics).toEqual(["か", "き", "くけこ"]);
   });
 });
+
+test("フレーズ生成エラー時、歌詞が正しくないノートにだけ歌詞の案内を表示する", async ({
+  page,
+}) => {
+  await navigateToSong(page);
+
+  await test.step("同じフレーズになるように、隣り合うノートを追加", async () => {
+    await addNotes(page, 1);
+    const sequencer = getSequencer(page);
+    const note = sequencer.locator(".note");
+    const noteBox = ensureNotNullish(await note.boundingBox());
+    const sequencerBox = ensureNotNullish(await sequencer.boundingBox());
+    await sequencer.click({
+      position: {
+        x: noteBox.x + noteBox.width * 1.5 - sequencerBox.x,
+        y: 171,
+      },
+    });
+    await expect(note).toHaveCount(2);
+  });
+  await editNoteLyric(page, (await getSortedNotes(page))[0], "あ漢字");
+
+  const errorNotes = getSequencer(page).locator(".note.invalid-phrase");
+  await expect(errorNotes).toHaveCount(2);
+
+  const [validNote, invalidNote] = await getSortedNotes(page);
+
+  await test.step("歌詞が正しいノートには歌詞の案内を表示しない", async () => {
+    await validNote.hover();
+    await expect(
+      page.getByText("フレーズが生成できません。", { exact: true }),
+    ).toBeVisible();
+  });
+
+  await test.step("歌詞が正しくないノートには歌詞の案内を表示する", async () => {
+    await invalidNote.hover();
+    await expect(
+      page.getByText("フレーズが生成できません。歌詞は日本語1文字までです。", {
+        exact: true,
+      }),
+    ).toBeVisible();
+  });
+});
