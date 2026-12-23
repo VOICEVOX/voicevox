@@ -4092,7 +4092,7 @@ export const songCommandStore = transformCommandStore(
       action: createUILockAction(
         async ({ state, getters, actions }, { project, trackIndexes }) => {
           const { tempos, timeSignatures, tracks, tpqn } =
-            ufProjectToVoicevox(project);
+            await ufProjectToVoicevox(project);
 
           if (tpqn !== state.tpqn) {
             throw new Error("TPQN does not match. Must be converted.");
