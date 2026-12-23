@@ -4,11 +4,23 @@ import { getConfigManager } from "../electronConfig";
 import { type IpcMainHandle, registerIpcMainHandle } from "../ipc";
 import { getAppStateController } from "../appStateController";
 import { getWelcomeWindowManager } from "./windowManager/welcome";
-import type { WelcomeIpcIHData } from "@/welcome/backend/ipcType";
+import type {
+  WelcomeIpcIHData,
+  WelcomeIpcSOData,
+} from "@/welcome/backend/ipcType";
 import { createLogger } from "@/helpers/log";
 import { assertNonNullable } from "@/type/utility";
 
 const log = createLogger("WelcomeIpcMainHandle");
+
+type InstallProgress =
+  WelcomeIpcSOData["UPDATE_ENGINE_INSTALL_PROGRESS"]["args"][0];
+
+function writeCliProgress({ engineId, type, progress }: InstallProgress) {
+  process.stdout.write(
+    `Engine ${engineId} ${type} progress: ${progress.toFixed(2)}%\n`,
+  );
+}
 
 class WelcomeIpcMainHandleManager {
   constructor(private installTarget?: string) {}
@@ -75,6 +87,7 @@ class WelcomeIpcMainHandleManager {
         // ダウンロードしてインストールする
         let lastUpdateTime = 0;
         let lastLogTime = 0;
+        let lastCliProgress: InstallProgress | undefined;
         const targetPackageInfo = status.availableRuntimeTargets.find(
           (targetInfo) => targetInfo.target === obj.target,
         );
@@ -88,15 +101,29 @@ class WelcomeIpcMainHandleManager {
           targetPackageInfo.packageInfo,
           {
             onProgress: ({ type, progress }) => {
-              if (Date.now() - lastUpdateTime > 100) {
-                lastUpdateTime = Date.now();
+              const now = Date.now();
+              if (
+                this.installTarget != undefined &&
+                (lastCliProgress?.type !== type ||
+                  (lastCliProgress.progress !== 100 &&
+                    (progress === 100 || now - lastLogTime >= 1000)))
+              ) {
+                lastLogTime = now;
+                lastCliProgress = { engineId: obj.engineId, type, progress };
+                writeCliProgress(lastCliProgress);
+              }
+              if (now - lastUpdateTime > 100) {
+                lastUpdateTime = now;
                 welcomeWindowManager.ipc.UPDATE_ENGINE_INSTALL_PROGRESS({
                   engineId: obj.engineId,
                   progress,
                   type,
                 });
-              } else if (Date.now() - lastLogTime > 1000) {
-                lastLogTime = Date.now();
+              } else if (
+                this.installTarget == undefined &&
+                now - lastLogTime > 1000
+              ) {
+                lastLogTime = now;
                 log.info(
                   `Engine ${obj.engineId} ${type} progress: ${progress.toFixed(2)}%`,
                 );
