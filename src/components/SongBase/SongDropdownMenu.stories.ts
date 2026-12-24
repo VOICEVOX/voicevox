@@ -1,6 +1,7 @@
 import { ref } from "vue";
 import type { Meta, StoryObj } from "@storybook/vue3-vite";
 
+import SongAvatar from "./SongAvatar.vue";
 import SongDropdownMenu from "./SongDropdownMenu.vue";
 import SongMenuItem from "./SongMenuItem.vue";
 import SongMenuLabel from "./SongMenuLabel.vue";
@@ -11,6 +12,7 @@ import icon2 from "@/mock/engineMock/assets/icon_2.png";
 import icon3 from "@/mock/engineMock/assets/icon_3.png";
 
 const components = {
+  SongAvatar,
   SongDropdownMenu,
   SongMenuItem,
   SongMenuLabel,
@@ -82,14 +84,14 @@ export const WithIcon: Story = {
           @select="selected = singer.label"
         >
           <template #icon>
-            <img :src="singer.icon" alt="" width="28" height="28" style="border-radius: 50%" />
+            <SongAvatar size="28px" :src="singer.icon" />
           </template>
         </SongMenuItem>
         <SongMenuSeparator />
         <SongMenuLabel label="ハミング" />
         <SongSubMenu label="シンガー3" :selected="styles.includes(selected)">
           <template #icon>
-            <img :src="icon3" alt="" width="28" height="28" style="border-radius: 50%" />
+            <SongAvatar size="28px" :src="icon3" />
           </template>
           <SongMenuItem
             v-for="style in styles"
@@ -99,7 +101,7 @@ export const WithIcon: Story = {
             @select="selected = style"
           >
             <template #icon>
-              <img :src="icon3" alt="" width="28" height="28" style="border-radius: 50%" />
+              <SongAvatar size="28px" :src="icon3" />
             </template>
           </SongMenuItem>
         </SongSubMenu>
