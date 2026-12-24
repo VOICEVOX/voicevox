@@ -339,39 +339,19 @@ function getArgv(): string[] {
 }
 
 function parseArgv(argv: string[]): Argv {
-  let installTarget: string | undefined;
-  let initialFilePath: string | undefined;
-  yargs(argv)
-    .command(
-      ["$0 [path]", "open [path]"],
-      "Open a file",
-      (yargs) => yargs.positional("path", { type: "string" }),
-      (args) => {
-        initialFilePath = args.path;
-      },
-    )
-    .command(
-      "install-engine",
-      "Install engine",
-      (yargs) =>
-        yargs.option("target", {
-          type: "string",
-          demandOption: true,
-          describe: "Target engine to install",
-          coerce: (arg) => runtimeTargetSchema.parse(arg),
-        }),
-      (args) => {
-        installTarget = args.target;
-      },
-    )
+  if (argv[0] !== "install-engine") {
+    return { type: "start", path: isProduction && isMac ? undefined : argv[0] };
+  }
+  const { target } = yargs(argv.slice(1))
+    .option("target", {
+      type: "string",
+      demandOption: true,
+      describe: "Target engine to install",
+      coerce: (arg) => runtimeTargetSchema.parse(arg),
+    })
     .help()
     .parseSync();
-
-  if (installTarget != undefined) {
-    return { type: "install-engine", target: installTarget };
-  } else {
-    return { type: "start", path: initialFilePath };
-  }
+  return { type: "install-engine", target };
 }
 
 const menuTemplateForMac: Electron.MenuItemConstructorOptions[] = [
@@ -529,6 +509,7 @@ void app.whenReady().then(async () => {
   });
 
   // 多重起動防止
+  // TODO: readyを待たずにもっと早く実行すべき
   if (
     !isDevelopment &&
     !isTest &&
@@ -538,8 +519,12 @@ void app.whenReady().then(async () => {
     } satisfies SingleInstanceLockData)
   ) {
     log.info("VOICEVOX already running. Cancelling launch.");
-    if (argv.type === "install-engine") app.exit(1);
-    else getAppStateController().shutdown();
+    if (argv.type === "install-engine") {
+      app.exit(1);
+      return;
+    }
+    log.info(`File path sent: ${argv.path}`);
+    getAppStateController().shutdown();
     return;
   }
 

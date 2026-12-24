@@ -271,7 +271,6 @@ function createWelcomeStore() {
         setEngineInstallState(engineId, { progress, type });
       },
     });
-
     void applyThemeFromConfig().then(() => {
       void window.welcomeBackend.displayReady();
     });

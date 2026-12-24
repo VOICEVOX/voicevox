@@ -72,16 +72,15 @@ class WelcomeIpcMainHandleManager {
           obj.target,
           {
             onProgress: ({ type, progress }) => {
-              const now = Date.now();
-              if (now - lastUpdateTime > 100) {
-                lastUpdateTime = now;
+              if (Date.now() - lastUpdateTime > 100) {
+                lastUpdateTime = Date.now();
                 welcomeWindowManager.ipc.UPDATE_ENGINE_INSTALL_PROGRESS({
                   engineId: obj.engineId,
                   progress,
                   type,
                 });
-              } else if (now - lastLogTime > 1000) {
-                lastLogTime = now;
+              } else if (Date.now() - lastLogTime > 1000) {
+                lastLogTime = Date.now();
                 log.info(
                   `Engine ${obj.engineId} ${type} progress: ${progress.toFixed(2)}%`,
                 );
@@ -126,8 +125,7 @@ class WelcomeIpcMainHandleManager {
         welcomeWindowManager.toggleMaximizeWindow();
       },
       CLOSE_WINDOW: () => {
-        const welcomeWindowManager = getWelcomeWindowManager();
-        welcomeWindowManager.close();
+        appStateController.shutdown();
       },
       IS_MAXIMIZED_WINDOW: () => {
         const welcomeWindowManager = getWelcomeWindowManager();
