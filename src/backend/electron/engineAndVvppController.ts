@@ -359,8 +359,10 @@ export class EngineAndVvppController {
     callbacks: { onProgress: ProgressCallback<"download" | "install"> },
   ) {
     const status = await this.fetchEnginePackageLatestInfo(engineId);
-    const targetPackage = status.availableRuntimeTargets.find(
-      (info) => info.target === target,
+    const targetPackage = status.availableRuntimeTargets.find((info) =>
+      target === "default"
+        ? info.packageInfo.displayInfo.default
+        : info.target === target,
     );
     assertNonNullable(
       targetPackage,
