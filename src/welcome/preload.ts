@@ -33,10 +33,6 @@ const ipcRendererInvokeProxy = new Proxy(
 ) as WelcomeIpcRendererInvoke;
 
 const api: WelcomeSandbox = {
-  getStartupOptions: () => ipcRendererInvokeProxy.GET_STARTUP_OPTIONS(),
-  finishAutoInstall: (result) =>
-    ipcRendererInvokeProxy.FINISH_AUTO_INSTALL(result),
-
   installEngineFromLocalVvpp: (engineId) => {
     return ipcRendererInvokeProxy.INSTALL_ENGINE_FROM_LOCAL_VVPP({ engineId });
   },

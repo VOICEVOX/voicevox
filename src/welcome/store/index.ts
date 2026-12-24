@@ -8,15 +8,9 @@ import type {
 import type { RuntimeTarget } from "@/domain/defaultEngine/latestDefaultEngine";
 import { setThemeToCss } from "@/domain/dom";
 import { themes } from "@/domain/theme";
-
 import type { EngineId } from "@/type/preload";
-import {
-  assertNonNullable,
-  ensureNotNullish,
-  UnreachableError,
-} from "@/type/utility";
+import { assertNonNullable, UnreachableError } from "@/type/utility";
 import { showErrorDialog } from "@/components/Dialog/Dialog";
-import { failure, success } from "@/type/result";
 
 type LatestInfoState =
   | { type: "loading" }
@@ -54,14 +48,11 @@ export type LaunchEditorState =
   { enabled: true } | { enabled: false; reason: string };
 
 function createWelcomeStore() {
-  const automaticInstall = ref(false);
   const allEngineState = ref<AllEngineState>({
     type: "uninitialized",
   });
 
   const launchEditorState = computed<LaunchEditorState>(() => {
-    if (automaticInstall.value)
-      return { enabled: false, reason: "エンジンをインストール中です。" };
     const allEngineStateLoaded = allEngineState.value;
     if (allEngineStateLoaded.type !== "loaded") {
       return { enabled: false, reason: "エンジンの情報を読み込み中です。" };
@@ -239,12 +230,11 @@ function createWelcomeStore() {
         `Engine package ${engineId} installation failed`,
         error,
       );
-      if (automaticInstall.value) throw error;
       await showErrorDialog("エンジンのインストールに失敗しました", error);
       return "failed";
     } finally {
       setEngineInstallState(engineId, { type: "idle" });
-      if (!automaticInstall.value) void fetchCurrentEngineInfo(engineId);
+      void fetchCurrentEngineInfo(engineId);
     }
 
     return "succeeded";
@@ -275,38 +265,6 @@ function createWelcomeStore() {
     void window.welcomeBackend.launchMainWindow();
   };
 
-  const autoInstallEngine = async (target: RuntimeTarget) => {
-    if (allEngineState.value.type !== "loaded") {
-      throw new UnreachableError();
-    }
-
-    // 今のところはデフォルトエンジンが複数あることはないとする
-    const allEngineStateLoaded = allEngineState.value;
-    if (allEngineStateLoaded.engineIds.length !== 1) {
-      throw new Error("Expected exactly one engine to be available");
-    }
-
-    const [engineId] = allEngineStateLoaded.engineIds;
-    const state = allEngineStateLoaded.engineStates[engineId];
-    if (state.installState.type !== "idle") {
-      throw new Error(`Engine ${engineId} is already being installed`);
-    }
-    if (state.latestInfo.type === "fetchError") throw state.latestInfo.error;
-    if (
-      state.latestInfo.type !== "fetched" ||
-      !state.latestInfo.info.availableRuntimeTargets.some(
-        (info) => info.target === target,
-      )
-    )
-      throw new Error(`Unsupported target: ${target}`);
-    setSelectedRuntimeTarget(engineId, target);
-
-    const result = await downloadAndInstallEngine(engineId);
-    if (result !== "succeeded") {
-      throw new Error(`Engine installation failed for engine ${engineId}`);
-    }
-  };
-
   const startup = async () => {
     window.welcomeBackend.registerIpcHandler({
       updateEngineInstallProgress: ({ engineId, progress, type }) => {
@@ -314,30 +272,14 @@ function createWelcomeStore() {
       },
     });
 
-    const { target } = await window.welcomeBackend.getStartupOptions();
-    automaticInstall.value = target != undefined;
     void applyThemeFromConfig().then(() => {
       void window.welcomeBackend.displayReady();
     });
 
-    if (!automaticInstall.value) {
-      await fetchEngineInfos();
-      return;
-    }
-
-    try {
-      await fetchEngineInfos();
-      await autoInstallEngine(ensureNotNullish(target));
-      await window.welcomeBackend.finishAutoInstall(success(undefined));
-    } catch (error) {
-      if (target == undefined) throw error;
-      window.welcomeBackend.logError(error);
-      await window.welcomeBackend.finishAutoInstall(failure(error as Error));
-    }
+    await fetchEngineInfos();
   };
 
   return {
-    automaticInstall,
     installEngineFromLocalVvpp,
     allEngineState,
     launchEditorState,

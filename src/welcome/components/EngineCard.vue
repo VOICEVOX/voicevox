@@ -158,11 +158,7 @@ watch(
   },
 );
 
-const isBusy = computed(
-  () =>
-    store.automaticInstall.value ||
-    engineState.value.installState.type !== "idle",
-);
+const isBusy = computed(() => engineState.value.installState.type !== "idle");
 
 const disableInstallButton = computed(
   () => isBusy.value || hasJustCompletedInstallation.value,

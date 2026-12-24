@@ -4,36 +4,18 @@ import { getConfigManager } from "../electronConfig";
 import { type IpcMainHandle, registerIpcMainHandle } from "../ipc";
 import { getAppStateController } from "../appStateController";
 import { getWelcomeWindowManager } from "./windowManager/welcome";
-import type {
-  WelcomeIpcIHData,
-  WelcomeIpcSOData,
-} from "@/welcome/backend/ipcType";
+import type { WelcomeIpcIHData } from "@/welcome/backend/ipcType";
 import { createLogger } from "@/helpers/log";
-import { assertNonNullable } from "@/type/utility";
 
 const log = createLogger("WelcomeIpcMainHandle");
 
-type InstallProgress =
-  WelcomeIpcSOData["UPDATE_ENGINE_INSTALL_PROGRESS"]["args"][0];
-
-function writeCliProgress({ engineId, type, progress }: InstallProgress) {
-  process.stdout.write(
-    `Engine ${engineId} ${type} progress: ${progress.toFixed(2)}%\n`,
-  );
-}
-
 class WelcomeIpcMainHandleManager {
-  constructor(private installTarget?: string) {}
   private getHandle(): IpcMainHandle<WelcomeIpcIHData> {
     const appStateController = getAppStateController();
     const engineAndVvppController = getEngineAndVvppController();
     const configManager = getConfigManager();
 
     return {
-      GET_STARTUP_OPTIONS: () => ({ target: this.installTarget }),
-      FINISH_AUTO_INSTALL: (_, result) => {
-        appStateController.shutdown(result.ok ? 0 : 1);
-      },
       INSTALL_ENGINE_FROM_LOCAL_VVPP: async (_, { engineId }) => {
         const windowManager = getWelcomeWindowManager();
         const selection = await windowManager.showOpenDialog({
@@ -79,39 +61,18 @@ class WelcomeIpcMainHandleManager {
       },
       DOWNLOAD_AND_INSTALL_ENGINE: async (_, obj) => {
         const welcomeWindowManager = getWelcomeWindowManager();
-        const status =
-          await engineAndVvppController.fetchEnginePackageLatestInfo(
-            obj.engineId,
-          );
 
         // ダウンロードしてインストールする
         let lastUpdateTime = 0;
         let lastLogTime = 0;
-        let lastCliProgress: InstallProgress | undefined;
-        const targetPackageInfo = status.availableRuntimeTargets.find(
-          (targetInfo) => targetInfo.target === obj.target,
-        );
-        assertNonNullable(
-          targetPackageInfo,
-          `Runtime target not found for engineId: ${obj.engineId}, target: ${obj.target}`,
-        );
 
         await engineAndVvppController.downloadAndInstallVvppEngine(
           app.getPath("downloads"),
-          targetPackageInfo.packageInfo,
+          obj.engineId,
+          obj.target,
           {
             onProgress: ({ type, progress }) => {
               const now = Date.now();
-              if (
-                this.installTarget != undefined &&
-                (lastCliProgress?.type !== type ||
-                  (lastCliProgress.progress !== 100 &&
-                    (progress === 100 || now - lastLogTime >= 1000)))
-              ) {
-                lastLogTime = now;
-                lastCliProgress = { engineId: obj.engineId, type, progress };
-                writeCliProgress(lastCliProgress);
-              }
               if (now - lastUpdateTime > 100) {
                 lastUpdateTime = now;
                 welcomeWindowManager.ipc.UPDATE_ENGINE_INSTALL_PROGRESS({
@@ -119,10 +80,7 @@ class WelcomeIpcMainHandleManager {
                   progress,
                   type,
                 });
-              } else if (
-                this.installTarget == undefined &&
-                now - lastLogTime > 1000
-              ) {
+              } else if (now - lastLogTime > 1000) {
                 lastLogTime = now;
                 log.info(
                   `Engine ${obj.engineId} ${type} progress: ${progress.toFixed(2)}%`,
@@ -185,8 +143,8 @@ class WelcomeIpcMainHandleManager {
 
 let manager: WelcomeIpcMainHandleManager | undefined;
 
-export function initializeWelcomeIpcMainHandleManager(installTarget?: string) {
-  manager = new WelcomeIpcMainHandleManager(installTarget);
+export function initializeWelcomeIpcMainHandleManager() {
+  manager = new WelcomeIpcMainHandleManager();
 }
 
 export function getWelcomeIpcMainHandleManager(): WelcomeIpcMainHandleManager {

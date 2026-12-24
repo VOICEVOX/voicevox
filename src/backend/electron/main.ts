@@ -12,6 +12,7 @@ import {
   getMainWindowManager,
   initializeMainWindowManager,
 } from "./manager/windowManager/main";
+import { installEngineFromCli } from "./cliInstaller";
 import configMigration014 from "./configMigration014";
 import { initializeRuntimeInfoManager } from "./manager/RuntimeInfoManager";
 import { getConfigManager } from "./electronConfig";
@@ -256,6 +257,7 @@ const onEngineProcessError = (engineInfo: EngineInfo, error: Error) => {
 
   // winが作られる前にエラーが発生した場合はwinへの通知を諦める
   // FIXME: winが作られた後にエンジンを起動させる
+  const mainWindowManager = getMainWindowManager();
   const win = mainWindowManager.win;
   if (win != undefined) {
     mainWindowManager.ipc.DETECTED_ENGINE_ERROR({ engineId });
@@ -277,31 +279,29 @@ initializeEngineInfoManager({
 initializeEngineProcessManager({ onEngineProcessError });
 initializeVvppManager({ vvppEngineDir, tmpDir: app.getPath("temp") });
 
-initializeAppStateController();
+if (argv.type === "start") {
+  initializeAppStateController();
 
-initializeIpcMainHandleManager({
-  staticDirPath: staticDir,
-  appDirPath,
-  initialFilePathGetter: () => (argv.type === "start" ? argv.path : undefined),
-});
-initializeWelcomeIpcMainHandleManager(
-  argv.type === "install-engine" ? argv.target : undefined,
-);
+  initializeIpcMainHandleManager({
+    staticDirPath: staticDir,
+    appDirPath,
+    initialFilePathGetter: () => argv.path,
+  });
+  initializeWelcomeIpcMainHandleManager();
 
-initializeMainWindowManager({
-  isDevelopment,
-  isTest,
-  staticDir: staticDir,
-});
-initializeWelcomeWindowManager({
-  isDevelopment,
-  isTest,
-  staticDir: staticDir,
-});
+  initializeMainWindowManager({
+    isDevelopment,
+    isTest,
+    staticDir: staticDir,
+  });
+  initializeWelcomeWindowManager({
+    isDevelopment,
+    isTest,
+    staticDir: staticDir,
+  });
+}
 
 const configManager = getConfigManager();
-const appStateController = getAppStateController();
-const mainWindowManager = getMainWindowManager();
 const engineAndVvppController = getEngineAndVvppController();
 
 /**
@@ -311,7 +311,7 @@ const engineAndVvppController = getEngineAndVvppController();
 function checkMultiEngineEnabled(): boolean {
   const enabled = configManager.get("enableMultiEngine");
   if (!enabled) {
-    mainWindowManager.showMessageBoxSync({
+    getMainWindowManager().showMessageBoxSync({
       type: "info",
       title: "マルチエンジン機能が無効です",
       message: `マルチエンジン機能が無効です。vvppファイルを使用するには設定からマルチエンジン機能を有効にしてください。`,
@@ -424,7 +424,11 @@ app.on("web-contents-created", (_e, contents) => {
 
 // Called before window closing
 app.on("before-quit", async (event) => {
-  appStateController.onQuitRequest({
+  if (argv.type === "install-engine") {
+    app.exit(1);
+    return;
+  }
+  getAppStateController().onQuitRequest({
     preventQuit: () => event.preventDefault(),
   });
 });
@@ -534,11 +538,24 @@ void app.whenReady().then(async () => {
     } satisfies SingleInstanceLockData)
   ) {
     log.info("VOICEVOX already running. Cancelling launch.");
-    appStateController.shutdown(argv.type === "install-engine" ? 1 : undefined);
+    if (argv.type === "install-engine") app.exit(1);
+    else getAppStateController().shutdown();
     return;
   }
 
-  if (argv.type === "start" && argv.path) {
+  if (argv.type === "install-engine") {
+    try {
+      await installEngineFromCli(argv.target);
+    } catch (error) {
+      log.error(error);
+      app.exit(1);
+      return;
+    }
+    app.exit(0);
+    return;
+  }
+
+  if (argv.path) {
     log.info(`Initial file path provided: ${argv.path}`);
     if (isVvppFile(argv.path)) {
       log.info(`vvpp file install: ${argv.path}`);
@@ -553,13 +570,14 @@ void app.whenReady().then(async () => {
     }
   }
 
-  await appStateController.startup(argv.type === "install-engine");
+  await getAppStateController().startup();
 });
 
 // 他のプロセスが起動したとき、`requestSingleInstanceLock`経由で`rawData`が送信される。
 app.on("second-instance", async (_event, _argv, _workDir, rawData) => {
   const data = rawData as SingleInstanceLockData;
   if (argv.type === "install-engine" || data.engineInstall) return;
+  const mainWindowManager = getMainWindowManager();
   const win = mainWindowManager.win;
   if (win == undefined) {
     // TODO: 起動シーケンス中の場合はWindowが作られるまで待つ
