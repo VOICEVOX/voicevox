@@ -22,6 +22,17 @@ function getPlatformDownloadInfo(): {
 } {
   switch (process.platform) {
     case "win32": {
+      let sevenZAPath: string;
+      switch (os.arch()) {
+        case "x64":
+          sevenZAPath = "x64/7za.exe";
+          break;
+        case "arm64":
+          sevenZAPath = "arm64/7za.exe";
+          break;
+        default:
+          throw new Error("Unsupported architecture for Windows");
+      }
       return {
         // 7za.exeは7z形式で圧縮されているので、展開用に7zr.exeも取得する。
         bootstrap: {
@@ -33,7 +44,7 @@ function getPlatformDownloadInfo(): {
         // 7za.dll、7zxa.dllはなくても動くので、除外する
         sha256:
           "396c180f12d2247c24b0b1fcd482c6fc2a2700f61211ffede1061dd971f5e104",
-        filesToExtract: ["7za.exe", "License.txt"],
+        filesToExtract: [sevenZAPath, "License.txt"],
       };
     }
     case "linux": {
@@ -136,7 +147,7 @@ if (await shouldDownload(filesToExtract)) {
   const extractor = url.endsWith(".7z")
     ? spawnSync(
         path.join(distPath, "7zr.exe"),
-        ["x", "-y", "-o" + distPath, sevenZipPath, ...filesToExtract],
+        ["e", "-y", "-o" + distPath, sevenZipPath, ...filesToExtract],
         {
           stdio: ["ignore", "inherit", "inherit"],
         },
