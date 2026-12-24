@@ -1,6 +1,11 @@
 import { test, expect, type Page } from "@playwright/test";
 
-import { gotoHome, navigateToSong } from "../../navigators";
+import {
+  gotoHome,
+  navigateToMain,
+  navigateToSong,
+  toggleSetting,
+} from "../../navigators";
 import { ensureNotNullish } from "@/type/utility";
 
 test.beforeEach(gotoHome);
@@ -12,6 +17,28 @@ async function getCurrentPlayhead(page: Page) {
   if (boundingBox == null) throw new Error("再生バーが見つかりません");
   return boundingBox;
 }
+
+test("パラメーターパネルを表示して起動したときにC4が上から2/3付近にある", async ({
+  page,
+}) => {
+  await navigateToMain(page);
+  await toggleSetting(page, "ソング：パラメーターパネルの表示");
+  await page.reload();
+  await page.getByRole("button", { name: "ソング", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "ボリューム", exact: true }),
+  ).toBeVisible();
+
+  const sequencer = page.getByLabel("シーケンサ");
+  const c4 = page.getByTitle("C4", { exact: true });
+  await expect
+    .poll(async () => {
+      const body = ensureNotNullish(await sequencer.boundingBox());
+      const key = ensureNotNullish(await c4.boundingBox());
+      return (key.y + key.height / 2 - body.y) / body.height;
+    })
+    .toBeCloseTo(2 / 3, 1);
+});
 
 test("再生ボタンを押して再生できる", async ({ page }) => {
   await navigateToSong(page);
