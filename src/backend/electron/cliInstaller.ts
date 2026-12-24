@@ -41,4 +41,6 @@ export async function installEngineFromCli(target: RuntimeTarget) {
       },
     },
   );
+
+  process.stdout.write(`Engine ${engineId} installed successfully\n`);
 }
