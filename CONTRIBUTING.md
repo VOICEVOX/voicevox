@@ -73,7 +73,7 @@ VOICEVOXには、下記のような貢献の仕方があります。
 
 ### 1. 製品版VOICEVOXを導入する
 
-- まず[VOICEVOXの製品版](https://voicevox.hiroshiba.jp/)を導入します。これによりすぐ使えるVOIECVOXエンジンを手に入れることができます。
+- まず[VOICEVOXの製品版](https://voicevox.hiroshiba.jp/)を導入します。これによりすぐ使えるVOICEVOXエンジンを手に入れることができます。
 
 ### 2. 開発環境の構築
 
