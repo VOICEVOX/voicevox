@@ -205,6 +205,31 @@ describe.each([
   },
 );
 
+describe.each([
+  { testName: "半角記号", open: "{", separator: "|", close: "}" },
+  { testName: "全角記号", open: "｛", separator: "｜", close: "｝" },
+])(
+  "extractExportTextとextractYomiTextのルビの範囲 $testName",
+  ({ open, separator, close }) => {
+    const param = { enableMemoNotation: false, enableRubyNotation: true };
+    const ruby = (writing: string, reading: string) =>
+      `${open}${writing}${separator}${reading}${close}`;
+
+    it("複数のルビをそれぞれスキップ", () => {
+      const text = `${ruby("漢字", "かんじ")}と${ruby("東京", "とうきょう")}です`;
+      expect(extractExportText(text, param)).toBe("漢字と東京です");
+      expect(extractYomiText(text, param)).toBe("かんじととうきょうです");
+    });
+
+    it("ルビではない括弧が前にあっても、ルビだけをスキップ", () => {
+      const notRuby = `${open}笑${close}今日は`;
+      const text = `${notRuby}${ruby("漢字", "かんじ")}です`;
+      expect(extractExportText(text, param)).toBe(`${notRuby}漢字です`);
+      expect(extractYomiText(text, param)).toBe(`${notRuby}かんじです`);
+    });
+  },
+);
+
 describe("TuningTranscription", () => {
   it("２つ以上のアクセント句でも正しくデータを転写できる", async () => {
     const before: AccentPhrase[] = [
