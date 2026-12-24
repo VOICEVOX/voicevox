@@ -82,16 +82,7 @@ onetimeWatch(
       });
       const trackId = store.state.trackOrder[0];
       await store.actions.SET_NOTES({ notes: [], trackId });
-      // CI上のe2eテストのNemoエンジンには歌手がいないためエラーになるのでワークアラウンド
-      // FIXME: 歌手をいると見せかけるmock APIを作り、ここのtry catchを削除する
-      try {
-        await store.actions.SET_SINGER({
-          trackId,
-          withRelated: true,
-        });
-      } catch (e) {
-        window.backend.logError(e);
-      }
+      await store.actions.SET_SINGER({ trackId, withRelated: true });
     }
 
     await store.actions.SET_VOLUME({ volume: 0.6 });

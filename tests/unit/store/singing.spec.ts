@@ -7,6 +7,7 @@ import {
   NoteId,
   SpeakerId,
   StyleId,
+  type StyleType,
   TrackId,
 } from "@/type/preload";
 import { resetMockMode, uuid4 } from "@/helpers/random";
@@ -92,6 +93,99 @@ test("SET_SINGERで設定済みの歌い方を上書きしない", async () => {
   );
 
   await nextTick();
+});
+
+describe("SET_SINGERで歌手を指定しない場合", () => {
+  const engineId = EngineId("00000000-0000-0000-0000-000000000001");
+
+  const createCharacterInfo = (
+    speakerUuid: string,
+    styles: { styleId: number; styleType: StyleType }[],
+  ): CharacterInfo => ({
+    portraitPath: "path/to/portrait",
+    metas: {
+      policy: "policy",
+      speakerName: "speakerName",
+      speakerUuid: SpeakerId(speakerUuid),
+      styles: styles.map(({ styleId, styleType }) => ({
+        styleType,
+        styleName: "styleName",
+        engineId,
+        styleId: StyleId(styleId),
+        iconPath: "path/to/icon",
+        portraitPath: "path/to/portrait",
+        voiceSamplePaths: [],
+      })),
+    },
+  });
+
+  beforeEach(() => {
+    store.mutations.SET_ENGINE_INFOS({
+      engineIds: [engineId],
+      engineInfos: [
+        {
+          uuid: engineId,
+          protocol: "mock:",
+          hostname: "mock",
+          defaultPort: "",
+          pathname: "",
+          name: "mock",
+          version: "mock",
+          executionEnabled: false,
+          executionFilePath: "",
+          executionArgs: [],
+          type: "path",
+          isDefault: true,
+        },
+      ],
+    });
+    store.mutations.SET_ENGINE_MANIFESTS({
+      engineManifests: { [engineId]: getEngineManifestMock() },
+    });
+  });
+
+  test("ハミングよりもソングのスタイルを優先してセットする", async () => {
+    const trackId = store.state.trackOrder[0];
+    store.mutations.SET_CHARACTER_INFOS({
+      engineId,
+      characterInfos: [
+        createCharacterInfo(uuid4(), [
+          { styleId: 1, styleType: "frame_decode" },
+        ]),
+        createCharacterInfo(uuid4(), [{ styleId: 2, styleType: "sing" }]),
+      ],
+    });
+
+    await store.actions.SET_SINGER({ trackId, withRelated: true });
+
+    const track = getOrThrow(store.state.tracks, trackId);
+    expect(track.singer).toEqual({ engineId, styleId: StyleId(2) });
+    expect(track.singingTeacher).toEqual({ styleId: StyleId(2) });
+  });
+
+  test("歌手が１人もいなければ、エラーにせず未設定にする", async () => {
+    const trackId = store.state.trackOrder[0];
+    store.mutations.SET_CHARACTER_INFOS({
+      engineId,
+      characterInfos: [
+        createCharacterInfo(uuid4(), [{ styleId: 1, styleType: "talk" }]),
+      ],
+    });
+
+    await store.actions.SET_SINGER({ trackId, withRelated: true });
+
+    const track = getOrThrow(store.state.tracks, trackId);
+    expect(track.singer).toBeUndefined();
+    expect(track.singingTeacher).toBeUndefined();
+  });
+
+  test("キャラクター情報を読み込む前に呼ぶとエラーになる", async () => {
+    const trackId = store.state.trackOrder[0];
+
+    await expect(
+      store.actions.SET_SINGER({ trackId, withRelated: true }),
+    ).rejects.toThrow("userOrderedCharacterInfos == undefined");
+  });
 });
 
 test("COMMAND_SET_SINGING_TEACHER", async () => {
