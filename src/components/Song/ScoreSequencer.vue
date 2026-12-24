@@ -1015,27 +1015,28 @@ onMounted(() => {
 let firstActivation = true;
 
 // スクロール位置を設定する
-onActivated(async () => {
+onActivated(() => {
   const sequencerBodyElement = sequencerBody.value;
   if (!sequencerBodyElement) {
     throw new Error("sequencerBodyElement is null.");
   }
+
   // スプリッターのレイアウトが反映されてからシーケンサの高さを取得する。
-  await nextTick();
+  void nextTick(() => {
+    if (firstActivation) {
+      // 初期スクロール位置を設定（C4が上から2/3の位置になるようにする）
+      const clientHeight = sequencerBodyElement.clientHeight;
+      const c4BaseY = noteNumberToBaseY(60);
+      const clientBaseHeight = clientHeight / zoomY.value;
+      const scrollBaseY = c4BaseY - clientBaseHeight * (2 / 3);
+      sequencerBodyElement.scrollTo(0, scrollBaseY * zoomY.value);
 
-  if (firstActivation) {
-    // 初期スクロール位置を設定（C4が上から2/3の位置になるようにする）
-    const clientHeight = sequencerBodyElement.clientHeight;
-    const c4BaseY = noteNumberToBaseY(60);
-    const clientBaseHeight = clientHeight / zoomY.value;
-    const scrollBaseY = c4BaseY - clientBaseHeight * (2 / 3);
-    sequencerBodyElement.scrollTo(0, scrollBaseY * zoomY.value);
-
-    firstActivation = false;
-  } else {
-    // スクロール位置を復帰
-    sequencerBodyElement.scrollTo(scrollX.value, scrollY.value);
-  }
+      firstActivation = false;
+    } else {
+      // スクロール位置を復帰
+      sequencerBodyElement.scrollTo(scrollX.value, scrollY.value);
+    }
+  });
 });
 
 // リスナー登録
