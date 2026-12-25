@@ -8,7 +8,7 @@ test("シンガーと歌い方を個別に変更できる", async ({ page }) => 
   const singer = page.getByRole("button", { name: "dummy1 ハミング" });
 
   await test.step("ハミングのスタイルを選ぶ", async () => {
-    await singer.click();
+    await page.getByRole("button", { name: "dummy2 ソング" }).click();
     await page.getByRole("menuitem", { name: "dummy1", exact: true }).hover();
     await page.getByRole("menuitem", { name: "style3", exact: true }).click();
     await expect(singer).toHaveAccessibleName("dummy1 ハミング・style3");
