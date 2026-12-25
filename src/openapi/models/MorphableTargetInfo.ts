@@ -12,7 +12,7 @@
  * Do not edit the class manually.
  */
 
-import { exists, mapValues } from '../runtime';
+import { mapValues } from '../runtime';
 /**
  * モーフィング相手としての情報。
  * @export
@@ -21,8 +21,6 @@ import { exists, mapValues } from '../runtime';
 export interface MorphableTargetInfo {
     /**
      * 指定したキャラクターに対してモーフィングの可否
-     * @type {boolean}
-     * @memberof MorphableTargetInfo
      */
     isMorphable: boolean;
 }
@@ -30,11 +28,9 @@ export interface MorphableTargetInfo {
 /**
  * Check if a given object implements the MorphableTargetInfo interface.
  */
-export function instanceOfMorphableTargetInfo(value: object): boolean {
-    let isInstance = true;
-    isInstance = isInstance && "isMorphable" in value;
-
-    return isInstance;
+export function instanceOfMorphableTargetInfo(value: object): value is MorphableTargetInfo {
+    if ((!('isMorphable' in (value as Record<string, any>)) && !('is_morphable' in (value as Record<string, any>))) || ((value as Record<string, any>)['isMorphable'] === undefined && (value as Record<string, any>)['is_morphable'] === undefined)) return false;
+    return true;
 }
 
 export function MorphableTargetInfoFromJSON(json: any): MorphableTargetInfo {
@@ -42,7 +38,7 @@ export function MorphableTargetInfoFromJSON(json: any): MorphableTargetInfo {
 }
 
 export function MorphableTargetInfoFromJSONTyped(json: any, ignoreDiscriminator: boolean): MorphableTargetInfo {
-    if ((json === undefined) || (json === null)) {
+    if (json == null) {
         return json;
     }
     return {
@@ -51,16 +47,18 @@ export function MorphableTargetInfoFromJSONTyped(json: any, ignoreDiscriminator:
     };
 }
 
-export function MorphableTargetInfoToJSON(value?: MorphableTargetInfo | null): any {
-    if (value === undefined) {
-        return undefined;
+export function MorphableTargetInfoToJSON(json: any): MorphableTargetInfo {
+    return MorphableTargetInfoToJSONTyped(json, false);
+}
+
+export function MorphableTargetInfoToJSONTyped(value?: MorphableTargetInfo | null, ignoreDiscriminator: boolean = false): any {
+    if (value == null) {
+        return value;
     }
-    if (value === null) {
-        return null;
-    }
+
     return {
         
-        'is_morphable': value.isMorphable,
+        'is_morphable': value['isMorphable'],
     };
 }
 

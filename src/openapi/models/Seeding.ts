@@ -12,7 +12,7 @@
  * Do not edit the class manually.
  */
 
-import { exists, mapValues } from '../runtime';
+import { mapValues } from '../runtime';
 /**
  * 乱数のシード設定。
  * @export
@@ -21,14 +21,10 @@ import { exists, mapValues } from '../runtime';
 export interface Seeding {
     /**
      * 乱数シード値。音高・音量の推論時に同じ楽譜内で重複がある場合、オフセットに関係なく警告を出す。
-     * @type {number}
-     * @memberof Seeding
      */
     seed: number;
     /**
      * 初期ノイズを生成する乱数列のオフセット。
-     * @type {number}
-     * @memberof Seeding
      */
     offset?: number;
 }
@@ -36,11 +32,9 @@ export interface Seeding {
 /**
  * Check if a given object implements the Seeding interface.
  */
-export function instanceOfSeeding(value: object): boolean {
-    let isInstance = true;
-    isInstance = isInstance && "seed" in value;
-
-    return isInstance;
+export function instanceOfSeeding(value: object): value is Seeding {
+    if (!('seed' in value) || value['seed'] === undefined) return false;
+    return true;
 }
 
 export function SeedingFromJSON(json: any): Seeding {
@@ -48,27 +42,29 @@ export function SeedingFromJSON(json: any): Seeding {
 }
 
 export function SeedingFromJSONTyped(json: any, ignoreDiscriminator: boolean): Seeding {
-    if ((json === undefined) || (json === null)) {
+    if (json == null) {
         return json;
     }
     return {
         
         'seed': json['seed'],
-        'offset': !exists(json, 'offset') ? undefined : json['offset'],
+        'offset': json['offset'] == null ? undefined : json['offset'],
     };
 }
 
-export function SeedingToJSON(value?: Seeding | null): any {
-    if (value === undefined) {
-        return undefined;
+export function SeedingToJSON(json: any): Seeding {
+    return SeedingToJSONTyped(json, false);
+}
+
+export function SeedingToJSONTyped(value?: Seeding | null, ignoreDiscriminator: boolean = false): any {
+    if (value == null) {
+        return value;
     }
-    if (value === null) {
-        return null;
-    }
+
     return {
         
-        'seed': value.seed,
-        'offset': value.offset,
+        'seed': value['seed'],
+        'offset': value['offset'],
     };
 }
 
