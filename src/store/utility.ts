@@ -531,6 +531,7 @@ export const isSingingTeacherStyle = (styleInfo: StyleInfo) => {
 export const findInitialSingingTeacher = (
   singerStyleId: StyleId,
   engineCharacterInfos: CharacterInfo[],
+  currentTeacher?: SingingTeacher,
 ): SingingTeacher | undefined => {
   const singerCharacterStyles =
     engineCharacterInfos.find((characterInfo) =>
@@ -542,10 +543,13 @@ export const findInitialSingingTeacher = (
     (characterInfo) => characterInfo.metas.styles,
   );
 
-  // 優先順: 歌手自身のスタイル → 同じキャラクターのスタイル → 同じエンジンの他キャラクターのスタイル
+  // 優先順: 歌手自身のスタイル → 現在の歌い方 → 同じキャラクターのスタイル → 同じエンジンの他キャラクターのスタイル
   const teacherStyle = [
     ...singerCharacterStyles.filter(
       (styleInfo) => styleInfo.styleId === singerStyleId,
+    ),
+    ...engineStyles.filter(
+      (style) => style.styleId === currentTeacher?.styleId,
     ),
     ...singerCharacterStyles,
     ...engineStyles,

@@ -3,9 +3,11 @@ import { gotoHome, navigateToSong } from "../../navigators";
 
 test.beforeEach(gotoHome);
 
+const singerButtonName = / (ソング|ハミング)・/;
+
 test("シンガーと歌い方を個別に変更できる", async ({ page }) => {
   await navigateToSong(page);
-  const singer = page.getByRole("button", { name: "dummy1 ハミング" });
+  const singer = page.getByRole("button", { name: singerButtonName });
 
   await test.step("ハミングのスタイルを選ぶ", async () => {
     await singer.click();
@@ -48,6 +50,28 @@ test("シンガーと歌い方を個別に変更できる", async ({ page }) => 
     await expect(
       page.getByRole("button", { name: "dummy4 ソング・style0" }),
     ).toBeVisible();
+  });
+});
+
+test("シンガーの変更に応じて歌い方が決まる", async ({ page }) => {
+  await navigateToSong(page);
+  const settings = page.getByRole("button", { name: /^歌い方/ });
+  await expect(settings).toHaveAccessibleName(/^歌い方 dummy2 /);
+
+  await test.step("ソングに変更すると本人の歌い方になる", async () => {
+    await page.getByRole("button", { name: singerButtonName }).click();
+    await page.getByRole("menuitem", { name: "dummy4" }).click();
+    await expect(settings).toHaveAccessibleName(/^歌い方 dummy4 /);
+  });
+
+  await test.step("ハミングに変更すると現在の歌い方を維持する", async () => {
+    await page.getByRole("button", { name: "dummy4 ソング" }).click();
+    await page.getByRole("menuitem", { name: "dummy1", exact: true }).hover();
+    await page.getByRole("menuitem", { name: "style3", exact: true }).click();
+    await expect(
+      page.getByRole("button", { name: "dummy1 ハミング・style3" }),
+    ).toBeVisible();
+    await expect(settings).toHaveAccessibleName(/^歌い方 dummy4 /);
   });
 });
 
