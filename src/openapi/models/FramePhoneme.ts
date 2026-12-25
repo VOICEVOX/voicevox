@@ -40,7 +40,7 @@ export interface FramePhoneme {
      */
     noteId?: string | null;
     /**
-     * 音高・音量の推論に使う乱数のシード設定。null の場合は推論のたびに乱数を生成する。
+     * 乱数のシード設定。null の場合は同じ入力でも結果が変わる。
      */
     seeding?: Seeding | null;
 }

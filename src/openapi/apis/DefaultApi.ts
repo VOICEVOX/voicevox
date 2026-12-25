@@ -1373,7 +1373,7 @@ export interface DefaultApiInterface {
     singFrameAudioQueryRequestOpts(requestParameters: SingFrameAudioQueryRequest): Promise<runtime.RequestOpts>;
 
     /**
-     * 歌唱音声合成用のクエリの初期値を得ます。ここで得られたクエリはそのまま歌唱音声合成に利用できます。各値の意味は`Schemas`を参照してください。  V2 の歌唱スタイルでは、リクエストごとに楽譜内で重複しない乱数シード値を各音素に割り当てます。オフセットは 0 です。
+     * 歌唱音声合成用のクエリの初期値を得ます。ここで得られたクエリはそのまま歌唱音声合成に利用できます。各値の意味は`Schemas`を参照してください。
      * @summary 歌唱音声合成用のクエリを作成する
      * @param {number} speaker 
      * @param {Score} score 
@@ -1385,7 +1385,7 @@ export interface DefaultApiInterface {
     singFrameAudioQueryRaw(requestParameters: SingFrameAudioQueryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<FrameAudioQuery>>;
 
     /**
-     * 歌唱音声合成用のクエリの初期値を得ます。ここで得られたクエリはそのまま歌唱音声合成に利用できます。各値の意味は`Schemas`を参照してください。  V2 の歌唱スタイルでは、リクエストごとに楽譜内で重複しない乱数シード値を各音素に割り当てます。オフセットは 0 です。
+     * 歌唱音声合成用のクエリの初期値を得ます。ここで得られたクエリはそのまま歌唱音声合成に利用できます。各値の意味は`Schemas`を参照してください。
      * 歌唱音声合成用のクエリを作成する
      */
     singFrameAudioQuery(requestParameters: SingFrameAudioQueryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<FrameAudioQuery>;
@@ -3431,7 +3431,7 @@ export class DefaultApi extends runtime.BaseAPI implements DefaultApiInterface {
     }
 
     /**
-     * 歌唱音声合成用のクエリの初期値を得ます。ここで得られたクエリはそのまま歌唱音声合成に利用できます。各値の意味は`Schemas`を参照してください。  V2 の歌唱スタイルでは、リクエストごとに楽譜内で重複しない乱数シード値を各音素に割り当てます。オフセットは 0 です。
+     * 歌唱音声合成用のクエリの初期値を得ます。ここで得られたクエリはそのまま歌唱音声合成に利用できます。各値の意味は`Schemas`を参照してください。
      * 歌唱音声合成用のクエリを作成する
      */
     async singFrameAudioQueryRaw(requestParameters: SingFrameAudioQueryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<FrameAudioQuery>> {
@@ -3442,7 +3442,7 @@ export class DefaultApi extends runtime.BaseAPI implements DefaultApiInterface {
     }
 
     /**
-     * 歌唱音声合成用のクエリの初期値を得ます。ここで得られたクエリはそのまま歌唱音声合成に利用できます。各値の意味は`Schemas`を参照してください。  V2 の歌唱スタイルでは、リクエストごとに楽譜内で重複しない乱数シード値を各音素に割り当てます。オフセットは 0 です。
+     * 歌唱音声合成用のクエリの初期値を得ます。ここで得られたクエリはそのまま歌唱音声合成に利用できます。各値の意味は`Schemas`を参照してください。
      * 歌唱音声合成用のクエリを作成する
      */
     async singFrameAudioQuery(requestParameters: SingFrameAudioQueryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<FrameAudioQuery> {

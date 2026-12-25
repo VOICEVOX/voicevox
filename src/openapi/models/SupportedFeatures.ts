@@ -62,11 +62,11 @@ export interface SupportedFeatures {
     /**
      * 歌唱の音素ごとの乱数シード
      */
-    singPhonemeSeed?: boolean;
+    songPhonemeSeeding?: boolean;
     /**
-     * 歌唱のフレームごとのテンション
+     * 歌唱のフレームごとのテンションの調整
      */
-    singTension?: boolean;
+    adjustSongFrameTension?: boolean;
     /**
      * 音声ライブラリのインストール・アンインストール
      */
@@ -120,8 +120,8 @@ export function SupportedFeaturesFromJSONTyped(json: any, ignoreDiscriminator: b
         'interrogativeUpspeak': json['interrogative_upspeak'],
         'synthesisMorphing': json['synthesis_morphing'],
         'sing': json['sing'] == null ? undefined : json['sing'],
-        'singPhonemeSeed': json['sing_phoneme_seed'] == null ? undefined : json['sing_phoneme_seed'],
-        'singTension': json['sing_tension'] == null ? undefined : json['sing_tension'],
+        'songPhonemeSeeding': json['song_phoneme_seeding'] == null ? undefined : json['song_phoneme_seeding'],
+        'adjustSongFrameTension': json['adjust_song_frame_tension'] == null ? undefined : json['adjust_song_frame_tension'],
         'manageLibrary': json['manage_library'] == null ? undefined : json['manage_library'],
         'returnResourceUrl': json['return_resource_url'] == null ? undefined : json['return_resource_url'],
         'applyKatakanaEnglish': json['apply_katakana_english'] == null ? undefined : json['apply_katakana_english'],
@@ -150,8 +150,8 @@ export function SupportedFeaturesToJSONTyped(value?: SupportedFeatures | null, i
         'interrogative_upspeak': value['interrogativeUpspeak'],
         'synthesis_morphing': value['synthesisMorphing'],
         'sing': value['sing'],
-        'sing_phoneme_seed': value['singPhonemeSeed'],
-        'sing_tension': value['singTension'],
+        'song_phoneme_seeding': value['songPhonemeSeeding'],
+        'adjust_song_frame_tension': value['adjustSongFrameTension'],
         'manage_library': value['manageLibrary'],
         'return_resource_url': value['returnResourceUrl'],
         'apply_katakana_english': value['applyKatakanaEnglish'],

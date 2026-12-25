@@ -20,13 +20,13 @@ import { mapValues } from '../runtime';
  */
 export interface Seeding {
     /**
-     * 乱数シード値。音高・音量の推論時に同じ楽譜内で重複がある場合、オフセットに関係なく警告を出す。
+     * 乱数シード値。同じ楽譜内では音素ごとに異なる値が望ましい。
      */
     seed: number;
     /**
-     * 初期ノイズを生成する乱数列のオフセット。
+     * 乱数列のオフセット。シード値から生成される乱数列を先頭から何フレーム分ずらして使うかを表す。
      */
-    offset?: number;
+    offset: number;
 }
 
 /**
@@ -34,6 +34,7 @@ export interface Seeding {
  */
 export function instanceOfSeeding(value: object): value is Seeding {
     if (!('seed' in value) || value['seed'] === undefined) return false;
+    if (!('offset' in value) || value['offset'] === undefined) return false;
     return true;
 }
 
@@ -48,7 +49,7 @@ export function SeedingFromJSONTyped(json: any, ignoreDiscriminator: boolean): S
     return {
         
         'seed': json['seed'],
-        'offset': json['offset'] == null ? undefined : json['offset'],
+        'offset': json['offset'],
     };
 }
 
