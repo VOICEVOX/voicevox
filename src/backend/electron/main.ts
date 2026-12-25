@@ -24,7 +24,7 @@ import {
 import { initializeWelcomeWindowManager } from "./manager/windowManager/welcome";
 import { initializeIpcMainHandleManager } from "./manager/ipcMainHandleManager";
 import { initializeWelcomeIpcMainHandleManager } from "./manager/welcomeIpcMainHandleManager";
-import { assertNonNullable } from "@/type/utility";
+import { assertNonNullable, ExhaustiveError } from "@/type/utility";
 import type { EngineInfo } from "@/type/preload";
 import { isDevelopment, isMac, isProduction, isTest } from "@/helpers/platform";
 import { createLogger } from "@/helpers/log";
@@ -501,34 +501,40 @@ void app.whenReady().then(async () => {
     return;
   }
 
-  if (argv.type !== "start") {
-    try {
-      await installEngineFromCli(argv);
-    } catch (error) {
-      log.error(error);
-      app.exit(1);
-      return;
-    }
-    app.exit(0);
-    return;
-  }
-
-  if (argv.path) {
-    log.info(`Initial file path provided: ${argv.path}`);
-    if (isVvppFile(argv.path)) {
-      log.info(`vvpp file install: ${argv.path}`);
-      // FIXME: GUI側に合流させる
-      if (checkMultiEngineEnabled()) {
-        await engineAndVvppController.installVvppEngineWithWarning({
-          vvppPath: argv.path,
-          asDefaultVvppEngine: false,
-          reloadNeeded: false,
-        });
+  switch (argv.type) {
+    case "start": {
+      if (argv.path) {
+        log.info(`Initial file path provided: ${argv.path}`);
+        if (isVvppFile(argv.path)) {
+          log.info(`vvpp file install: ${argv.path}`);
+          // FIXME: GUI側に合流させる
+          if (checkMultiEngineEnabled()) {
+            await engineAndVvppController.installVvppEngineWithWarning({
+              vvppPath: argv.path,
+              asDefaultVvppEngine: false,
+              reloadNeeded: false,
+            });
+          }
+        }
       }
-    }
-  }
 
-  await getAppStateController().startup();
+      await getAppStateController().startup();
+      break;
+    }
+    case "install-engine": {
+      try {
+        await installEngineFromCli(argv);
+      } catch (error) {
+        log.error(error);
+        app.exit(1);
+        return;
+      }
+      app.exit(0);
+      break;
+    }
+    default:
+      throw new ExhaustiveError(argv);
+  }
 });
 
 // 他のプロセスが起動したとき、`requestSingleInstanceLock`経由で`rawData`が送信される。
