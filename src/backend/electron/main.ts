@@ -1,10 +1,10 @@
 import path from "node:path";
 import fs from "node:fs";
 import { pathToFileURL } from "node:url";
+import { parseArgs } from "node:util";
 import { app, dialog, Menu, net, protocol, session, shell } from "electron";
 import electronLog from "electron-log/main";
 import dayjs from "dayjs";
-import yargs from "yargs";
 import { initializeEngineInfoManager } from "./manager/engineInfoManager";
 import { initializeEngineProcessManager } from "./manager/engineProcessManager";
 import { initializeVvppManager, isVvppFile } from "./manager/vvppManager";
@@ -339,19 +339,31 @@ function getArgv(): string[] {
 }
 
 function parseArgv(argv: string[]): Argv {
-  if (argv[0] !== "install-engine") {
+  const { values } = parseArgs({
+    args: argv,
+    // Electronのスイッチや未パッケージ版のエントリーパスも渡される。
+    strict: false,
+    options: {
+      "install-engine": { type: "boolean" },
+      target: { type: "string" },
+      help: { type: "boolean" },
+    },
+  });
+  if (values["install-engine"] !== true) {
     return { type: "start", path: isProduction && isMac ? undefined : argv[0] };
   }
-  const { target } = yargs(argv.slice(1))
-    .option("target", {
-      type: "string",
-      demandOption: true,
-      describe: "Target engine to install",
-      coerce: (arg) => runtimeTargetSchema.parse(arg),
-    })
-    .help()
-    .parseSync();
-  return { type: "install-engine", target };
+
+  const usage = `${app.getName()} --install-engine --target <os-arch-runtime>`;
+  if (values.help) {
+    console.log(usage);
+    process.exit(0);
+  }
+  const target = runtimeTargetSchema.safeParse(values.target);
+  if (!target.success) {
+    console.error(usage);
+    process.exit(1);
+  }
+  return { type: "install-engine", target: target.data };
 }
 
 const menuTemplateForMac: Electron.MenuItemConstructorOptions[] = [
