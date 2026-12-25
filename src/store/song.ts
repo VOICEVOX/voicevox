@@ -832,6 +832,7 @@ export const songStore = createPartialStore<SongStoreTypes>({
     // withRelatedがtrueの場合、関連する情報もセットする。
     mutation(state, { singer, withRelated, trackId }) {
       const track = getOrThrow(state.tracks, trackId);
+      // TODO: 仕様を理解しやすくする・可読性を上げる
       // ソング用のシンガーなら、そのシンガーの歌い方を使う。
       // ハミング用のシンガーなら、現在の歌い方が使える場合は引き継ぐ。
       if (
