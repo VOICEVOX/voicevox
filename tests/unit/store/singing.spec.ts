@@ -396,6 +396,83 @@ describe("COMMAND_ERASE_VOLUME_EDIT_DATA", () => {
   });
 });
 
+describe("テンポを変更したときの編集データの変換", () => {
+  const pitchArray = [440, 441, 442];
+  const volumeArray = [-6, -5, -4];
+  const startFrame = 200;
+
+  const setUpEditData = () => {
+    const trackId = store.state.trackOrder[0];
+    store.mutations.SET_TEMPOS({ tempos: [{ position: 0, bpm: 120 }] });
+    store.mutations.SET_PITCH_EDIT_DATA({ pitchArray, startFrame, trackId });
+    store.mutations.SET_VOLUME_EDIT_DATA({ volumeArray, startFrame, trackId });
+    return trackId;
+  };
+
+  // テンポが半分になると、同じtickのフレームの位置は2倍になる
+  const expectMovedToDoubledFrame = (trackId: TrackId) => {
+    const track = getOrThrow(store.state.tracks, trackId);
+    for (const [i, pitch] of pitchArray.entries()) {
+      expect(track.pitchEditData[(startFrame + i) * 2]).toBeCloseTo(pitch);
+    }
+    for (const [i, volume] of volumeArray.entries()) {
+      expect(track.volumeEditData[(startFrame + i) * 2]).toBeCloseTo(volume);
+    }
+    expect(track.pitchEditData[startFrame]).toBe(-1);
+    expect(track.volumeEditData[startFrame]).toBe(null);
+  };
+
+  test("COMMAND_SET_TEMPOで変換し、元に戻すと変換前のデータに戻る", async () => {
+    const trackId = setUpEditData();
+    const trackBefore = cloneWithUnwrapProxy(
+      getOrThrow(store.state.tracks, trackId),
+    );
+
+    store.mutations.COMMAND_SET_TEMPO({ tempo: { position: 0, bpm: 60 } });
+    expectMovedToDoubledFrame(trackId);
+
+    await store.actions.UNDO({ editor: "song" });
+    const trackAfterUndo = getOrThrow(store.state.tracks, trackId);
+    expect(trackAfterUndo.pitchEditData).toEqual(trackBefore.pitchEditData);
+    expect(trackAfterUndo.volumeEditData).toEqual(trackBefore.volumeEditData);
+  });
+
+  test("COMMAND_REMOVE_TEMPOで変換する", () => {
+    const trackId = setUpEditData();
+    // 先頭のテンポを削除するとデフォルトの120BPMになるので、240BPMにしておく
+    store.mutations.SET_TEMPOS({ tempos: [{ position: 0, bpm: 240 }] });
+
+    store.mutations.COMMAND_REMOVE_TEMPO({ position: 0 });
+    expectMovedToDoubledFrame(trackId);
+  });
+
+  test("COMMAND_IMPORT_TRACKSで、既にあるトラックだけを変換する", () => {
+    const trackId = setUpEditData();
+    const importedTrackId = TrackId(uuid4());
+    const importedTrack = createDefaultTrack();
+    importedTrack.pitchEditData = [...pitchArray];
+    importedTrack.volumeEditData = [...volumeArray];
+
+    store.mutations.COMMAND_IMPORT_TRACKS({
+      tpqn: store.state.tpqn,
+      tempos: [{ position: 0, bpm: 60 }],
+      timeSignatures: cloneWithUnwrapProxy(store.state.timeSignatures),
+      tracks: [
+        {
+          track: importedTrack,
+          trackId: importedTrackId,
+          prevTrackId: trackId,
+        },
+      ],
+    });
+
+    expectMovedToDoubledFrame(trackId);
+    const track = getOrThrow(store.state.tracks, importedTrackId);
+    expect(track.pitchEditData).toEqual(pitchArray);
+    expect(track.volumeEditData).toEqual(volumeArray);
+  });
+});
+
 test("トラックを挿入する", () => {
   const dummyTrack = createDefaultTrack();
 
