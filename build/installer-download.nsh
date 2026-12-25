@@ -34,6 +34,20 @@ Var engineStatus
 Page custom enginePageShow
 Page custom engineProgressShow
 
+!ifndef HIDE_RUN_AFTER_FINISH
+Function StartApp
+  ${If} ${isUpdated}
+    StrCpy $1 "--updated"
+  ${Else}
+    StrCpy $1 ""
+  ${EndIf}
+  ${StdUtils.ExecShellAsUser} $0 "$launchLink" "open" "$1"
+FunctionEnd
+!define MUI_FINISHPAGE_RUN
+!define MUI_FINISHPAGE_RUN_FUNCTION "StartApp"
+!endif
+!insertmacro MUI_PAGE_FINISH
+
 ; 全ユーザー向けのインストールでも、エンジンは昇格前のユーザーに導入する。
 Function fetchEngineList
   InitPluginsDir
