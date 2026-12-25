@@ -3550,10 +3550,13 @@ export const songCommandStore = transformCommandStore(
         { state, actions, mutations },
         { singer, withRelated, trackId },
       ) {
-        const current = getOrThrow(state.tracks, trackId).singer;
+        const track = getOrThrow(state.tracks, trackId);
+        // 同じシンガーの再選択では、変更済みの歌い方や音域調整値を維持する。
+        // ただし、歌い方が未設定の場合は、シンガーに応じた歌い方を設定する。
         if (
-          current?.engineId === singer.engineId &&
-          current.styleId === singer.styleId
+          track.singer?.engineId === singer.engineId &&
+          track.singer.styleId === singer.styleId &&
+          track.singingTeacher != undefined
         ) {
           return;
         }

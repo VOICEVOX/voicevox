@@ -1,5 +1,6 @@
 import { nextTick } from "vue";
 import { beforeEach, describe, expect, test } from "vitest";
+import { defaultEngine } from "@/backend/browser/contract";
 import { store } from "@/store";
 import {
   type CharacterInfo,
@@ -123,6 +124,28 @@ test("COMMAND_SET_SINGING_TEACHER", async () => {
   expect(getOrThrow(store.state.tracks, trackId).singingTeacher).toEqual(
     singingTeacher,
   );
+});
+
+test("同じシンガーの再選択で未設定の歌い方を補完する", async () => {
+  const { trackId, songSinger } = setupSingers();
+  store.mutations.SET_ENGINE_INFOS({
+    engineIds: [songSinger.engineId],
+    engineInfos: [{ ...defaultEngine, uuid: songSinger.engineId }],
+  });
+  store.mutations.SET_TRACK({
+    trackId,
+    track: { ...createDefaultTrack(), singer: songSinger },
+  });
+
+  await store.actions.COMMAND_SET_SINGER({
+    trackId,
+    singer: songSinger,
+    withRelated: true,
+  });
+
+  expect(getOrThrow(store.state.tracks, trackId).singingTeacher).toEqual({
+    styleId: songSinger.styleId,
+  });
 });
 
 test("同じソングの再選択では手動で変更した歌い方と音域を維持する", async () => {
