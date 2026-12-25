@@ -596,7 +596,6 @@ export const filterCharacterInfosByStyle = (
  * CharacterInfoの配列を、指定されたスタイルタイプでフィルタリングします。
  * singerLikeはソング系スタイルのみを残します。
  * talkはソング系スタイルをすべて除外します。
- * FIXME: 上記以外のフィルタリング機能はテストでしか使っていないので、しばらくそのままなら削除する
  */
 export const filterCharacterInfosByStyleType = (
   characterInfos: CharacterInfo[],
