@@ -12,7 +12,7 @@
  * Do not edit the class manually.
  */
 
-import { exists, mapValues } from '../runtime';
+import { mapValues } from '../runtime';
 /**
  * 対応しているデバイスの情報。
  * @export
@@ -21,20 +21,14 @@ import { exists, mapValues } from '../runtime';
 export interface SupportedDevicesInfo {
     /**
      * CPUに対応しているか
-     * @type {boolean}
-     * @memberof SupportedDevicesInfo
      */
     cpu: boolean;
     /**
      * CUDA(Nvidia GPU)に対応しているか
-     * @type {boolean}
-     * @memberof SupportedDevicesInfo
      */
     cuda: boolean;
     /**
      * DirectML(Nvidia GPU/Radeon GPU等)に対応しているか
-     * @type {boolean}
-     * @memberof SupportedDevicesInfo
      */
     dml: boolean;
 }
@@ -42,13 +36,11 @@ export interface SupportedDevicesInfo {
 /**
  * Check if a given object implements the SupportedDevicesInfo interface.
  */
-export function instanceOfSupportedDevicesInfo(value: object): boolean {
-    let isInstance = true;
-    isInstance = isInstance && "cpu" in value;
-    isInstance = isInstance && "cuda" in value;
-    isInstance = isInstance && "dml" in value;
-
-    return isInstance;
+export function instanceOfSupportedDevicesInfo(value: object): value is SupportedDevicesInfo {
+    if (!('cpu' in value) || value['cpu'] === undefined) return false;
+    if (!('cuda' in value) || value['cuda'] === undefined) return false;
+    if (!('dml' in value) || value['dml'] === undefined) return false;
+    return true;
 }
 
 export function SupportedDevicesInfoFromJSON(json: any): SupportedDevicesInfo {
@@ -56,7 +48,7 @@ export function SupportedDevicesInfoFromJSON(json: any): SupportedDevicesInfo {
 }
 
 export function SupportedDevicesInfoFromJSONTyped(json: any, ignoreDiscriminator: boolean): SupportedDevicesInfo {
-    if ((json === undefined) || (json === null)) {
+    if (json == null) {
         return json;
     }
     return {
@@ -67,18 +59,20 @@ export function SupportedDevicesInfoFromJSONTyped(json: any, ignoreDiscriminator
     };
 }
 
-export function SupportedDevicesInfoToJSON(value?: SupportedDevicesInfo | null): any {
-    if (value === undefined) {
-        return undefined;
+export function SupportedDevicesInfoToJSON(json: any): SupportedDevicesInfo {
+    return SupportedDevicesInfoToJSONTyped(json, false);
+}
+
+export function SupportedDevicesInfoToJSONTyped(value?: SupportedDevicesInfo | null, ignoreDiscriminator: boolean = false): any {
+    if (value == null) {
+        return value;
     }
-    if (value === null) {
-        return null;
-    }
+
     return {
         
-        'cpu': value.cpu,
-        'cuda': value.cuda,
-        'dml': value.dml,
+        'cpu': value['cpu'],
+        'cuda': value['cuda'],
+        'dml': value['dml'],
     };
 }
 

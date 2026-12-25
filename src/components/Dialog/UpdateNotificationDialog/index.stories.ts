@@ -50,7 +50,7 @@ export const Close: Story = {
     await userEvent.click(button);
 
     // ダイアログを閉じるイベントが呼ばれる
-    await expect(args["onUpdate:dialogOpened"]).toBeCalledWith(false);
+    await expect(args["onUpdate:dialogOpened"]).toHaveBeenCalledWith(false);
   },
 };
 
@@ -68,9 +68,9 @@ export const SkipThisVersion: Story = {
     await userEvent.click(button);
 
     // スキップイベントが呼ばれる
-    await expect(args["onSkipThisVersionClick"]).toBeCalledWith("1.0.0");
+    await expect(args["onSkipThisVersionClick"]).toHaveBeenCalledWith("1.0.0");
     // ダイアログを閉じるイベントが呼ばれる
-    await expect(args["onUpdate:dialogOpened"]).toBeCalledWith(false);
+    await expect(args["onUpdate:dialogOpened"]).toHaveBeenCalledWith(false);
   },
 };
 
@@ -86,9 +86,9 @@ export const OpenOfficialSite: Story = {
     await userEvent.click(button);
 
     // アップデートイベントが呼ばれる
-    await expect(args["onUpdateClick"]).toBeCalled();
+    await expect(args["onUpdateClick"]).toHaveBeenCalled();
     // ダイアログを閉じるイベントが呼ばれる
-    await expect(args["onUpdate:dialogOpened"]).toBeCalledWith(false);
+    await expect(args["onUpdate:dialogOpened"]).toHaveBeenCalledWith(false);
   },
 };
 

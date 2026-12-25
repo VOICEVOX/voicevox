@@ -12,12 +12,13 @@
  * Do not edit the class manually.
  */
 
-import { exists, mapValues } from '../runtime';
+import { mapValues } from '../runtime';
 import type { LibrarySpeaker } from './LibrarySpeaker';
 import {
     LibrarySpeakerFromJSON,
     LibrarySpeakerFromJSONTyped,
     LibrarySpeakerToJSON,
+    LibrarySpeakerToJSONTyped,
 } from './LibrarySpeaker';
 
 /**
@@ -28,38 +29,26 @@ import {
 export interface DownloadableLibraryInfo {
     /**
      * 音声ライブラリの名前
-     * @type {string}
-     * @memberof DownloadableLibraryInfo
      */
     name: string;
     /**
      * 音声ライブラリのUUID
-     * @type {string}
-     * @memberof DownloadableLibraryInfo
      */
     uuid: string;
     /**
      * 音声ライブラリのバージョン
-     * @type {string}
-     * @memberof DownloadableLibraryInfo
      */
     version: string;
     /**
      * 音声ライブラリのダウンロードURL
-     * @type {string}
-     * @memberof DownloadableLibraryInfo
      */
     downloadUrl: string;
     /**
      * 音声ライブラリのバイト数
-     * @type {number}
-     * @memberof DownloadableLibraryInfo
      */
     bytes: number;
     /**
      * 音声ライブラリに含まれるキャラクターのリスト
-     * @type {Array<LibrarySpeaker>}
-     * @memberof DownloadableLibraryInfo
      */
     speakers: Array<LibrarySpeaker>;
 }
@@ -67,16 +56,14 @@ export interface DownloadableLibraryInfo {
 /**
  * Check if a given object implements the DownloadableLibraryInfo interface.
  */
-export function instanceOfDownloadableLibraryInfo(value: object): boolean {
-    let isInstance = true;
-    isInstance = isInstance && "name" in value;
-    isInstance = isInstance && "uuid" in value;
-    isInstance = isInstance && "version" in value;
-    isInstance = isInstance && "downloadUrl" in value;
-    isInstance = isInstance && "bytes" in value;
-    isInstance = isInstance && "speakers" in value;
-
-    return isInstance;
+export function instanceOfDownloadableLibraryInfo(value: object): value is DownloadableLibraryInfo {
+    if (!('name' in value) || value['name'] === undefined) return false;
+    if (!('uuid' in value) || value['uuid'] === undefined) return false;
+    if (!('version' in value) || value['version'] === undefined) return false;
+    if ((!('downloadUrl' in (value as Record<string, any>)) && !('download_url' in (value as Record<string, any>))) || ((value as Record<string, any>)['downloadUrl'] === undefined && (value as Record<string, any>)['download_url'] === undefined)) return false;
+    if (!('bytes' in value) || value['bytes'] === undefined) return false;
+    if (!('speakers' in value) || value['speakers'] === undefined) return false;
+    return true;
 }
 
 export function DownloadableLibraryInfoFromJSON(json: any): DownloadableLibraryInfo {
@@ -84,7 +71,7 @@ export function DownloadableLibraryInfoFromJSON(json: any): DownloadableLibraryI
 }
 
 export function DownloadableLibraryInfoFromJSONTyped(json: any, ignoreDiscriminator: boolean): DownloadableLibraryInfo {
-    if ((json === undefined) || (json === null)) {
+    if (json == null) {
         return json;
     }
     return {
@@ -98,21 +85,23 @@ export function DownloadableLibraryInfoFromJSONTyped(json: any, ignoreDiscrimina
     };
 }
 
-export function DownloadableLibraryInfoToJSON(value?: DownloadableLibraryInfo | null): any {
-    if (value === undefined) {
-        return undefined;
+export function DownloadableLibraryInfoToJSON(json: any): DownloadableLibraryInfo {
+    return DownloadableLibraryInfoToJSONTyped(json, false);
+}
+
+export function DownloadableLibraryInfoToJSONTyped(value?: DownloadableLibraryInfo | null, ignoreDiscriminator: boolean = false): any {
+    if (value == null) {
+        return value;
     }
-    if (value === null) {
-        return null;
-    }
+
     return {
         
-        'name': value.name,
-        'uuid': value.uuid,
-        'version': value.version,
-        'download_url': value.downloadUrl,
-        'bytes': value.bytes,
-        'speakers': ((value.speakers as Array<any>).map(LibrarySpeakerToJSON)),
+        'name': value['name'],
+        'uuid': value['uuid'],
+        'version': value['version'],
+        'download_url': value['downloadUrl'],
+        'bytes': value['bytes'],
+        'speakers': ((value['speakers'] as Array<any>).map(LibrarySpeakerToJSON)),
     };
 }
 

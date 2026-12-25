@@ -54,7 +54,7 @@ export const ClickOk: Story = {
     const button = canvas.getByRole("button", { name: /追加する/ });
     await userEvent.click(button);
 
-    await expect(args["onOk"]).toBeCalledWith({
+    await expect(args["onOk"]).toHaveBeenCalledWith({
       timeSignatureChange: {
         beats: 3,
         beatType: 4,
@@ -76,7 +76,7 @@ export const ClickDelete: Story = {
     const button = canvas.getByRole("button", { name: /変更する/ });
     await userEvent.click(button);
 
-    await expect(args["onOk"]).toBeCalledWith({
+    await expect(args["onOk"]).toHaveBeenCalledWith({
       timeSignatureChange: {
         beats: 6,
         beatType: 4,
@@ -94,7 +94,7 @@ export const CancelClose: Story = {
     const button = canvas.getByRole("button", { name: /キャンセル/ });
     await userEvent.click(button);
 
-    await expect(args["onOk"]).not.toBeCalled();
+    await expect(args["onOk"]).not.toHaveBeenCalled();
   },
 };
 

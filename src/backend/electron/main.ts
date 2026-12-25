@@ -55,7 +55,7 @@ const beforeUserDataDir = app.getPath("userData"); // マイグレーション�
 // app.getPath("userData")を呼ぶとディレクトリが作成されてしまうため空なら削除する。
 let errorForRemoveBeforeUserDataDir: Error | undefined;
 try {
-  fs.rmdirSync(beforeUserDataDir, { recursive: false });
+  fs.rmSync(beforeUserDataDir, { recursive: false });
 } catch (e) {
   const err = e as NodeJS.ErrnoException;
   if (err?.code !== "ENOTEMPTY") {

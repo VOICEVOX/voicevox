@@ -9,7 +9,7 @@ import { retryFetch, verifySha256 } from "./helper.js";
 
 const distPath = path.join(import.meta.dirname, "..", "vendored", "7z");
 const versionFilePath = path.join(distPath, "version.txt");
-const sevenZipVersion = "26.05";
+const sevenZipVersion = "26.06";
 const sevenZipAssetVersion = sevenZipVersion.replace(".", "");
 const sevenZipReleaseBaseUrl =
   "https://github.com/ip7z/7zip/releases/download/" + sevenZipVersion;
@@ -22,18 +22,29 @@ function getPlatformDownloadInfo(): {
 } {
   switch (process.platform) {
     case "win32": {
+      let sevenZAPath: string;
+      switch (os.arch()) {
+        case "x64":
+          sevenZAPath = "x64/7za.exe";
+          break;
+        case "arm64":
+          sevenZAPath = "arm64/7za.exe";
+          break;
+        default:
+          throw new Error("Unsupported architecture for Windows");
+      }
       return {
         // 7za.exeは7z形式で圧縮されているので、展開用に7zr.exeも取得する。
         bootstrap: {
           url: `${sevenZipReleaseBaseUrl}/7zr.exe`,
           sha256:
-            "9bf582b894dfa665f852d7e9112b02290a1c303c2d95a21fcdc41ffcb03143b7",
+            "e80db2dad715a6c5adabe292d31ed54e11f4e9b99ca349827b50573b175891bc",
         },
         url: `${sevenZipReleaseBaseUrl}/7z${sevenZipAssetVersion}-extra.7z`,
         // 7za.dll、7zxa.dllはなくても動くので、除外する
         sha256:
-          "f27a8f103c84785026edcba1f67faf1357225df9d19ddb0b7760d55947141bc7",
-        filesToExtract: ["7za.exe", "License.txt"],
+          "396c180f12d2247c24b0b1fcd482c6fc2a2700f61211ffede1061dd971f5e104",
+        filesToExtract: [sevenZAPath, "License.txt"],
       };
     }
     case "linux": {
@@ -42,7 +53,7 @@ function getPlatformDownloadInfo(): {
           return {
             url: `${sevenZipReleaseBaseUrl}/7z${sevenZipAssetVersion}-linux-arm64.tar.xz`,
             sha256:
-              "0b71f6cfc34669b3bf69f2347efd3429f77020665003a13b9cdc53b784270421",
+              "edcc408aacce77da5223728f2eceb5e9f6dc713b8a9df934ad21e2a7f7560627",
             filesToExtract: ["7zzs", "License.txt"],
           };
         }
@@ -50,7 +61,7 @@ function getPlatformDownloadInfo(): {
           return {
             url: `${sevenZipReleaseBaseUrl}/7z${sevenZipAssetVersion}-linux-x64.tar.xz`,
             sha256:
-              "22cf82fcc6eb7474f1d5bb4f02c0f8ebd573a718089d6833dc30f8350a3b232e",
+              "2b539cf067b2ad48e1baa5093dbaa8818b73542d1222a0ffde9dc5f2922ea62e",
             filesToExtract: ["7zzs", "License.txt"],
           };
         }
@@ -60,12 +71,27 @@ function getPlatformDownloadInfo(): {
       }
     }
     case "darwin": {
-      return {
-        url: `${sevenZipReleaseBaseUrl}/7z${sevenZipAssetVersion}-mac.tar.xz`,
-        sha256:
-          "12ef6830317743cfd3f0ab1724bde43fcc270d8b6d8564f8c12c2a2b7f993570",
-        filesToExtract: ["7zz", "License.txt"],
-      };
+      switch (os.arch()) {
+        case "arm64": {
+          return {
+            url: `${sevenZipReleaseBaseUrl}/7z${sevenZipAssetVersion}-mac.tar.xz`,
+            sha256:
+              "b6f17920b4240940461dac8ef4009891881ac44d2a5ead625ede2ec8472185dd",
+            filesToExtract: ["7zz", "License.txt"],
+          };
+        }
+        case "x64": {
+          return {
+            url: `${sevenZipReleaseBaseUrl}/7z${sevenZipAssetVersion}-mac-x64.tar.xz`,
+            sha256:
+              "3af68b124052da7fc2a246c96b0bea6a68bfee389baa788f4cead1a133445586",
+            filesToExtract: ["7zz", "License.txt"],
+          };
+        }
+        default: {
+          throw new Error("Unsupported architecture for macOS");
+        }
+      }
     }
     default: {
       throw new Error("Unsupported platform");
@@ -121,7 +147,7 @@ if (await shouldDownload(filesToExtract)) {
   const extractor = url.endsWith(".7z")
     ? spawnSync(
         path.join(distPath, "7zr.exe"),
-        ["x", "-y", "-o" + distPath, sevenZipPath, ...filesToExtract],
+        ["e", "-y", "-o" + distPath, sevenZipPath, ...filesToExtract],
         {
           stdio: ["ignore", "inherit", "inherit"],
         },
