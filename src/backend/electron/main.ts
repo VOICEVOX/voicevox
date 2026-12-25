@@ -11,7 +11,7 @@ import {
   getMainWindowManager,
   initializeMainWindowManager,
 } from "./manager/windowManager/main";
-import { installEngineFromCli } from "./cliInstaller";
+import { installEngineFromCli, writeNsisEngineList } from "./cliInstaller";
 import { parseArgv } from "./cliArgs";
 import configMigration014 from "./configMigration014";
 import { initializeRuntimeInfoManager } from "./manager/RuntimeInfoManager";
@@ -521,9 +521,15 @@ void app.whenReady().then(async () => {
       await getAppStateController().startup();
       break;
     }
-    case "install-engine": {
+    case "install-engine":
+    case "nsis-install-engine":
+    case "nsis-fetch-engine-infos": {
       try {
-        await installEngineFromCli(argv);
+        if (argv.type === "nsis-fetch-engine-infos") {
+          await writeNsisEngineList(argv);
+        } else {
+          await installEngineFromCli(argv);
+        }
       } catch (error) {
         log.error(error);
         app.exit(1);

@@ -1,8 +1,51 @@
 import { parseArgs } from "node:util";
 import { app } from "electron";
+import yargs from "yargs";
 import { runtimeTargetSchema } from "@/domain/defaultEngine/latestDefaultEngine";
 
 export function parseArgv(argv: string[], ignorePath: boolean) {
+  if (argv[0] === "nsis-fetch-engine-infos") {
+    const { ifMissing, nsisListPath } = yargs(argv.slice(1))
+      .exitProcess(false)
+      .strict()
+      .option("if-missing", { type: "boolean", default: false })
+      .option("nsis-list-path", {
+        type: "string",
+        demandOption: true,
+        requiresArg: true,
+      })
+      .parseSync();
+    return {
+      type: "nsis-fetch-engine-infos" as const,
+      ifMissing,
+      nsisListPath,
+    };
+  }
+  if (argv[0] === "nsis-install-engine") {
+    const { target, ifMissing, nsisStatusPath } = yargs(argv.slice(1))
+      .exitProcess(false)
+      .strict()
+      .option("target", {
+        type: "string",
+        demandOption: true,
+        requiresArg: true,
+        coerce: (arg: string) =>
+          arg === "default" ? arg : runtimeTargetSchema.parse(arg),
+      })
+      .option("if-missing", { type: "boolean", default: false })
+      .option("nsis-status-path", {
+        type: "string",
+        demandOption: true,
+        requiresArg: true,
+      })
+      .parseSync();
+    return {
+      type: "nsis-install-engine" as const,
+      target,
+      ifMissing,
+      nsisStatusPath,
+    };
+  }
   const { values } = parseArgs({
     args: argv,
     // Electronのスイッチや未パッケージ版のエントリーパスも渡されるため、strictモードを無効化する
