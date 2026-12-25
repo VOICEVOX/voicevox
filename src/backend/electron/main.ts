@@ -1,7 +1,6 @@
 import path from "node:path";
 import fs from "node:fs";
 import { pathToFileURL } from "node:url";
-import { parseArgs } from "node:util";
 import { app, dialog, Menu, net, protocol, session, shell } from "electron";
 import electronLog from "electron-log/main";
 import dayjs from "dayjs";
@@ -13,6 +12,7 @@ import {
   initializeMainWindowManager,
 } from "./manager/windowManager/main";
 import { installEngineFromCli } from "./cliInstaller";
+import { parseArgv } from "./cliArgs";
 import configMigration014 from "./configMigration014";
 import { initializeRuntimeInfoManager } from "./manager/RuntimeInfoManager";
 import { getConfigManager } from "./electronConfig";
@@ -28,24 +28,13 @@ import { assertNonNullable } from "@/type/utility";
 import type { EngineInfo } from "@/type/preload";
 import { isDevelopment, isMac, isProduction, isTest } from "@/helpers/platform";
 import { createLogger } from "@/helpers/log";
-import { runtimeTargetSchema } from "@/domain/defaultEngine/latestDefaultEngine";
 
 type SingleInstanceLockData = {
   filePath: string | undefined;
   engineInstall?: boolean;
 };
 
-type Argv =
-  | {
-      type: "start";
-      path: string | undefined;
-    }
-  | {
-      type: "install-engine";
-      target: string;
-    };
-
-const argv = parseArgv(getArgv());
+const argv = parseArgv(getArgv(), isProduction && isMac);
 
 if (isDevelopment && !isTest) {
   app.commandLine.appendSwitch("remote-debugging-port", "9222");
@@ -113,7 +102,7 @@ if (errorForRemoveBeforeUserDataDir != undefined) {
 process.on("uncaughtException", (error) => {
   log.error(error);
 
-  if (isDevelopment || argv.type === "install-engine") {
+  if (isDevelopment || argv.type !== "start") {
     app.exit(1);
   } else {
     const { message, name } = error;
@@ -130,7 +119,7 @@ process.on("uncaughtException", (error) => {
 });
 process.on("unhandledRejection", (reason) => {
   log.error(reason);
-  if (argv.type === "install-engine") {
+  if (argv.type !== "start") {
     app.exit(1);
   }
 });
@@ -338,34 +327,6 @@ function getArgv(): string[] {
   return [];
 }
 
-function parseArgv(argv: string[]): Argv {
-  const { values } = parseArgs({
-    args: argv,
-    // Electronのスイッチや未パッケージ版のエントリーパスも渡される。
-    strict: false,
-    options: {
-      "install-engine": { type: "boolean" },
-      target: { type: "string" },
-      help: { type: "boolean" },
-    },
-  });
-  if (values["install-engine"] !== true) {
-    return { type: "start", path: isProduction && isMac ? undefined : argv[0] };
-  }
-
-  const usage = `${app.getName()} --install-engine --target <os-arch-runtime>`;
-  if (values.help) {
-    console.log(usage);
-    process.exit(0);
-  }
-  const target = runtimeTargetSchema.safeParse(values.target);
-  if (!target.success) {
-    console.error(usage);
-    process.exit(1);
-  }
-  return { type: "install-engine", target: target.data };
-}
-
 const menuTemplateForMac: Electron.MenuItemConstructorOptions[] = [
   {
     label: "VOICEVOX",
@@ -416,7 +377,7 @@ app.on("web-contents-created", (_e, contents) => {
 
 // Called before window closing
 app.on("before-quit", async (event) => {
-  if (argv.type === "install-engine") {
+  if (argv.type !== "start") {
     app.exit(1);
     return;
   }
@@ -438,7 +399,7 @@ app.once("will-finish-launching", () => {
 void app.whenReady().then(async () => {
   await configManager.initialize().catch(async (e) => {
     log.error(e);
-    if (argv.type === "install-engine") {
+    if (argv.type !== "start") {
       app.exit(1);
       throw e;
     }
@@ -527,11 +488,11 @@ void app.whenReady().then(async () => {
     !isTest &&
     !app.requestSingleInstanceLock({
       filePath: argv.type === "start" ? argv.path : undefined,
-      engineInstall: argv.type === "install-engine",
+      engineInstall: argv.type !== "start",
     } satisfies SingleInstanceLockData)
   ) {
     log.info("VOICEVOX already running. Cancelling launch.");
-    if (argv.type === "install-engine") {
+    if (argv.type !== "start") {
       app.exit(1);
       return;
     }
@@ -540,9 +501,9 @@ void app.whenReady().then(async () => {
     return;
   }
 
-  if (argv.type === "install-engine") {
+  if (argv.type !== "start") {
     try {
-      await installEngineFromCli(argv.target);
+      await installEngineFromCli(argv);
     } catch (error) {
       log.error(error);
       app.exit(1);
@@ -573,7 +534,7 @@ void app.whenReady().then(async () => {
 // 他のプロセスが起動したとき、`requestSingleInstanceLock`経由で`rawData`が送信される。
 app.on("second-instance", async (_event, _argv, _workDir, rawData) => {
   const data = rawData as SingleInstanceLockData;
-  if (argv.type === "install-engine" || data.engineInstall) return;
+  if (argv.type !== "start" || data.engineInstall) return;
   const mainWindowManager = getMainWindowManager();
   const win = mainWindowManager.win;
   if (win == undefined) {

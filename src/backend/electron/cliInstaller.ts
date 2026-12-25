@@ -15,7 +15,11 @@ function writeCliProgress({ engineId, type, progress }: InstallProgress) {
   );
 }
 
-export async function installEngineFromCli(target: RuntimeTarget) {
+export async function installEngineFromCli({
+  target,
+}: {
+  target: RuntimeTarget;
+}) {
   const controller = getEngineAndVvppController();
   const engineIds = controller.getDownloadableDefaultEnginePackageIds();
   if (engineIds.length !== 1) {
