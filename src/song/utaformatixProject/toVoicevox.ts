@@ -10,8 +10,29 @@ import { NoteId } from "@/type/preload";
 import type { Note, Tempo, TimeSignature, Track } from "@/domain/project/type";
 import { uuid4 } from "@/helpers/random";
 
+/** 歌詞の前後の空白文字を取り除いたプロジェクトを作成する */
+const trimLyrics = async (project: UfProject): Promise<UfProject> => {
+  const { Project: UfProject } = await import("@sevenc-nanashi/utaformatix-ts");
+
+  return new UfProject({
+    ...project.data,
+    project: {
+      ...project.data.project,
+      tracks: project.data.project.tracks.map((track) => ({
+        ...track,
+        notes: track.notes.map((note) => ({
+          ...note,
+          lyric: note.lyric.trim(),
+        })),
+      })),
+    },
+  });
+};
+
 /** UtaformatixのプロジェクトをVoicevoxの楽譜データに変換する */
-export const ufProjectToVoicevox = (project: UfProject): VoicevoxScore => {
+export const ufProjectToVoicevox = async (
+  project: UfProject,
+): Promise<VoicevoxScore> => {
   const convertPosition = (
     position: number,
     sourceTpqn: number,
@@ -58,9 +79,15 @@ export const ufProjectToVoicevox = (project: UfProject): VoicevoxScore => {
   };
 
   // 歌詞をひらがなの単独音に変換する
-  const convertedProject = project.convertJapaneseLyrics("auto", "KanaCv", {
-    convertVowelConnections: true,
-  });
+  // NOTE: 空白文字が残っていると歌詞の種類の判定や変換に失敗するため、先に取り除く
+  const trimmedProject = await trimLyrics(project);
+  const convertedProject = trimmedProject.convertJapaneseLyrics(
+    "auto",
+    "KanaCv",
+    {
+      convertVowelConnections: true,
+    },
+  );
 
   // 480は固定値。
   // https://github.com/sdercolin/utaformatix-data?tab=readme-ov-file#value-conventions
