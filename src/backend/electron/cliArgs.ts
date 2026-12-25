@@ -5,7 +5,7 @@ import { runtimeTargetSchema } from "@/domain/defaultEngine/latestDefaultEngine"
 export function parseArgv(argv: string[], ignorePath: boolean) {
   const { values } = parseArgs({
     args: argv,
-    // Electronのスイッチや未パッケージ版のエントリーパスも渡される。
+    // Electronのスイッチや未パッケージ版のエントリーパスも渡されるため、strictモードを無効化する
     strict: false,
     options: {
       "install-engine": { type: "boolean" },
@@ -13,11 +13,15 @@ export function parseArgv(argv: string[], ignorePath: boolean) {
       help: { type: "boolean" },
     },
   });
-  if (values["install-engine"] !== true) {
+  if (values["install-engine"] == undefined) {
     return { type: "start" as const, path: ignorePath ? undefined : argv[0] };
   }
 
   const usage = `${app.getName()} --install-engine --target <os-arch-runtime>`;
+  if (values["install-engine"] !== true) {
+    console.error(usage);
+    process.exit(1);
+  }
   if (values.help) {
     console.log(usage);
     process.exit(0);
