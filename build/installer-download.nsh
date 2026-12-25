@@ -1,13 +1,6 @@
 ; エンジンを同梱しない Windows インストーラー用の NSIS スクリプト
-; electron-builder の標準ダウンロード処理を使い、完了画面を省略してアプリを自動起動する
 !define VOICEVOX_DOWNLOAD_INSTALLER
 !ifndef BUILD_UNINSTALLER
-!define VOICEVOX_AUTO_START_APP
-
-; 空の customFinishPage で electron-builder の標準完了画面を省略する
-!macro customFinishPage
-!macroend
-
 AutoCloseWindow true
 !endif
 
@@ -17,48 +10,140 @@ AutoCloseWindow true
 !include "UAC.nsh"
 !include "WinMessages.nsh"
 
+Var engineListPath
+Var engineList
+Var engineHint
 Var engineTarget
+Var engineProcess
+Var engineProgress
+Var engineStatus
 
-!macro engineChoice y target label
-  ${NSD_CreateRadioButton} 0 ${y} 100% 18u "${label}"
-  Pop $0
-  nsDialogs::SetUserData $0 "${target}"
-  ${NSD_OnClick} $0 selectEngine
-  ${If} $engineTarget == "${target}"
-    ${NSD_Check} $0
-    ${NSD_SetFocus} $0
+; 本体の展開後、インストール進捗画面のまま配信情報を取得する。
+!macro customInstall
+  ${IfNot} ${Silent}
+    DetailPrint "エンジンの情報を読み込み中です。"
+    StrCpy $0 "$appExe"
+    !insertmacro UAC_AsUser_Call Function fetchEngineList ${UAC_SYNCREGISTERS}
+    StrCpy $engineListPath $1
+    ClearErrors
   ${EndIf}
 !macroend
 
-!macro customPageAfterChangeDir
-  Page custom enginePageShow
-
-  Function enginePageShow
-    !insertmacro MUI_HEADER_TEXT "音声合成エンジンの選択" "インストール済みのエンジンは変更されません。"
-    nsDialogs::Create 1018
-    Pop $0
-    ${If} $0 == "error"
-      Abort
-    ${EndIf}
-
-    ${If} $engineTarget == ""
-      StrCpy $engineTarget "default"
-    ${EndIf}
-    !insertmacro engineChoice 0u default "おまかせ（既定版）"
-    !insertmacro engineChoice 22u windows-x64-cpu "CPU版"
-    !insertmacro engineChoice 44u windows-x64-directml "DirectML版（GPU向け）"
-    !insertmacro engineChoice 66u skip "エンジンのインストールをスキップ"
-    nsDialogs::Show
-  FunctionEnd
-
-  Function selectEngine
-    Pop $0
-    nsDialogs::GetUserData $0
-    Pop $engineTarget
-  FunctionEnd
-!macroend
+; !include 時点ではプラグインが未登録の場合があるため、関数もマクロ内で定義する。
+!macro customFinishPage
+Page custom enginePageShow
+Page custom engineProgressShow
 
 ; 全ユーザー向けのインストールでも、エンジンは昇格前のユーザーに導入する。
+Function fetchEngineList
+  InitPluginsDir
+  ${StdUtils.ExecShellWaitEx} $1 $2 "$0" "open" 'install-engine --if-missing --nsis-list-path "$PLUGINSDIR\engines.ini"'
+  ${If} $1 == "ok"
+    ${StdUtils.WaitForProcEx} $1 $2
+    ${If} $1 == 0
+      StrCpy $1 "$PLUGINSDIR\engines.ini"
+      Return
+    ${EndIf}
+  ${EndIf}
+  StrCpy $1 ""
+FunctionEnd
+
+Function enginePageShow
+  ; 導入済み・取得失敗時は選択画面をスキップする。
+  ${IfNot} ${FileExists} "$engineListPath"
+    Abort
+  ${EndIf}
+  !insertmacro MUI_HEADER_TEXT "音声合成エンジンの選択" "インストールするエンジンを選択してください。"
+  nsDialogs::Create 1018
+  Pop $0
+  ${If} $0 == "error"
+    Abort
+  ${EndIf}
+  ${NSD_CreateDropList} 0 0 100% 100u ""
+  Pop $engineList
+  ClearErrors
+  StrCpy $2 0
+  ${Do}
+    ReadINIStr $3 "$engineListPath" $2 label
+    ${IfThen} ${Errors} ${|} ${ExitDo} ${|}
+    SendMessage $engineList ${CB_ADDSTRING} 0 "STR:$3"
+    IntOp $2 $2 + 1
+  ${Loop}
+  ClearErrors
+  SendMessage $engineList ${CB_ADDSTRING} 0 "STR:エンジンのインストールをスキップ"
+  ReadINIStr $1 "$engineListPath" engines default
+  SendMessage $engineList ${CB_SETCURSEL} $1 0
+  ${NSD_CreateLabel} 0 22u 100% 90u ""
+  Pop $engineHint
+  ${NSD_OnChange} $engineList selectEngine
+  Push $engineList
+  Call selectEngine
+  ${NSD_SetFocus} $engineList
+  nsDialogs::Show
+FunctionEnd
+
+Function selectEngine
+  Pop $0
+  SendMessage $engineList ${CB_GETCURSEL} 0 0 $1
+  ReadINIStr $engineTarget "$engineListPath" $1 target
+  ${If} $engineTarget == ""
+    StrCpy $2 "アプリ起動時にエンジンを選択・導入します。"
+    ClearErrors
+  ${Else}
+    ReadINIStr $2 "$engineListPath" $1 hint
+  ${EndIf}
+  ${NSD_SetText} $engineHint $2
+FunctionEnd
+
+Function engineProgressShow
+  ${If} $engineTarget == ""
+    Abort
+  ${EndIf}
+  !insertmacro MUI_HEADER_TEXT "音声合成エンジンのインストール" "しばらくお待ちください。"
+  nsDialogs::Create 1018
+  Pop $0
+  ${If} $0 == "error"
+    Abort
+  ${EndIf}
+  ${NSD_CreateLabel} 0 0 100% 14u "音声合成エンジンを準備しています..."
+  Pop $engineStatus
+  ${NSD_CreateProgressBar} 0 18u 100% 12u ""
+  Pop $engineProgress
+  StrCpy $0 "$appExe"
+  StrCpy $7 $engineTarget
+  !insertmacro UAC_AsUser_Call Function startEngineInstall ${UAC_SYNCREGISTERS}
+  ${If} $1 != "ok"
+    Abort
+  ${EndIf}
+  StrCpy $engineProcess $2
+  GetDlgItem $0 $HWNDPARENT 1
+  EnableWindow $0 0
+  ${NSD_CreateTimer} updateEngineProgress 250
+  nsDialogs::Show
+FunctionEnd
+
+Function updateEngineProgress
+  StrCpy $2 $engineProcess
+  !insertmacro UAC_AsUser_Call Function pollEngineInstall ${UAC_SYNCREGISTERS}
+  ${If} $1 == "done"
+    ${NSD_KillTimer} updateEngineProgress
+    GetDlgItem $0 $HWNDPARENT 1
+    EnableWindow $0 1
+    SendMessage $HWNDPARENT ${WM_COMMAND} 1 $0
+    Return
+  ${EndIf}
+  StrCpy $4 $3 1
+  StrCpy $5 $3 "" 1
+  ${If} $4 == "D"
+    ${NSD_SetText} $engineStatus "音声合成エンジンをダウンロードしています... $5%"
+  ${ElseIf} $4 == "I"
+    ${NSD_SetText} $engineStatus "音声合成エンジンをインストールしています... $5%"
+  ${Else}
+    Return
+  ${EndIf}
+  SendMessage $engineProgress ${PBM_SETPOS} $5 0
+FunctionEnd
+
 ; プロセスハンドルと $PLUGINSDIR は起動した側のプロセスでのみ使う。
 Function startEngineInstall
   InitPluginsDir
@@ -84,48 +169,5 @@ Function pollEngineInstall
   ${EndIf}
   ClearErrors
 FunctionEnd
-
-!macro customInstall
-  ${IfNot} ${Silent}
-  ${AndIf} $engineTarget != ""
-  ${AndIf} $engineTarget != "skip"
-    StrCpy $0 "$appExe"
-    StrCpy $6 $mui.InstFilesPage.ProgressBar
-    StrCpy $7 $engineTarget
-    Call installEngine
-    ; 失敗時も通常起動し、ウェルカム画面から再試行できるようにする。
-    ClearErrors
-  ${EndIf}
 !macroend
-
-; Section 内では命令ごとに NSIS がバーを更新するので、関数内で進捗を表示する。
-Function installEngine
-  !insertmacro UAC_AsUser_Call Function startEngineInstall ${UAC_SYNCREGISTERS}
-  ${If} $1 != "ok"
-    Return
-  ${EndIf}
-  SetDetailsPrint textonly
-  DetailPrint "音声合成エンジンを準備しています..."
-  SendMessage $6 ${PBM_SETRANGE32} 0 100
-  SendMessage $6 ${PBM_SETPOS} 0 0
-  ${Do}
-    Sleep 250
-    !insertmacro UAC_AsUser_Call Function pollEngineInstall ${UAC_SYNCREGISTERS}
-    ${If} $1 != "ok"
-      ${ExitDo}
-    ${EndIf}
-    StrCpy $4 $3 1
-    StrCpy $5 $3 "" 1
-    ${If} $4 == "D"
-      DetailPrint "音声合成エンジンをダウンロードしています... $5%"
-    ${ElseIf} $4 == "I"
-      DetailPrint "音声合成エンジンをインストールしています... $5%"
-    ${Else}
-      ${Continue}
-    ${EndIf}
-    SendMessage $6 ${PBM_SETPOS} $5 0
-  ${Loop}
-  SendMessage $6 ${PBM_SETRANGE32} 0 30000
-  SetDetailsPrint lastused
-FunctionEnd
 !endif

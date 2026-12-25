@@ -1,8 +1,10 @@
 import { writeFileSync } from "node:fs";
 import { app } from "electron";
+import { z } from "zod";
 import { getEngineAndVvppController } from "./engineAndVvppController";
 import type { RuntimeTarget } from "@/domain/defaultEngine/latestDefaultEngine";
 import type { EngineId } from "@/type/preload";
+import { assertNonNullable } from "@/type/utility";
 
 type InstallProgress = {
   engineId: EngineId;
@@ -20,8 +22,10 @@ export async function installEngineFromCli({
   target,
   ifMissing,
   nsisStatusPath,
+  nsisListPath,
 }: {
-  target: RuntimeTarget;
+  target?: RuntimeTarget;
+  nsisListPath?: string;
   ifMissing: boolean;
   nsisStatusPath?: string;
 }) {
@@ -32,6 +36,37 @@ export async function installEngineFromCli({
     throw new Error("Expected exactly one engine to be available");
   }
   const [engineId] = engineIds;
+  if (nsisListPath != undefined) {
+    const { availableRuntimeTargets } =
+      await controller.fetchEnginePackageLatestInfo(engineId);
+    const selected = availableRuntimeTargets.findIndex(
+      ({ packageInfo }) => packageInfo.displayInfo.default,
+    );
+    if (selected === -1) throw new Error("No default engine target");
+
+    // ReadINIStr 用に UTF-16LE (BOM付き) で書く。target はコマンドラインにも渡す。
+    const sections = availableRuntimeTargets.map(
+      ({ target, packageInfo }, i) => {
+        const { label, hint } = packageInfo.displayInfo;
+        return [
+          `[${i}]`,
+          `target=${z
+            .string()
+            .regex(/^[a-zA-Z0-9_-]+$/)
+            .parse(target)}`,
+          `label=${label.replace(/[\r\n\0]/g, " ")}`,
+          `hint=${hint.replace(/[\r\n\0]/g, " ")}`,
+        ].join("\r\n");
+      },
+    );
+    writeFileSync(
+      nsisListPath,
+      [`\uFEFF[engines]`, `default=${selected}`, ...sections].join("\r\n"),
+      { encoding: "utf16le", flag: "wx" },
+    );
+    return;
+  }
+  assertNonNullable(target);
   let lastProgress: InstallProgress | undefined;
   let lastLogTime = 0;
   await controller.downloadAndInstallVvppEngine(
