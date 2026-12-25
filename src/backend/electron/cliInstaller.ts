@@ -48,13 +48,17 @@ export async function installEngineFromCli({
     const sections = availableRuntimeTargets.map(
       ({ target, packageInfo }, i) => {
         const { label, hint } = packageInfo.displayInfo;
+        const downloadSize = packageInfo.files.reduce(
+          (total, file) => total + file.size,
+          0,
+        );
         return [
           `[${i}]`,
           `target=${z
             .string()
             .regex(/^[a-zA-Z0-9_-]+$/)
             .parse(target)}`,
-          `label=${label.replace(/[\r\n\0]/g, " ")}`,
+          `label=${label.replace(/[\r\n\0]/g, " ")}（容量：${(downloadSize / 1_000_000).toFixed(1)} MB）`,
           `hint=${hint.replace(/[\r\n\0]/g, " ")}`,
         ].join("\r\n");
       },

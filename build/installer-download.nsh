@@ -22,8 +22,13 @@ Var engineStatus
 !macro customInstall
   ${IfNot} ${Silent}
     DetailPrint "エンジンの情報を読み込み中です。"
+    fetchEngineListRetry:
     StrCpy $0 "$appExe"
     !insertmacro UAC_AsUser_Call Function fetchEngineList ${UAC_SYNCREGISTERS}
+    ${If} $1 == "error"
+      MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "エンジンの情報を取得できませんでした。インターネット接続を確認してください。$\r$\n再試行しますか？" IDRETRY fetchEngineListRetry
+      StrCpy $1 ""
+    ${EndIf}
     StrCpy $engineListPath $1
     ClearErrors
   ${EndIf}
@@ -59,7 +64,7 @@ Function fetchEngineList
       Return
     ${EndIf}
   ${EndIf}
-  StrCpy $1 ""
+  StrCpy $1 "error"
 FunctionEnd
 
 Function enginePageShow
@@ -73,7 +78,9 @@ Function enginePageShow
   ${If} $0 == "error"
     Abort
   ${EndIf}
-  ${NSD_CreateDropList} 0 0 100% 100u ""
+  ${NSD_CreateLabel} 0 0 100% 12u "VOICEVOXエディタを使用するには、音声合成エンジンのインストールが必要です。"
+  Pop $0
+  ${NSD_CreateDropList} 0 16u 100% 100u ""
   Pop $engineList
   ClearErrors
   StrCpy $2 0
@@ -87,8 +94,10 @@ Function enginePageShow
   SendMessage $engineList ${CB_ADDSTRING} 0 "STR:エンジンのインストールをスキップ"
   ReadINIStr $1 "$engineListPath" engines default
   SendMessage $engineList ${CB_SETCURSEL} $1 0
-  ${NSD_CreateLabel} 0 22u 100% 90u ""
+  ${NSD_CreateLabel} 0 38u 100% 70u ""
   Pop $engineHint
+  ${NSD_CreateLabel} 0 115u 100% 24u "「エンジン」→「デフォルトエンジンの管理」からもダウンロードできます。"
+  Pop $0
   ${NSD_OnChange} $engineList selectEngine
   Push $engineList
   Call selectEngine
