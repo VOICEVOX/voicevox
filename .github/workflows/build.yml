@@ -42,8 +42,8 @@ jobs:
       ELECTRON_CACHE: .cache/electron
       ELECTRON_BUILDER_CACHE: .cache/electron-builder
       cache-version: v2
-      # エンジン同梱版はGitHub Releasesの2GiB制限を超える場合があるため、tar.gzとzipを作成しない。
-      build_archive: ${{ matrix.voicevox_engine_asset_name == null }}
+      # エンジン同梱版はGitHub Releasesの2GiB制限を超えるため、tar.gz、zip、dmgを作成しない。
+      build_single_file_archive: ${{ matrix.voicevox_engine_asset_name == null }}
       # GNUコマンド
       sed: ${{ startsWith(matrix.os, 'macos-') && 'gsed' || 'sed' }}
     strategy:
@@ -160,24 +160,6 @@ jobs:
             nsis_web_artifact_name: "VOICEVOX-DirectML.Web.Setup.${version}.${ext}"
             os: windows-2022
             env_file: .env.embed-engine.windows
-          # macOS CPU (x64)
-          - artifact_name: macos-cpu-x64-prepackage
-            artifact_path: dist_electron/mac
-            voicevox_engine_asset_name: macos-x64
-            package_name: voicevox-cpu
-            installer_artifact_name: macos-cpu-x64-dmg
-            macos_artifact_name: "VOICEVOX-CPU.${version}-x64.${ext}"
-            os: macos-15-intel
-            env_file: .env.embed-engine.macos
-          # macOS CPU (arm64)
-          - artifact_name: macos-cpu-arm64-prepackage
-            artifact_path: dist_electron/mac-arm64
-            voicevox_engine_asset_name: macos-arm64
-            package_name: voicevox-cpu
-            installer_artifact_name: macos-cpu-arm64-dmg
-            macos_artifact_name: "VOICEVOX-CPU.${version}-arm64.${ext}"
-            os: macos-15
-            env_file: .env.embed-engine.macos
 
     runs-on: ${{ matrix.os }}
     steps:
@@ -367,7 +349,7 @@ jobs:
           mv ${{ matrix.artifact_path }} ./prepackage
 
       - name: Create Linux tar.gz
-        if: env.build_archive == 'true' && runner.os == 'Linux'
+        if: startsWith(matrix.os, 'ubuntu-') && env.build_single_file_archive == 'true'
         run: |
           name="${{ matrix.compressed_artifact_name }}-${{ env.VOICEVOX_EDITOR_VERSION }}"
           # Use archiver keeps file permissions
@@ -376,7 +358,7 @@ jobs:
           mv VOICEVOX prepackage
 
       - name: Upload Linux tar.gz to Artifacts
-        if: env.build_archive == 'true' && runner.os == 'Linux' && github.event.inputs.upload_artifact == 'true'
+        if: startsWith(matrix.os, 'ubuntu-') && env.build_single_file_archive == 'true' && github.event.inputs.upload_artifact == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ matrix.artifact_name }}-targz
@@ -384,7 +366,7 @@ jobs:
             ${{ matrix.compressed_artifact_name }}-${{ env.VOICEVOX_EDITOR_VERSION }}.tar.gz
 
       - name: Upload Linux tar.gz to Release Assets
-        if: env.build_archive == 'true' && runner.os == 'Linux' && github.event.inputs.version != ''
+        if: startsWith(matrix.os, 'ubuntu-') && env.build_single_file_archive == 'true' && github.event.inputs.version != ''
         uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3.0.3
         with:
           prerelease: ${{ github.event.inputs.prerelease }}
@@ -394,19 +376,19 @@ jobs:
           target_commitish: ${{ github.sha }}
 
       - name: Delete Linux tar.gz
-        if: env.build_archive == 'true' && runner.os == 'Linux'
+        if: startsWith(matrix.os, 'ubuntu-') && env.build_single_file_archive == 'true'
         run: |
           rm ${{ matrix.compressed_artifact_name }}-${{ env.VOICEVOX_EDITOR_VERSION }}.tar.gz
 
       - name: Create Windows & Mac zip
-        if: env.build_archive == 'true' && runner.os != 'Linux'
+        if: (startsWith(matrix.os, 'windows-') || startsWith(matrix.os, 'macos-')) && env.build_single_file_archive == 'true'
         run: |
           name="${{ matrix.compressed_artifact_name }}-${{ env.VOICEVOX_EDITOR_VERSION }}"
           7z a -tzip $name.zip prepackage/
           7z rn $name.zip prepackage/ VOICEVOX/
 
       - name: Upload Windows & Mac zip to Artifacts
-        if: env.build_archive == 'true' && runner.os != 'Linux' && github.event.inputs.upload_artifact == 'true'
+        if: (startsWith(matrix.os, 'windows-') || startsWith(matrix.os, 'macos-')) && env.build_single_file_archive == 'true' && github.event.inputs.upload_artifact == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ matrix.artifact_name }}-zip
@@ -414,7 +396,7 @@ jobs:
             ${{ matrix.compressed_artifact_name }}-${{ env.VOICEVOX_EDITOR_VERSION }}.zip
 
       - name: Upload Windows & Mac zip to Release Assets
-        if: env.build_archive == 'true' && runner.os != 'Linux' && github.event.inputs.version != ''
+        if: (startsWith(matrix.os, 'windows-') || startsWith(matrix.os, 'macos-')) && env.build_single_file_archive == 'true' && github.event.inputs.version != ''
         uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3.0.3
         with:
           prerelease: ${{ github.event.inputs.prerelease }}
@@ -424,7 +406,7 @@ jobs:
           target_commitish: ${{ github.sha }}
 
       - name: Delete Windows & Mac zip
-        if: env.build_archive == 'true' && runner.os != 'Linux'
+        if: (startsWith(matrix.os, 'windows-') || startsWith(matrix.os, 'macos-')) && env.build_single_file_archive == 'true'
         run: |
           rm ${{ matrix.compressed_artifact_name }}-${{ env.VOICEVOX_EDITOR_VERSION }}.zip
 
@@ -460,7 +442,7 @@ jobs:
           pnpm run electron:build:pack --prepackaged prepackage/
 
       - name: Build Electron (for macOS)
-        if: endsWith(matrix.installer_artifact_name, '-dmg') # macOS
+        if: endsWith(matrix.installer_artifact_name, '-dmg') && env.build_single_file_archive == 'true'
         env:
           MACOS_ARTIFACT_NAME: ${{ matrix.macos_artifact_name }}
           VOICEVOX_ENGINE_MODE: ${{ matrix.voicevox_engine_asset_name != null && 'embed' || 'download' }}
@@ -528,7 +510,7 @@ jobs:
           target_commitish: ${{ github.sha }}
 
       - name: Upload macOS dmg to Artifacts
-        if: endsWith(matrix.installer_artifact_name, '-dmg') && github.event.inputs.upload_artifact == 'true'
+        if: endsWith(matrix.installer_artifact_name, '-dmg') && env.build_single_file_archive == 'true' && github.event.inputs.upload_artifact == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ matrix.installer_artifact_name }}-release
@@ -536,7 +518,7 @@ jobs:
             dist_electron/*.dmg
 
       - name: Upload macOS dmg to Release Assets
-        if: endsWith(matrix.installer_artifact_name, '-dmg') && github.event.inputs.version != ''
+        if: endsWith(matrix.installer_artifact_name, '-dmg') && env.build_single_file_archive == 'true' && github.event.inputs.version != ''
         uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3.0.3
         with:
           prerelease: ${{ github.event.inputs.prerelease }}
