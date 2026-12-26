@@ -12,7 +12,7 @@
  * Do not edit the class manually.
  */
 
-import { exists, mapValues } from '../runtime';
+import { mapValues } from '../runtime';
 /**
  * エンジンが持つ機能の一覧。
  * @export
@@ -21,98 +21,66 @@ import { exists, mapValues } from '../runtime';
 export interface SupportedFeatures {
     /**
      * モーラごとの音高の調整
-     * @type {boolean}
-     * @memberof SupportedFeatures
      */
     adjustMoraPitch: boolean;
     /**
      * 音素ごとの長さの調整
-     * @type {boolean}
-     * @memberof SupportedFeatures
      */
     adjustPhonemeLength: boolean;
     /**
      * 全体の話速の調整
-     * @type {boolean}
-     * @memberof SupportedFeatures
      */
     adjustSpeedScale: boolean;
     /**
      * 全体の音高の調整
-     * @type {boolean}
-     * @memberof SupportedFeatures
      */
     adjustPitchScale: boolean;
     /**
      * 全体の抑揚の調整
-     * @type {boolean}
-     * @memberof SupportedFeatures
      */
     adjustIntonationScale: boolean;
     /**
      * 全体の音量の調整
-     * @type {boolean}
-     * @memberof SupportedFeatures
      */
     adjustVolumeScale: boolean;
     /**
      * 句読点などの無音時間の調整
-     * @type {boolean}
-     * @memberof SupportedFeatures
      */
     adjustPauseLength?: boolean;
     /**
      * 疑問文の自動調整
-     * @type {boolean}
-     * @memberof SupportedFeatures
      */
     interrogativeUpspeak: boolean;
     /**
      * 2種類のスタイルでモーフィングした音声を合成
-     * @type {boolean}
-     * @memberof SupportedFeatures
      */
     synthesisMorphing: boolean;
     /**
      * 歌唱音声合成
-     * @type {boolean}
-     * @memberof SupportedFeatures
      */
     sing?: boolean;
     /**
      * 歌唱の音素ごとの乱数シード
-     * @type {boolean}
-     * @memberof SupportedFeatures
      */
-    singPhonemeSeed?: boolean;
+    songPhonemeSeeding?: boolean;
     /**
-     * 歌唱のフレームごとのテンション
-     * @type {boolean}
-     * @memberof SupportedFeatures
+     * 歌唱のフレームごとのテンションの調整
      */
-    singTension?: boolean;
+    adjustSongFrameTension?: boolean;
     /**
      * 音声ライブラリのインストール・アンインストール
-     * @type {boolean}
-     * @memberof SupportedFeatures
      */
     manageLibrary?: boolean;
     /**
      * キャラクター情報のリソースをURLで返送
-     * @type {boolean}
-     * @memberof SupportedFeatures
      */
     returnResourceUrl?: boolean;
     /**
      * 未知の英単語をカタカナ読みに変換
-     * @type {boolean}
-     * @memberof SupportedFeatures
      */
     applyKatakanaEnglish?: boolean;
     /**
      * ストリーミング音声合成
-     * @type {boolean}
-     * @memberof SupportedFeatures
      */
     streamingSynthesis?: boolean;
 }
@@ -120,18 +88,16 @@ export interface SupportedFeatures {
 /**
  * Check if a given object implements the SupportedFeatures interface.
  */
-export function instanceOfSupportedFeatures(value: object): boolean {
-    let isInstance = true;
-    isInstance = isInstance && "adjustMoraPitch" in value;
-    isInstance = isInstance && "adjustPhonemeLength" in value;
-    isInstance = isInstance && "adjustSpeedScale" in value;
-    isInstance = isInstance && "adjustPitchScale" in value;
-    isInstance = isInstance && "adjustIntonationScale" in value;
-    isInstance = isInstance && "adjustVolumeScale" in value;
-    isInstance = isInstance && "interrogativeUpspeak" in value;
-    isInstance = isInstance && "synthesisMorphing" in value;
-
-    return isInstance;
+export function instanceOfSupportedFeatures(value: object): value is SupportedFeatures {
+    if ((!('adjustMoraPitch' in (value as Record<string, any>)) && !('adjust_mora_pitch' in (value as Record<string, any>))) || ((value as Record<string, any>)['adjustMoraPitch'] === undefined && (value as Record<string, any>)['adjust_mora_pitch'] === undefined)) return false;
+    if ((!('adjustPhonemeLength' in (value as Record<string, any>)) && !('adjust_phoneme_length' in (value as Record<string, any>))) || ((value as Record<string, any>)['adjustPhonemeLength'] === undefined && (value as Record<string, any>)['adjust_phoneme_length'] === undefined)) return false;
+    if ((!('adjustSpeedScale' in (value as Record<string, any>)) && !('adjust_speed_scale' in (value as Record<string, any>))) || ((value as Record<string, any>)['adjustSpeedScale'] === undefined && (value as Record<string, any>)['adjust_speed_scale'] === undefined)) return false;
+    if ((!('adjustPitchScale' in (value as Record<string, any>)) && !('adjust_pitch_scale' in (value as Record<string, any>))) || ((value as Record<string, any>)['adjustPitchScale'] === undefined && (value as Record<string, any>)['adjust_pitch_scale'] === undefined)) return false;
+    if ((!('adjustIntonationScale' in (value as Record<string, any>)) && !('adjust_intonation_scale' in (value as Record<string, any>))) || ((value as Record<string, any>)['adjustIntonationScale'] === undefined && (value as Record<string, any>)['adjust_intonation_scale'] === undefined)) return false;
+    if ((!('adjustVolumeScale' in (value as Record<string, any>)) && !('adjust_volume_scale' in (value as Record<string, any>))) || ((value as Record<string, any>)['adjustVolumeScale'] === undefined && (value as Record<string, any>)['adjust_volume_scale'] === undefined)) return false;
+    if ((!('interrogativeUpspeak' in (value as Record<string, any>)) && !('interrogative_upspeak' in (value as Record<string, any>))) || ((value as Record<string, any>)['interrogativeUpspeak'] === undefined && (value as Record<string, any>)['interrogative_upspeak'] === undefined)) return false;
+    if ((!('synthesisMorphing' in (value as Record<string, any>)) && !('synthesis_morphing' in (value as Record<string, any>))) || ((value as Record<string, any>)['synthesisMorphing'] === undefined && (value as Record<string, any>)['synthesis_morphing'] === undefined)) return false;
+    return true;
 }
 
 export function SupportedFeaturesFromJSON(json: any): SupportedFeatures {
@@ -139,7 +105,7 @@ export function SupportedFeaturesFromJSON(json: any): SupportedFeatures {
 }
 
 export function SupportedFeaturesFromJSONTyped(json: any, ignoreDiscriminator: boolean): SupportedFeatures {
-    if ((json === undefined) || (json === null)) {
+    if (json == null) {
         return json;
     }
     return {
@@ -150,44 +116,46 @@ export function SupportedFeaturesFromJSONTyped(json: any, ignoreDiscriminator: b
         'adjustPitchScale': json['adjust_pitch_scale'],
         'adjustIntonationScale': json['adjust_intonation_scale'],
         'adjustVolumeScale': json['adjust_volume_scale'],
-        'adjustPauseLength': !exists(json, 'adjust_pause_length') ? undefined : json['adjust_pause_length'],
+        'adjustPauseLength': json['adjust_pause_length'] == null ? undefined : json['adjust_pause_length'],
         'interrogativeUpspeak': json['interrogative_upspeak'],
         'synthesisMorphing': json['synthesis_morphing'],
-        'sing': !exists(json, 'sing') ? undefined : json['sing'],
-        'singPhonemeSeed': !exists(json, 'sing_phoneme_seed') ? undefined : json['sing_phoneme_seed'],
-        'singTension': !exists(json, 'sing_tension') ? undefined : json['sing_tension'],
-        'manageLibrary': !exists(json, 'manage_library') ? undefined : json['manage_library'],
-        'returnResourceUrl': !exists(json, 'return_resource_url') ? undefined : json['return_resource_url'],
-        'applyKatakanaEnglish': !exists(json, 'apply_katakana_english') ? undefined : json['apply_katakana_english'],
-        'streamingSynthesis': !exists(json, 'streaming_synthesis') ? undefined : json['streaming_synthesis'],
+        'sing': json['sing'] == null ? undefined : json['sing'],
+        'songPhonemeSeeding': json['song_phoneme_seeding'] == null ? undefined : json['song_phoneme_seeding'],
+        'adjustSongFrameTension': json['adjust_song_frame_tension'] == null ? undefined : json['adjust_song_frame_tension'],
+        'manageLibrary': json['manage_library'] == null ? undefined : json['manage_library'],
+        'returnResourceUrl': json['return_resource_url'] == null ? undefined : json['return_resource_url'],
+        'applyKatakanaEnglish': json['apply_katakana_english'] == null ? undefined : json['apply_katakana_english'],
+        'streamingSynthesis': json['streaming_synthesis'] == null ? undefined : json['streaming_synthesis'],
     };
 }
 
-export function SupportedFeaturesToJSON(value?: SupportedFeatures | null): any {
-    if (value === undefined) {
-        return undefined;
+export function SupportedFeaturesToJSON(json: any): SupportedFeatures {
+    return SupportedFeaturesToJSONTyped(json, false);
+}
+
+export function SupportedFeaturesToJSONTyped(value?: SupportedFeatures | null, ignoreDiscriminator: boolean = false): any {
+    if (value == null) {
+        return value;
     }
-    if (value === null) {
-        return null;
-    }
+
     return {
         
-        'adjust_mora_pitch': value.adjustMoraPitch,
-        'adjust_phoneme_length': value.adjustPhonemeLength,
-        'adjust_speed_scale': value.adjustSpeedScale,
-        'adjust_pitch_scale': value.adjustPitchScale,
-        'adjust_intonation_scale': value.adjustIntonationScale,
-        'adjust_volume_scale': value.adjustVolumeScale,
-        'adjust_pause_length': value.adjustPauseLength,
-        'interrogative_upspeak': value.interrogativeUpspeak,
-        'synthesis_morphing': value.synthesisMorphing,
-        'sing': value.sing,
-        'sing_phoneme_seed': value.singPhonemeSeed,
-        'sing_tension': value.singTension,
-        'manage_library': value.manageLibrary,
-        'return_resource_url': value.returnResourceUrl,
-        'apply_katakana_english': value.applyKatakanaEnglish,
-        'streaming_synthesis': value.streamingSynthesis,
+        'adjust_mora_pitch': value['adjustMoraPitch'],
+        'adjust_phoneme_length': value['adjustPhonemeLength'],
+        'adjust_speed_scale': value['adjustSpeedScale'],
+        'adjust_pitch_scale': value['adjustPitchScale'],
+        'adjust_intonation_scale': value['adjustIntonationScale'],
+        'adjust_volume_scale': value['adjustVolumeScale'],
+        'adjust_pause_length': value['adjustPauseLength'],
+        'interrogative_upspeak': value['interrogativeUpspeak'],
+        'synthesis_morphing': value['synthesisMorphing'],
+        'sing': value['sing'],
+        'song_phoneme_seeding': value['songPhonemeSeeding'],
+        'adjust_song_frame_tension': value['adjustSongFrameTension'],
+        'manage_library': value['manageLibrary'],
+        'return_resource_url': value['returnResourceUrl'],
+        'apply_katakana_english': value['applyKatakanaEnglish'],
+        'streaming_synthesis': value['streamingSynthesis'],
     };
 }
 

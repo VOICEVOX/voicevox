@@ -6,7 +6,6 @@ import { getAppStateController } from "../appStateController";
 import { getWelcomeWindowManager } from "./windowManager/welcome";
 import type { WelcomeIpcIHData } from "@/welcome/backend/ipcType";
 import { createLogger } from "@/helpers/log";
-import { assertNonNullable } from "@/type/utility";
 
 const log = createLogger("WelcomeIpcMainHandle");
 
@@ -17,32 +16,65 @@ class WelcomeIpcMainHandleManager {
     const configManager = getConfigManager();
 
     return {
-      INSTALL_ENGINE: async (_, obj) => {
+      INSTALL_ENGINE_FROM_LOCAL_VVPP: async (_, { engineId }) => {
+        const windowManager = getWelcomeWindowManager();
+        const selection = await windowManager.showOpenDialog({
+          title: "VVPPファイルを選択",
+          filters: [{ name: "VVPP", extensions: ["vvpp", "vvppp"] }],
+          properties: ["openFile"],
+        });
+        if (selection.canceled) return false;
+        const [vvppPath] = selection.filePaths;
+
+        // installVvppEngineWithWarningではメインウィンドウを前提としてインストールのダイアログを出すが、
+        // ここでメインウィンドウは使えないので、警告ダイアログの処理をここで行う。
+        // TODO: getWindowManagerを抽象化して、installVvppEngineWithWarningの中でwindowManager.showMessageBoxを呼べるようにする
+        // ウェルカム画面自体をなくすことでも解決できる
+        const confirmation = windowManager.showMessageBoxSync({
+          type: "warning",
+          title: "エンジン追加の確認",
+          message:
+            "この操作はコンピュータに損害を与える可能性があります。エンジンの配布元が信頼できない場合は追加しないでください。",
+          buttons: ["追加", "キャンセル"],
+          noLink: true,
+          cancelId: 1,
+          defaultId: 1,
+        });
+        if (confirmation !== 0) return false;
+
+        await engineAndVvppController.installVvppEngine({
+          vvppPath,
+          asDefaultVvppEngine: true,
+          expectedEngineId: engineId,
+          immediate: true,
+          callbacks: {
+            onProgress: ({ progress }) => {
+              windowManager.ipc.UPDATE_ENGINE_INSTALL_PROGRESS({
+                engineId,
+                type: "install",
+                progress,
+              });
+            },
+          },
+        });
+        return true;
+      },
+      DOWNLOAD_AND_INSTALL_ENGINE: async (_, obj) => {
         const welcomeWindowManager = getWelcomeWindowManager();
-        const status =
-          await engineAndVvppController.fetchEnginePackageLatestInfo(
-            obj.engineId,
-          );
 
         // ダウンロードしてインストールする
         let lastUpdateTime = 0;
         let lastLogTime = 0;
-        const targetPackageInfo = status.availableRuntimeTargets.find(
-          (targetInfo) => targetInfo.target === obj.target,
-        );
-        assertNonNullable(
-          targetPackageInfo,
-          `Runtime target not found for engineId: ${obj.engineId}, target: ${obj.target}`,
-        );
 
         await engineAndVvppController.downloadAndInstallVvppEngine(
           app.getPath("downloads"),
-          targetPackageInfo.packageInfo,
+          obj.engineId,
+          obj.target,
           {
             onProgress: ({ type, progress }) => {
               if (Date.now() - lastUpdateTime > 100) {
                 lastUpdateTime = Date.now();
-                welcomeWindowManager.ipc.UPDATE_ENGINE_DOWNLOAD_PROGRESS({
+                welcomeWindowManager.ipc.UPDATE_ENGINE_INSTALL_PROGRESS({
                   engineId: obj.engineId,
                   progress,
                   type,

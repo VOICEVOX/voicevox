@@ -12,12 +12,13 @@
  * Do not edit the class manually.
  */
 
-import { exists, mapValues } from '../runtime';
+import { mapValues } from '../runtime';
 import type { AccentPhrase } from './AccentPhrase';
 import {
     AccentPhraseFromJSON,
     AccentPhraseFromJSONTyped,
     AccentPhraseToJSON,
+    AccentPhraseToJSONTyped,
 } from './AccentPhrase';
 
 /**
@@ -28,74 +29,50 @@ import {
 export interface AudioQuery {
     /**
      * アクセント句のリスト
-     * @type {Array<AccentPhrase>}
-     * @memberof AudioQuery
      */
     accentPhrases: Array<AccentPhrase>;
     /**
      * 全体の話速
-     * @type {number}
-     * @memberof AudioQuery
      */
     speedScale: number;
     /**
      * 全体の音高
-     * @type {number}
-     * @memberof AudioQuery
      */
     pitchScale: number;
     /**
      * 全体の抑揚
-     * @type {number}
-     * @memberof AudioQuery
      */
     intonationScale: number;
     /**
      * 全体の音量
-     * @type {number}
-     * @memberof AudioQuery
      */
     volumeScale: number;
     /**
      * 音声の前の無音時間
-     * @type {number}
-     * @memberof AudioQuery
      */
     prePhonemeLength: number;
     /**
      * 音声の後の無音時間
-     * @type {number}
-     * @memberof AudioQuery
      */
     postPhonemeLength: number;
     /**
-     * 
-     * @type {number}
-     * @memberof AudioQuery
+     * 句読点などの無音時間。nullのときは無視される。デフォルト値はnull
      */
     pauseLength?: number | null;
     /**
      * 句読点などの無音時間（倍率）。デフォルト値は1
-     * @type {number}
-     * @memberof AudioQuery
      */
     pauseLengthScale?: number;
     /**
      * 音声データの出力サンプリングレート
-     * @type {number}
-     * @memberof AudioQuery
      */
     outputSamplingRate: number;
     /**
      * 音声データをステレオ出力するか否か
-     * @type {boolean}
-     * @memberof AudioQuery
      */
     outputStereo: boolean;
     /**
      * [読み取り専用]AquesTalk 風記法によるテキスト。音声合成用のクエリとしては無視される
-     * @type {string}
-     * @memberof AudioQuery
      */
     kana?: string;
 }
@@ -103,19 +80,17 @@ export interface AudioQuery {
 /**
  * Check if a given object implements the AudioQuery interface.
  */
-export function instanceOfAudioQuery(value: object): boolean {
-    let isInstance = true;
-    isInstance = isInstance && "accentPhrases" in value;
-    isInstance = isInstance && "speedScale" in value;
-    isInstance = isInstance && "pitchScale" in value;
-    isInstance = isInstance && "intonationScale" in value;
-    isInstance = isInstance && "volumeScale" in value;
-    isInstance = isInstance && "prePhonemeLength" in value;
-    isInstance = isInstance && "postPhonemeLength" in value;
-    isInstance = isInstance && "outputSamplingRate" in value;
-    isInstance = isInstance && "outputStereo" in value;
-
-    return isInstance;
+export function instanceOfAudioQuery(value: object): value is AudioQuery {
+    if ((!('accentPhrases' in (value as Record<string, any>)) && !('accent_phrases' in (value as Record<string, any>))) || ((value as Record<string, any>)['accentPhrases'] === undefined && (value as Record<string, any>)['accent_phrases'] === undefined)) return false;
+    if (!('speedScale' in value) || value['speedScale'] === undefined) return false;
+    if (!('pitchScale' in value) || value['pitchScale'] === undefined) return false;
+    if (!('intonationScale' in value) || value['intonationScale'] === undefined) return false;
+    if (!('volumeScale' in value) || value['volumeScale'] === undefined) return false;
+    if (!('prePhonemeLength' in value) || value['prePhonemeLength'] === undefined) return false;
+    if (!('postPhonemeLength' in value) || value['postPhonemeLength'] === undefined) return false;
+    if (!('outputSamplingRate' in value) || value['outputSamplingRate'] === undefined) return false;
+    if (!('outputStereo' in value) || value['outputStereo'] === undefined) return false;
+    return true;
 }
 
 export function AudioQueryFromJSON(json: any): AudioQuery {
@@ -123,7 +98,7 @@ export function AudioQueryFromJSON(json: any): AudioQuery {
 }
 
 export function AudioQueryFromJSONTyped(json: any, ignoreDiscriminator: boolean): AudioQuery {
-    if ((json === undefined) || (json === null)) {
+    if (json == null) {
         return json;
     }
     return {
@@ -135,35 +110,37 @@ export function AudioQueryFromJSONTyped(json: any, ignoreDiscriminator: boolean)
         'volumeScale': json['volumeScale'],
         'prePhonemeLength': json['prePhonemeLength'],
         'postPhonemeLength': json['postPhonemeLength'],
-        'pauseLength': !exists(json, 'pauseLength') ? undefined : json['pauseLength'],
-        'pauseLengthScale': !exists(json, 'pauseLengthScale') ? undefined : json['pauseLengthScale'],
+        'pauseLength': json['pauseLength'] === undefined ? undefined : json['pauseLength'] === null ? null : json['pauseLength'],
+        'pauseLengthScale': json['pauseLengthScale'] == null ? undefined : json['pauseLengthScale'],
         'outputSamplingRate': json['outputSamplingRate'],
         'outputStereo': json['outputStereo'],
-        'kana': !exists(json, 'kana') ? undefined : json['kana'],
+        'kana': json['kana'] == null ? undefined : json['kana'],
     };
 }
 
-export function AudioQueryToJSON(value?: AudioQuery | null): any {
-    if (value === undefined) {
-        return undefined;
+export function AudioQueryToJSON(json: any): AudioQuery {
+    return AudioQueryToJSONTyped(json, false);
+}
+
+export function AudioQueryToJSONTyped(value?: AudioQuery | null, ignoreDiscriminator: boolean = false): any {
+    if (value == null) {
+        return value;
     }
-    if (value === null) {
-        return null;
-    }
+
     return {
         
-        'accent_phrases': ((value.accentPhrases as Array<any>).map(AccentPhraseToJSON)),
-        'speedScale': value.speedScale,
-        'pitchScale': value.pitchScale,
-        'intonationScale': value.intonationScale,
-        'volumeScale': value.volumeScale,
-        'prePhonemeLength': value.prePhonemeLength,
-        'postPhonemeLength': value.postPhonemeLength,
-        'pauseLength': value.pauseLength,
-        'pauseLengthScale': value.pauseLengthScale,
-        'outputSamplingRate': value.outputSamplingRate,
-        'outputStereo': value.outputStereo,
-        'kana': value.kana,
+        'accent_phrases': ((value['accentPhrases'] as Array<any>).map(AccentPhraseToJSON)),
+        'speedScale': value['speedScale'],
+        'pitchScale': value['pitchScale'],
+        'intonationScale': value['intonationScale'],
+        'volumeScale': value['volumeScale'],
+        'prePhonemeLength': value['prePhonemeLength'],
+        'postPhonemeLength': value['postPhonemeLength'],
+        'pauseLength': value['pauseLength'],
+        'pauseLengthScale': value['pauseLengthScale'],
+        'outputSamplingRate': value['outputSamplingRate'],
+        'outputStereo': value['outputStereo'],
+        'kana': value['kana'],
     };
 }
 

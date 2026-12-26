@@ -12,12 +12,13 @@
  * Do not edit the class manually.
  */
 
-import { exists, mapValues } from '../runtime';
+import { mapValues } from '../runtime';
 import type { FramePhoneme } from './FramePhoneme';
 import {
     FramePhonemeFromJSON,
     FramePhonemeFromJSONTyped,
     FramePhonemeToJSON,
+    FramePhonemeToJSONTyped,
 } from './FramePhoneme';
 
 /**
@@ -28,44 +29,30 @@ import {
 export interface FrameAudioQuery {
     /**
      * フレームごとの基本周波数
-     * @type {Array<number>}
-     * @memberof FrameAudioQuery
      */
     f0: Array<number>;
     /**
+     * フレームごとのテンション
+     */
+    tension?: Array<number> | null;
+    /**
      * フレームごとの音量
-     * @type {Array<number>}
-     * @memberof FrameAudioQuery
      */
     volume: Array<number>;
     /**
      * 音素のリスト
-     * @type {Array<FramePhoneme>}
-     * @memberof FrameAudioQuery
      */
     phonemes: Array<FramePhoneme>;
     /**
-     * フレームごとのテンション。省略時は全フレームを 0.0 とする。
-     * @type {Array<number>}
-     * @memberof FrameAudioQuery
-     */
-    tension?: Array<number>;
-    /**
      * 全体の音量
-     * @type {number}
-     * @memberof FrameAudioQuery
      */
     volumeScale: number;
     /**
      * 音声データの出力サンプリングレート
-     * @type {number}
-     * @memberof FrameAudioQuery
      */
     outputSamplingRate: number;
     /**
      * 音声データをステレオ出力するか否か
-     * @type {boolean}
-     * @memberof FrameAudioQuery
      */
     outputStereo: boolean;
 }
@@ -73,16 +60,14 @@ export interface FrameAudioQuery {
 /**
  * Check if a given object implements the FrameAudioQuery interface.
  */
-export function instanceOfFrameAudioQuery(value: object): boolean {
-    let isInstance = true;
-    isInstance = isInstance && "f0" in value;
-    isInstance = isInstance && "volume" in value;
-    isInstance = isInstance && "phonemes" in value;
-    isInstance = isInstance && "volumeScale" in value;
-    isInstance = isInstance && "outputSamplingRate" in value;
-    isInstance = isInstance && "outputStereo" in value;
-
-    return isInstance;
+export function instanceOfFrameAudioQuery(value: object): value is FrameAudioQuery {
+    if (!('f0' in value) || value['f0'] === undefined) return false;
+    if (!('volume' in value) || value['volume'] === undefined) return false;
+    if (!('phonemes' in value) || value['phonemes'] === undefined) return false;
+    if (!('volumeScale' in value) || value['volumeScale'] === undefined) return false;
+    if (!('outputSamplingRate' in value) || value['outputSamplingRate'] === undefined) return false;
+    if (!('outputStereo' in value) || value['outputStereo'] === undefined) return false;
+    return true;
 }
 
 export function FrameAudioQueryFromJSON(json: any): FrameAudioQuery {
@@ -90,37 +75,39 @@ export function FrameAudioQueryFromJSON(json: any): FrameAudioQuery {
 }
 
 export function FrameAudioQueryFromJSONTyped(json: any, ignoreDiscriminator: boolean): FrameAudioQuery {
-    if ((json === undefined) || (json === null)) {
+    if (json == null) {
         return json;
     }
     return {
         
         'f0': json['f0'],
+        'tension': json['tension'] === undefined ? undefined : json['tension'] === null ? null : json['tension'],
         'volume': json['volume'],
         'phonemes': ((json['phonemes'] as Array<any>).map(FramePhonemeFromJSON)),
-        'tension': !exists(json, 'tension') ? undefined : json['tension'],
         'volumeScale': json['volumeScale'],
         'outputSamplingRate': json['outputSamplingRate'],
         'outputStereo': json['outputStereo'],
     };
 }
 
-export function FrameAudioQueryToJSON(value?: FrameAudioQuery | null): any {
-    if (value === undefined) {
-        return undefined;
+export function FrameAudioQueryToJSON(json: any): FrameAudioQuery {
+    return FrameAudioQueryToJSONTyped(json, false);
+}
+
+export function FrameAudioQueryToJSONTyped(value?: FrameAudioQuery | null, ignoreDiscriminator: boolean = false): any {
+    if (value == null) {
+        return value;
     }
-    if (value === null) {
-        return null;
-    }
+
     return {
         
-        'f0': value.f0,
-        'volume': value.volume,
-        'phonemes': ((value.phonemes as Array<any>).map(FramePhonemeToJSON)),
-        'tension': value.tension,
-        'volumeScale': value.volumeScale,
-        'outputSamplingRate': value.outputSamplingRate,
-        'outputStereo': value.outputStereo,
+        'f0': value['f0'],
+        'tension': value['tension'],
+        'volume': value['volume'],
+        'phonemes': ((value['phonemes'] as Array<any>).map(FramePhonemeToJSON)),
+        'volumeScale': value['volumeScale'],
+        'outputSamplingRate': value['outputSamplingRate'],
+        'outputStereo': value['outputStereo'],
     };
 }
 

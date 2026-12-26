@@ -832,17 +832,27 @@ export const songStore = createPartialStore<SongStoreTypes>({
   SET_SINGER: {
     // 歌手をセットする。
     // withRelatedがtrueの場合、関連する情報もセットする。
-    // 歌い方が未設定の場合は初期値を補完する。設定済みの歌い方は上書きしない。
     mutation(state, { singer, withRelated, trackId }) {
       const track = getOrThrow(state.tracks, trackId);
-      track.singer = singer;
-
-      if (singer != undefined && track.singingTeacher == undefined) {
+      // TODO: 仕様を理解しやすくする・可読性を上げる
+      // ソング用のシンガーなら、そのシンガーの歌い方を使う。
+      // ハミング用のシンガーなら、現在の歌い方が使える場合は引き継ぐ。
+      if (
+        singer != undefined &&
+        (withRelated || track.singingTeacher == undefined)
+      ) {
+        // 歌い方のスタイルIDは同じエンジン内でのみ引き継げる。
+        const currentTeacher =
+          track.singer?.engineId === singer.engineId
+            ? track.singingTeacher
+            : undefined;
         track.singingTeacher = findInitialSingingTeacher(
           singer.styleId,
           state.characterInfos[singer.engineId] ?? [],
+          currentTeacher,
         );
       }
+      track.singer = singer;
 
       if (withRelated == true && singer != undefined) {
         // 音域調整量マジックナンバーを設定するワークアラウンド
@@ -3602,7 +3612,20 @@ export const songCommandStore = transformCommandStore(
           trackId,
         });
       },
-      async action({ actions, mutations }, { singer, withRelated, trackId }) {
+      async action(
+        { state, actions, mutations },
+        { singer, withRelated, trackId },
+      ) {
+        const track = getOrThrow(state.tracks, trackId);
+        // 同じシンガーの再選択では、変更済みの歌い方や音域調整値を維持する。
+        // ただし、歌い方が未設定の場合は、シンガーに応じた歌い方を設定する。
+        if (
+          track.singer?.engineId === singer.engineId &&
+          track.singer.styleId === singer.styleId &&
+          track.singingTeacher != undefined
+        ) {
+          return;
+        }
         void actions.SETUP_SINGER({ singer });
         mutations.COMMAND_SET_SINGER({ singer, withRelated, trackId });
       },
@@ -4204,7 +4227,7 @@ export const songCommandStore = transformCommandStore(
       action: createUILockAction(
         async ({ state, getters, actions }, { project, trackIndexes }) => {
           const { tempos, timeSignatures, tracks, tpqn } =
-            ufProjectToVoicevox(project);
+            await ufProjectToVoicevox(project);
 
           if (tpqn !== state.tpqn) {
             throw new Error("TPQN does not match. Must be converted.");

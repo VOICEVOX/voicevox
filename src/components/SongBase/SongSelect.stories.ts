@@ -1,8 +1,11 @@
 import { ref } from "vue";
 import type { Meta, StoryObj } from "@storybook/vue3-vite";
 
+import SongAvatar from "./SongAvatar.vue";
 import SongSelect from "./SongSelect.vue";
 import SongSelectItem from "./SongSelectItem.vue";
+import icon1 from "@/mock/engineMock/assets/icon_1.png";
+import icon2 from "@/mock/engineMock/assets/icon_2.png";
 
 const meta: Meta<typeof SongSelect> = {
   component: SongSelect as Record<keyof typeof SongSelect, unknown>,
@@ -29,6 +32,8 @@ export const Default: Story = {
 export const WithLabel: Story = {
   args: {
     label: "スナップ",
+    size: "small",
+    flat: true,
   },
 };
 
@@ -36,4 +41,33 @@ export const Disabled: Story = {
   args: {
     disabled: true,
   },
+};
+
+export const WithIcon: Story = {
+  render: (args) => ({
+    components: { SongAvatar, SongSelect, SongSelectItem },
+    setup() {
+      const options = [
+        { label: "シンガー1", icon: icon1 },
+        { label: "シンガー2", icon: icon2 },
+      ];
+      const selected = ref(0);
+      return { args, options, selected };
+    },
+    template: `
+      <SongSelect v-bind="args" v-model="selected" label="歌い方">
+        <template #value="{ modelValue }">
+          <span style="display: flex; align-items: center; gap: 8px">
+            <SongAvatar size="20px" :src="options[modelValue].icon" />
+            {{ options[modelValue].label }}
+          </span>
+        </template>
+        <SongSelectItem v-for="(option, index) in options" :key="index" :value="index" :label="option.label">
+          <span style="display: flex; align-items: center; gap: 8px">
+            <SongAvatar size="20px" :src="option.icon" />
+            {{ option.label }}
+          </span>
+        </SongSelectItem>
+      </SongSelect>`,
+  }),
 };

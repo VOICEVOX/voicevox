@@ -1,5 +1,5 @@
 <template>
-  <ToolBar />
+  <SongHeader :isSingerLoading="!isCompletedInitialStartup" />
   <div class="song-main" :class="{ 'sidebar-open': isSidebarOpen }">
     <EngineStartupOverlay :isCompletedInitialStartup />
     <ExportOverlay />
@@ -15,7 +15,10 @@
       @update:modelValue="setSidebarWidth"
     >
       <template #before>
-        <SideBar v-if="isSidebarOpen" />
+        <SideBar
+          v-if="isSidebarOpen"
+          :isSingerLoading="!isCompletedInitialStartup"
+        />
       </template>
       <template #after>
         <!-- full-heightで高さをQSplitterの高さに揃える -->
@@ -27,7 +30,7 @@
 
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
-import ToolBar from "./ToolBar/ToolBar.vue";
+import SongHeader from "./SongHeader/SongHeader.vue";
 import ScoreSequencer from "./ScoreSequencer.vue";
 import SideBar from "./SideBar/SideBar.vue";
 import ExportOverlay from "./ExportOverlay.vue";
