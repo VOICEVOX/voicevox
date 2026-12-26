@@ -67,7 +67,14 @@ async function runInstaller(
     app.exit(1);
     return;
   }
-  await installEngineFromCli(mode);
+  // TODO: 引数でエンジンを指定してインストールできるようにする
+  const engineIds =
+    getEngineAndVvppController().getDownloadableDefaultEnginePackageIds();
+  if (engineIds.length !== 1) {
+    throw new Error("Expected exactly one engine to be available");
+  }
+  const [engineId] = engineIds;
+  await installEngineFromCli({ engineId, target: mode.target });
   app.exit(0);
 }
 
