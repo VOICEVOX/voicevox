@@ -878,7 +878,8 @@ FunctionEnd
       Abort
     ${EndIf}
 
-    ; 既にアンインストールは完了してしまっているためキャンセルボタンは無効化する
+    ; アンインストール後は戻るボタンとキャンセルボタンを無効化する
+    Call un.disableBack
     GetDlgItem $0 $HWNDPARENT 2
     EnableWindow $0 0
 

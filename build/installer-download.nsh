@@ -55,7 +55,16 @@ FunctionEnd
 !define MUI_FINISHPAGE_RUN
 !define MUI_FINISHPAGE_RUN_FUNCTION "StartApp"
 !endif
+!define MUI_PAGE_CUSTOMFUNCTION_SHOW disableBack
 !insertmacro MUI_PAGE_FINISH
+
+; 本体のインストール後は前のページに戻れないようにする。
+Function disableBack
+  Push $0
+  GetDlgItem $0 $HWNDPARENT 3
+  EnableWindow $0 0
+  Pop $0
+FunctionEnd
 
 ; 全ユーザー向けのインストールでも、エンジンは昇格前のユーザーに導入する。
 Function fetchEngineList
@@ -110,6 +119,7 @@ Function enginePageShow
   ${NSD_OnChange} $engineList selectEngine
   Push $engineList
   Call selectEngine
+  Call disableBack
   ${NSD_SetFocus} $engineList
   nsDialogs::Show
 FunctionEnd
@@ -142,6 +152,7 @@ Function engineProgressShow
   ${NSD_CreateProgressBar} 0 18u 100% 12u ""
   Pop $engineProgress
   StrCpy $engineProcess ""
+  Call disableBack
   GetDlgItem $0 $HWNDPARENT 1
   EnableWindow $0 0
   ${NSD_CreateTimer} updateEngineProgress 250
