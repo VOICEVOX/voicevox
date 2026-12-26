@@ -2,9 +2,32 @@ import { parseArgs } from "node:util";
 import { app } from "electron";
 import yargs from "yargs";
 import { isMac, isProduction } from "@/helpers/platform";
-import { runtimeTargetSchema } from "@/domain/defaultEngine/latestDefaultEngine";
+import {
+  runtimeTargetSchema,
+  type RuntimeTarget,
+} from "@/domain/defaultEngine/latestDefaultEngine";
 
-export function parseArgv(argv: string[], ignorePath: boolean) {
+export type LaunchMode =
+  // GUIでエディタを起動する、あるいは指定されたVVPPをインストールする。
+  // TODO: GUIでのVVPPインストールに関してLaunchModeを新設してもいいかも？
+  | { type: "start"; path: string | undefined }
+  // CLIでデフォルトエンジンをインストールして終了する。
+  | { type: "install-engine"; target: RuntimeTarget }
+  // nsis用：エンジン一覧をファイルに書き出す。
+  | {
+      type: "nsis-fetch-engine-infos";
+      ifMissing: boolean;
+      nsisListPath: string;
+    }
+  // nsis用：エンジンをインストールする。ファイルに進捗を書き出す。
+  | {
+      type: "nsis-install-engine";
+      target: RuntimeTarget;
+      ifMissing: boolean;
+      nsisStatusPath: string;
+    };
+
+export function parseArgv(argv: string[], ignorePath: boolean): LaunchMode {
   if (argv[0] === "nsis-fetch-engine-infos") {
     const { ifMissing, nsisListPath } = yargs(argv.slice(1))
       .exitProcess(false)
@@ -17,7 +40,7 @@ export function parseArgv(argv: string[], ignorePath: boolean) {
       })
       .parseSync();
     return {
-      type: "nsis-fetch-engine-infos" as const,
+      type: "nsis-fetch-engine-infos",
       ifMissing,
       nsisListPath,
     };
@@ -30,8 +53,7 @@ export function parseArgv(argv: string[], ignorePath: boolean) {
         type: "string",
         demandOption: true,
         requiresArg: true,
-        coerce: (arg: string) =>
-          arg === "default" ? arg : runtimeTargetSchema.parse(arg),
+        coerce: (arg: string) => (arg === "default" ? arg : runtimeTargetSchema.parse(arg)),
       })
       .option("if-missing", { type: "boolean", default: false })
       .option("nsis-status-path", {
@@ -41,7 +63,7 @@ export function parseArgv(argv: string[], ignorePath: boolean) {
       })
       .parseSync();
     return {
-      type: "nsis-install-engine" as const,
+      type: "nsis-install-engine",
       target,
       ifMissing,
       nsisStatusPath,
@@ -58,7 +80,7 @@ export function parseArgv(argv: string[], ignorePath: boolean) {
     },
   });
   if (values["install-engine"] == undefined) {
-    return { type: "start" as const, path: ignorePath ? undefined : argv[0] };
+    return { type: "start", path: ignorePath ? undefined : argv[0] };
   }
 
   const usage = `${app.getName()} --install-engine --target <os-arch-runtime>`;
@@ -75,10 +97,8 @@ export function parseArgv(argv: string[], ignorePath: boolean) {
     console.error(usage);
     process.exit(1);
   }
-  return { type: "install-engine" as const, target: target.data };
+  return { type: "install-engine", target: target.data };
 }
-
-export type LaunchMode = ReturnType<typeof parseArgv>;
 
 export function resolveLaunchMode(): LaunchMode {
   const index = process.argv.indexOf("--");
