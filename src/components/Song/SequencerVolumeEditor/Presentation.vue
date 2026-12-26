@@ -75,6 +75,10 @@ import ContextMenu, {
   type ContextMenuItemData,
 } from "@/components/Menu/ContextMenu/Presentation.vue";
 import type { Note, Tempo, VolumeEditValue } from "@/domain/project/type";
+import {
+  contextMenuToolLabel,
+  drawEraseEditToolLabels,
+} from "@/song/editToolLabels";
 import { secondToTick } from "@/song/music";
 import {
   getXInBorderBox,
@@ -446,7 +450,7 @@ const cursorClass = computed(() => {
 const contextMenuData = computed<ContextMenuItemData[]>(() => [
   {
     type: "button",
-    label: "ボリューム描画ツール",
+    label: contextMenuToolLabel(drawEraseEditToolLabels.DRAW),
     onClick: () => {
       contextMenu.value?.hide();
       emit("update:tool", "DRAW");
@@ -455,7 +459,7 @@ const contextMenuData = computed<ContextMenuItemData[]>(() => [
   },
   {
     type: "button",
-    label: "ボリューム削除ツール",
+    label: contextMenuToolLabel(drawEraseEditToolLabels.ERASE),
     onClick: () => {
       contextMenu.value?.hide();
       emit("update:tool", "ERASE");
