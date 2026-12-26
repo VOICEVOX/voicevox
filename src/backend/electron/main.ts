@@ -62,10 +62,25 @@ async function runCli(mode: Exclude<LaunchMode, { type: "start" }>) {
   // 最新情報の取得とダウンロードには Electron の準備が必要。
   await app.whenReady();
   await getConfigManager().initialize();
+  const controller = getEngineAndVvppController();
+  if (
+    "ifMissing" in mode &&
+    mode.ifMissing &&
+    controller.hasInstalledDefaultEngine()
+  ) {
+    app.exit(0);
+    return;
+  }
+  // TODO: 引数でエンジンを指定してインストールできるようにする
+  const engineIds = controller.getDownloadableDefaultEnginePackageIds();
+  if (engineIds.length !== 1) {
+    throw new Error("Expected exactly one engine to be available");
+  }
+  const [engineId] = engineIds;
   if (mode.type === "nsis-fetch-engine-infos") {
-    await writeNsisEngineList(mode);
+    await writeNsisEngineList({ engineId, nsisListPath: mode.nsisListPath });
   } else {
-    await installEngineFromCli(mode);
+    await installEngineFromCli({ engineId, ...mode });
   }
   app.exit(0);
 }

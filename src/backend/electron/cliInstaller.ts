@@ -17,20 +17,15 @@ function writeCliProgress({ engineId, type, progress }: InstallProgress) {
 }
 
 export async function writeNsisEngineList({
-  ifMissing,
+  engineId,
   nsisListPath,
 }: {
-  ifMissing: boolean;
+  engineId: EngineId;
   nsisListPath: string;
 }) {
   const controller = getEngineAndVvppController();
-  if (ifMissing && controller.hasInstalledDefaultEngine()) return;
-  const engineIds = controller.getDownloadableDefaultEnginePackageIds();
-  if (engineIds.length !== 1) {
-    throw new Error("Expected exactly one engine to be available");
-  }
   const { availableRuntimeTargets } =
-    await controller.fetchEnginePackageLatestInfo(engineIds[0]);
+    await controller.fetchEnginePackageLatestInfo(engineId);
   const selected = availableRuntimeTargets.findIndex(
     ({ packageInfo }) => packageInfo.displayInfo.default,
   );
@@ -58,21 +53,15 @@ export async function writeNsisEngineList({
 }
 
 export async function installEngineFromCli({
+  engineId,
   target,
-  ifMissing,
   nsisStatusPath,
 }: {
+  engineId: EngineId;
   target: RuntimeTarget;
-  ifMissing?: boolean;
   nsisStatusPath?: string;
 }) {
   const controller = getEngineAndVvppController();
-  if (ifMissing && controller.hasInstalledDefaultEngine()) return;
-  const engineIds = controller.getDownloadableDefaultEnginePackageIds();
-  if (engineIds.length !== 1) {
-    throw new Error("Expected exactly one engine to be available");
-  }
-  const [engineId] = engineIds;
   let lastProgress: InstallProgress | undefined;
   let lastLogTime = 0;
   await controller.downloadAndInstallVvppEngine(
