@@ -84,6 +84,19 @@ export class WavStream {
   }
 
   /**
+   * WAVの音声の長さ（秒）を読み取る。
+   *
+   * このメソッドを使用したあとのWavStreamは再利用しないこと。
+   */
+  async readDuration(): Promise<number> {
+    if (!this.header) {
+      throw new Error("WAV header not read yet");
+    }
+    const dataChunkSize = await this.readDataChunkSize();
+    return dataChunkSize / this.header.blockAlign / this.header.sampleRate;
+  }
+
+  /**
    * WAVの波形データを読み取る。
    * 受けとるデータはfloat32のステレオに変換される。
    *
@@ -101,15 +114,7 @@ export class WavStream {
     }
     let dataChunkSize;
     try {
-      while (true) {
-        const { id, size } = await this.readChunkHeader();
-        if (id === "data") {
-          dataChunkSize = size;
-          break;
-        } else {
-          await this.readBytes(size + (size % 2));
-        }
-      }
+      dataChunkSize = await this.readDataChunkSize();
     } catch (error) {
       if (!this.cancelled) throw error;
       return;
@@ -168,6 +173,15 @@ export class WavStream {
     }
   }
 
+  /** dataチャンクの波形データの手前まで読み進めて、波形データのバイト数を返す。 */
+  private async readDataChunkSize(): Promise<number> {
+    while (true) {
+      const { id, size } = await this.readChunkHeader();
+      if (id === "data") return size;
+      await this.readBytes(size + (size % 2));
+    }
+  }
+
   private async readChunkHeader(): Promise<{ id: string; size: number }> {
     const chunkHeader = await this.readBytes(8);
     const id = String.fromCharCode(...chunkHeader.subarray(0, 4));
@@ -221,4 +235,13 @@ export class WavStream {
 
     return result;
   }
+}
+
+/** WAVファイルの音声の長さ（秒）を取得する。 */
+export async function getWavDuration(wav: Blob): Promise<number> {
+  const wavStream = new WavStream(wav.stream());
+  await wavStream.readHeader();
+  const duration = await wavStream.readDuration();
+  await wavStream.cancel();
+  return duration;
 }

@@ -8,17 +8,34 @@ import { convertAudioQueryFromEditorToEngine } from "./proxy";
 import { generateTempUniqueId } from "./utility";
 import { ensureNotNullish, type Brand } from "@/type/utility";
 
+/**
+ * リップシンク用のlabファイルの中身を生成する。
+ *
+ * @param audioDuration 生成された音声の長さ（秒）
+ * @param offset labの開始時刻（100ナノ秒単位）
+ */
 export async function generateLabFromAudioQuery(
   audioQuery: EditorAudioQuery,
-  offset?: number,
+  audioDuration: number,
+  offset: number = 0,
 ) {
   const speedScale = audioQuery.speedScale;
 
   let labString = "";
-  let timestamp = offset ?? 0;
+  let timestamp = offset;
+
+  // NOTE: エンジンは音素の長さを1つずつ丸めるので、AudioQueryから計算した長さは音声の長さと一致しない。
+  // 最後の時刻を音声の終わりに合わせ、途中の時刻もそれを超えないようにする。
+  const endTimestamp = offset + audioDuration * 10000000;
+  const advanceTimestamp = (length: number) => {
+    timestamp = Math.min(
+      timestamp + (length * 10000000) / speedScale,
+      endTimestamp,
+    );
+  };
 
   labString += timestamp.toFixed() + " ";
-  timestamp += (audioQuery.prePhonemeLength * 10000000) / speedScale;
+  advanceTimestamp(audioQuery.prePhonemeLength);
   labString += timestamp.toFixed() + " ";
   labString += "pau" + "\n";
 
@@ -26,12 +43,12 @@ export async function generateLabFromAudioQuery(
     accentPhrase.moras.forEach((mora) => {
       if (mora.consonantLength != undefined && mora.consonant != undefined) {
         labString += timestamp.toFixed() + " ";
-        timestamp += (mora.consonantLength * 10000000) / speedScale;
+        advanceTimestamp(mora.consonantLength);
         labString += timestamp.toFixed() + " ";
         labString += mora.consonant + "\n";
       }
       labString += timestamp.toFixed() + " ";
-      timestamp += (mora.vowelLength * 10000000) / speedScale;
+      advanceTimestamp(mora.vowelLength);
       labString += timestamp.toFixed() + " ";
       if (mora.vowel != "N") {
         labString += mora.vowel.toLowerCase() + "\n";
@@ -41,18 +58,16 @@ export async function generateLabFromAudioQuery(
     });
     if (accentPhrase.pauseMora != undefined) {
       labString += timestamp.toFixed() + " ";
-      timestamp +=
-        (accentPhrase.pauseMora.vowelLength *
-          audioQuery.pauseLengthScale *
-          10000000) /
-        speedScale;
+      advanceTimestamp(
+        accentPhrase.pauseMora.vowelLength * audioQuery.pauseLengthScale,
+      );
       labString += timestamp.toFixed() + " ";
       labString += accentPhrase.pauseMora.vowel + "\n";
     }
   });
 
   labString += timestamp.toFixed() + " ";
-  timestamp += (audioQuery.postPhonemeLength * 10000000) / speedScale;
+  timestamp = endTimestamp;
   labString += timestamp.toFixed() + " ";
   labString += "pau" + "\n";
 
