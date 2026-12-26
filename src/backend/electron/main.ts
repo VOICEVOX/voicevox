@@ -15,7 +15,7 @@ import { installEngineFromCli } from "./cliInstaller";
 import {
   createNsisProgressWriter,
   serializeEngineInfos,
-  writeNsisEngineList,
+  writeNsisIni,
 } from "./nsisInstaller";
 import { resolveLaunchMode, type LaunchMode } from "./cliArgs";
 import configMigration014 from "./configMigration014";
@@ -81,7 +81,7 @@ async function runCli(mode: Exclude<LaunchMode, { type: "start" }>) {
     !controller.needsDefaultEngineInstall()
   ) {
     const ini = serializeEngineInfos({ type: "installed" });
-    writeNsisEngineList(mode.nsisListPath, ini);
+    writeNsisIni(mode.nsisListPath, ini);
     app.exit(0);
     return;
   }
@@ -97,7 +97,7 @@ async function runCli(mode: Exclude<LaunchMode, { type: "start" }>) {
       type: "available",
       availableRuntimeTargets,
     });
-    writeNsisEngineList(mode.nsisListPath, ini);
+    writeNsisIni(mode.nsisListPath, ini);
   } else if (mode.type === "nsis-install-engine") {
     await installEngineFromCli({
       engineId,
