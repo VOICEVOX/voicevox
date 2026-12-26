@@ -114,7 +114,7 @@ Function enginePageShow
   SendMessage $engineList ${CB_SETCURSEL} $1 0
   ${NSD_CreateLabel} 0 38u 100% 70u ""
   Pop $engineHint
-  ${NSD_CreateLabel} 0 115u 100% 24u "「エンジン」→「デフォルトエンジンの管理」からもダウンロードできます。"
+  ${NSD_CreateLabel} 0 115u 100% 24u "「エンジン」→「エンジンの管理」あるいは「デフォルトエンジンの管理」からもダウンロードできます。"
   Pop $0
   ${NSD_OnChange} $engineList selectEngine
   Push $engineList
