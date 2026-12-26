@@ -176,7 +176,7 @@ const noteLyric = computed(
 const phraseErrorMessage = computed(() =>
   isSingleMoraLyric(noteLyric.value)
     ? "フレーズが生成できません。"
-    : "フレーズが生成できません。歌詞は日本語1文字までです。",
+    : "フレーズが生成できません。各ノートの歌詞はひらがな・カタカナ1文字と拗音までです。",
 );
 
 // 表示する歌詞。

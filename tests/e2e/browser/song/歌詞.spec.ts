@@ -131,9 +131,12 @@ test("フレーズ生成エラー時、歌詞が正しくないノートにだ�
   await test.step("歌詞が正しくないノートには歌詞の案内を表示する", async () => {
     await invalidNote.hover();
     await expect(
-      page.getByText("フレーズが生成できません。歌詞は日本語1文字までです。", {
-        exact: true,
-      }),
+      page.getByText(
+        "フレーズが生成できません。各ノートの歌詞はひらがな・カタカナ1文字と拗音までです。",
+        {
+          exact: true,
+        },
+      ),
     ).toBeVisible();
   });
 
