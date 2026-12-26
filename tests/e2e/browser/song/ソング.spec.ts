@@ -109,3 +109,39 @@ test("ドラッグで長いノートを追加できる", async ({ page }) => {
     expect(secondNoteBox.width).toBeGreaterThanOrEqual(firstNoteBox.width * 2);
   });
 });
+
+test("シーケンサーにフォーカスがあるときだけノートをキー操作できる", async ({
+  page,
+}) => {
+  await navigateToSong(page);
+
+  const sequencer = page.getByLabel("シーケンサ");
+  const notes = sequencer.locator(".note");
+
+  await test.step("ノートを追加するとシーケンサーにフォーカスが移る", async () => {
+    await sequencer.click({ position: { x: 100, y: 171 } });
+    await expect(notes).toHaveCount(1);
+    await expect(notes).toContainClass("selected");
+    await expect(sequencer).toBeFocused();
+  });
+
+  await test.step("スナップの候補を移動しても音程と選択状態が変わらない", async () => {
+    const beforeY = ensureNotNullish(await notes.boundingBox()).y;
+    const snap = page.getByLabel("スナップ");
+    await snap.click();
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Escape");
+    await expect(snap).toBeFocused();
+    await page.keyboard.press("Delete");
+    await expect(notes).toContainClass("selected");
+    const afterY = ensureNotNullish(await notes.boundingBox()).y;
+    expect(afterY).toBe(beforeY);
+  });
+
+  await test.step("全選択してそのままノートを削除する", async () => {
+    await page.keyboard.press("ControlOrMeta+a");
+    await expect(sequencer).toBeFocused();
+    await page.keyboard.press("Delete");
+    await expect(notes).toHaveCount(0);
+  });
+});
