@@ -76,6 +76,7 @@ import type {
   Singer,
   SingingTeacher,
   Tempo,
+  TensionEditValue,
   TimeSignature,
   Track,
   VolumeEditValue,
@@ -883,11 +884,13 @@ export type NoteEditTool = "SELECT_FIRST" | "EDIT_FIRST";
 export type PitchEditTool = "DRAW" | "ERASE";
 // ボリューム編集ツール（VolumeEditor 専用）
 export type VolumeEditTool = "DRAW" | "ERASE";
+// テンション編集ツール（TensionEditor 専用）
+export type TensionEditTool = "DRAW" | "ERASE";
 // 音素タイミング編集ツール
 export type PhonemeTimingEditTool = "MOVE" | "ERASE";
 // パラメータパネル内の編集対象
 // NOTE: 音素タイミング編集などを追加する際に拡張
-export type ParameterPanelEditTarget = "PHONEME_TIMING" | "VOLUME";
+export type ParameterPanelEditTarget = "PHONEME_TIMING" | "VOLUME" | "TENSION";
 
 // プロジェクトの書き出しに使えるファイル形式
 export type ExportSongProjectFileType =
@@ -932,6 +935,7 @@ export type SongStoreState = {
   sequencerNoteTool: NoteEditTool;
   sequencerPitchTool: PitchEditTool;
   sequencerVolumeTool: VolumeEditTool;
+  sequencerTensionTool: TensionEditTool;
   sequencerPhonemeTimingTool: PhonemeTimingEditTool;
   parameterPanelEditTarget: ParameterPanelEditTarget;
   sequencerVolumeVisible: boolean;
@@ -1103,6 +1107,19 @@ export type SongStoreTypes = {
     }): void;
   };
 
+  SET_TENSION_EDIT_DATA: {
+    mutation: {
+      tensionArray: TensionEditValue[];
+      startFrame: number;
+      trackId: TrackId;
+    };
+    action(payload: {
+      tensionArray: TensionEditValue[];
+      startFrame: number;
+      trackId: TrackId;
+    }): void;
+  };
+
   ERASE_PHONEME_TIMING_EDITS: {
     mutation: {
       targets: Array<{ noteId: NoteId; phonemeIndexInNote: number }>;
@@ -1115,6 +1132,13 @@ export type SongStoreTypes = {
   };
 
   ERASE_VOLUME_EDIT_DATA: {
+    mutation: {
+      ranges: Array<{ startFrame: number; endFrame: number }>;
+      trackId: TrackId;
+    };
+  };
+
+  ERASE_TENSION_EDIT_DATA: {
     mutation: {
       ranges: Array<{ startFrame: number; endFrame: number }>;
       trackId: TrackId;
@@ -1270,6 +1294,11 @@ export type SongStoreTypes = {
   SET_SEQUENCER_VOLUME_TOOL: {
     mutation: { sequencerVolumeTool: VolumeEditTool };
     action(payload: { sequencerVolumeTool: VolumeEditTool }): void;
+  };
+
+  SET_SEQUENCER_TENSION_TOOL: {
+    mutation: { sequencerTensionTool: TensionEditTool };
+    action(payload: { sequencerTensionTool: TensionEditTool }): void;
   };
 
   SET_SEQUENCER_PHONEME_TIMING_TOOL: {
@@ -1685,6 +1714,19 @@ export type SongCommandStoreTypes = {
     }): void;
   };
 
+  COMMAND_SET_TENSION_EDIT_DATA: {
+    mutation: {
+      tensionArray: TensionEditValue[];
+      startFrame: number;
+      trackId: TrackId;
+    };
+    action(payload: {
+      tensionArray: TensionEditValue[];
+      startFrame: number;
+      trackId: TrackId;
+    }): void;
+  };
+
   COMMAND_ERASE_PITCH_EDIT_DATA: {
     mutation: { startFrame: number; frameLength: number; trackId: TrackId };
     action(payload: {
@@ -1695,6 +1737,17 @@ export type SongCommandStoreTypes = {
   };
 
   COMMAND_ERASE_VOLUME_EDIT_DATA: {
+    mutation: {
+      ranges: Array<{ startFrame: number; endFrame: number }>;
+      trackId: TrackId;
+    };
+    action(payload: {
+      ranges: Array<{ startFrame: number; endFrame: number }>;
+      trackId: TrackId;
+    }): void;
+  };
+
+  COMMAND_ERASE_TENSION_EDIT_DATA: {
     mutation: {
       ranges: Array<{ startFrame: number; endFrame: number }>;
       trackId: TrackId;

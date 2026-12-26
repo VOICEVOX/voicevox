@@ -8,6 +8,7 @@ import {
   singerSchema,
   singingTeacherSchema,
   tempoSchema,
+  tensionEditValueSchema,
   timeSignatureSchema,
   volumeEditValueSchema,
 } from "@/domain/project/schema";
@@ -22,6 +23,7 @@ export const projectFileTrackSchema = z.object({
   notes: z.array(noteSchema),
   pitchEditData: z.array(z.number()),
   volumeEditData: z.array(volumeEditValueSchema),
+  tensionEditData: z.array(tensionEditValueSchema),
   phonemeTimingEditData: z.record(
     noteIdSchema,
     z.array(phonemeTimingEditSchema),

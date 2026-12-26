@@ -21,6 +21,17 @@
           (anchorX, deltaY) => emit('zoomTimeline', anchorX, deltaY)
         "
       />
+      <SequencerTensionEditor
+        v-if="editTarget === 'TENSION'"
+        :viewportInfo
+        @update:needsAutoScroll="
+          (value) => emit('update:needsAutoScroll', value)
+        "
+        @panTimeline="(deltaX) => emit('panTimeline', deltaX)"
+        @zoomTimeline="
+          (anchorX, deltaY) => emit('zoomTimeline', anchorX, deltaY)
+        "
+      />
     </div>
   </div>
 </template>
@@ -28,6 +39,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import SequencerVolumeEditor from "./SequencerVolumeEditor/Container.vue";
+import SequencerTensionEditor from "./SequencerTensionEditor/Container.vue";
 import SequencerPhonemeTimingEditor from "./SequencerPhonemeTimingEditor.vue";
 import ParameterPanelEditToolBar from "./EditToolBar/ParameterPanelEditToolBar/Container.vue";
 import { useStore } from "@/store";
