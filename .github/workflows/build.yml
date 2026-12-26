@@ -42,6 +42,8 @@ jobs:
       ELECTRON_CACHE: .cache/electron
       ELECTRON_BUILDER_CACHE: .cache/electron-builder
       cache-version: v2
+      # NVIDIA版とCPU x64同梱版はGitHub Releasesの2GiB制限を超えるため、分割AppImageのみ配布する。
+      build_linux_targz: ${{ startsWith(matrix.artifact_name, 'linux-') && matrix.artifact_name != 'linux-nvidia-prepackage' && matrix.artifact_name != 'linux-cpu-x64-prepackage' }}
       # GNUコマンド
       sed: ${{ startsWith(matrix.os, 'macos-') && 'gsed' || 'sed' }}
     strategy:
@@ -372,8 +374,8 @@ jobs:
         run: |
           mv ${{ matrix.artifact_path }} ./prepackage
 
-      - name: Create Linux tar.gz (without nvidia)
-        if: startsWith(matrix.artifact_name, 'linux-') && !contains(matrix.artifact_name, 'nvidia')
+      - name: Create Linux tar.gz
+        if: env.build_linux_targz == 'true'
         run: |
           name="${{ matrix.compressed_artifact_name }}-${{ env.VOICEVOX_EDITOR_VERSION }}"
           # Use archiver keeps file permissions
@@ -381,16 +383,16 @@ jobs:
           tar czf ${name}.tar.gz VOICEVOX
           mv VOICEVOX prepackage
 
-      - name: Upload Linux tar.gz (without nvidia) to Artifacts
-        if: startsWith(matrix.artifact_name, 'linux-') && !contains(matrix.artifact_name, 'nvidia') && github.event.inputs.upload_artifact == 'true'
+      - name: Upload Linux tar.gz to Artifacts
+        if: env.build_linux_targz == 'true' && github.event.inputs.upload_artifact == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ matrix.artifact_name }}-targz
           path: |-
             ${{ matrix.compressed_artifact_name }}-${{ env.VOICEVOX_EDITOR_VERSION }}.tar.gz
 
-      - name: Upload Linux tar.gz (without nvidia) to Release Assets
-        if: startsWith(matrix.artifact_name, 'linux-') && !contains(matrix.artifact_name, 'nvidia') && github.event.inputs.version != ''
+      - name: Upload Linux tar.gz to Release Assets
+        if: env.build_linux_targz == 'true' && github.event.inputs.version != ''
         uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3.0.3
         with:
           prerelease: ${{ github.event.inputs.prerelease }}
@@ -399,8 +401,8 @@ jobs:
             ${{ matrix.compressed_artifact_name }}-${{ env.VOICEVOX_EDITOR_VERSION }}.tar.gz
           target_commitish: ${{ github.sha }}
 
-      - name: Delete Linux tar.gz (without nvidia)
-        if: startsWith(matrix.artifact_name, 'linux-') && !contains(matrix.artifact_name, 'nvidia')
+      - name: Delete Linux tar.gz
+        if: env.build_linux_targz == 'true'
         run: |
           rm ${{ matrix.compressed_artifact_name }}-${{ env.VOICEVOX_EDITOR_VERSION }}.tar.gz
 
