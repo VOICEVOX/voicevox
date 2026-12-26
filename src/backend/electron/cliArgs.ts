@@ -11,7 +11,18 @@ export type LaunchMode =
   // TODO: GUIでのVVPPインストールに関してLaunchModeを新設してもいいかも？
   | { type: "start"; path: string | undefined }
   // CLIでデフォルトエンジンをインストールして終了する。
-  | { type: "install-engine"; target: RuntimeTarget };
+  | { type: "install-engine"; target: RuntimeTarget }
+  // nsis用：エンジン一覧をファイルに書き出す。
+  | {
+      type: "nsis-fetch-engine-infos";
+      nsisListPath: string;
+    }
+  // nsis用：エンジンをインストールする。ファイルに進捗を書き出す。
+  | {
+      type: "nsis-install-engine";
+      target: RuntimeTarget;
+      nsisStatusPath: string;
+    };
 
 function getArgv(): string[] {
   if (isProduction) return process.argv.slice(1);
@@ -29,28 +40,65 @@ export function resolveLaunchMode(): LaunchMode {
     strict: false,
     options: {
       "install-engine": { type: "boolean" },
+      "nsis-fetch-engine-infos": { type: "boolean" },
+      "nsis-install-engine": { type: "boolean" },
+      "nsis-list-path": { type: "string" },
+      "nsis-status-path": { type: "string" },
       target: { type: "string" },
       help: { type: "boolean" },
     },
   });
-  if (values["install-engine"] == undefined) {
-    // macOSの製品版ではopen-fileイベントからパスを受け取る。
-    return { type: "start", path: isProduction && isMac ? undefined : argv[0] };
+  if (values["nsis-fetch-engine-infos"] != undefined) {
+    const usage = `${app.getName()} --nsis-fetch-engine-infos --nsis-list-path <path>`;
+    if (
+      values["nsis-fetch-engine-infos"] !== true ||
+      typeof values["nsis-list-path"] !== "string" ||
+      !values["nsis-list-path"]
+    ) {
+      console.error(usage);
+      process.exit(1);
+    }
+    return {
+      type: "nsis-fetch-engine-infos",
+      nsisListPath: values["nsis-list-path"],
+    };
+  }
+  if (values["nsis-install-engine"] != undefined) {
+    const usage = `${app.getName()} --nsis-install-engine --target <os-arch-runtime> --nsis-status-path <path>`;
+    const target = runtimeTargetSchema.safeParse(values.target);
+    if (
+      values["nsis-install-engine"] !== true ||
+      typeof values["nsis-status-path"] !== "string" ||
+      !values["nsis-status-path"] ||
+      !target.success
+    ) {
+      console.error(usage);
+      process.exit(1);
+    }
+    return {
+      type: "nsis-install-engine",
+      target: target.data,
+      nsisStatusPath: values["nsis-status-path"],
+    };
+  }
+  if (values["install-engine"] != undefined) {
+    const usage = `${app.getName()} --install-engine --target <os-arch-runtime>`;
+    if (values["install-engine"] !== true) {
+      console.error(usage);
+      process.exit(1);
+    }
+    if (values.help) {
+      console.log(usage);
+      process.exit(0);
+    }
+    const target = runtimeTargetSchema.safeParse(values.target);
+    if (!target.success) {
+      console.error(usage);
+      process.exit(1);
+    }
+    return { type: "install-engine", target: target.data };
   }
 
-  const usage = `${app.getName()} --install-engine --target <os-arch-runtime>`;
-  if (values["install-engine"] !== true) {
-    console.error(usage);
-    process.exit(1);
-  }
-  if (values.help) {
-    console.log(usage);
-    process.exit(0);
-  }
-  const target = runtimeTargetSchema.safeParse(values.target);
-  if (!target.success) {
-    console.error(usage);
-    process.exit(1);
-  }
-  return { type: "install-engine", target: target.data };
+  // macOSの製品版ではopen-fileイベントからパスを受け取る。
+  return { type: "start", path: isProduction && isMac ? undefined : argv[0] };
 }

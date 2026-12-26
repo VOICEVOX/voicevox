@@ -12,6 +12,11 @@ import {
   initializeMainWindowManager,
 } from "./manager/windowManager/main";
 import { installEngineFromCli } from "./cliInstaller";
+import {
+  createNsisProgressWriter,
+  serializeEngineInfos,
+  writeNsisIni,
+} from "./nsisBridge";
 import { resolveLaunchMode, type LaunchMode } from "./cliArgs";
 import configMigration014 from "./configMigration014";
 import { initializeRuntimeInfoManager } from "./manager/RuntimeInfoManager";
@@ -42,7 +47,9 @@ switch (mode.type) {
     startEditor(mode);
     break;
   case "install-engine":
-    void runInstaller(mode).catch(exitWithError);
+  case "nsis-install-engine":
+  case "nsis-fetch-engine-infos":
+    void runCli(mode).catch(exitWithError);
     break;
   default:
     throw new ExhaustiveError(mode);
@@ -53,9 +60,7 @@ function exitWithError(error: unknown) {
   app.exit(1);
 }
 
-async function runInstaller(
-  mode: Extract<LaunchMode, { type: "install-engine" }>,
-) {
+async function runCli(mode: Exclude<LaunchMode, { type: "start" }>) {
   process.on("uncaughtException", exitWithError);
   process.on("unhandledRejection", exitWithError);
   app.on("before-quit", () => app.exit(1));
@@ -67,14 +72,45 @@ async function runInstaller(
     app.exit(1);
     return;
   }
-  // TODO: 引数でエンジンを指定してインストールできるようにする
-  const engineIds =
-    getEngineAndVvppController().getDownloadableDefaultEnginePackageIds();
+  // 最新情報の取得とダウンロードには Electron の準備が必要。
+  await app.whenReady();
+  await getConfigManager().initialize();
+  const controller = getEngineAndVvppController();
+  const engineIds = controller.getDownloadableDefaultEnginePackageIds();
   if (engineIds.length !== 1) {
     throw new Error("Expected exactly one engine to be available");
   }
   const [engineId] = engineIds;
-  await installEngineFromCli({ engineId, target: mode.target });
+  switch (mode.type) {
+    case "install-engine": {
+      await installEngineFromCli({ engineId, target: mode.target });
+      break;
+    }
+    case "nsis-install-engine":
+      await installEngineFromCli({
+        engineId,
+        target: mode.target,
+        onProgress: createNsisProgressWriter(mode.nsisStatusPath),
+      });
+      break;
+    case "nsis-fetch-engine-infos": {
+      if (controller.needsDefaultEngineInstall()) {
+        const { availableRuntimeTargets } =
+          await controller.fetchEnginePackageLatestInfo(engineId);
+        const ini = serializeEngineInfos({
+          type: "available",
+          availableRuntimeTargets,
+        });
+        writeNsisIni(mode.nsisListPath, ini);
+      } else {
+        const ini = serializeEngineInfos({ type: "installed" });
+        writeNsisIni(mode.nsisListPath, ini);
+      }
+      break;
+    }
+    default:
+      throw new ExhaustiveError(mode);
+  }
   app.exit(0);
 }
 
@@ -155,7 +191,10 @@ function initializeCommon() {
   if (!fs.existsSync(vvppEngineDir)) fs.mkdirSync(vvppEngineDir);
   initializeEngineInfoManager({ defaultEngineDir: appDirPath, vvppEngineDir });
   initializeVvppManager({ vvppEngineDir, tmpDir: app.getPath("temp") });
-  return { appDirPath, staticDir, fixedUserDataDir, beforeUserDataDir };
+  if (!isDevelopment) {
+    configMigration014({ fixedUserDataDir, beforeUserDataDir });
+  }
+  return { appDirPath, staticDir };
 }
 
 function startEditor(argv: Extract<LaunchMode, { type: "start" }>) {
@@ -184,11 +223,7 @@ function startEditor(argv: Extract<LaunchMode, { type: "start" }>) {
   if (isDevelopment && !isTest) {
     app.commandLine.appendSwitch("remote-debugging-port", "9222");
   }
-  const { appDirPath, staticDir, fixedUserDataDir, beforeUserDataDir } =
-    initializeCommon();
-  if (!isDevelopment) {
-    configMigration014({ fixedUserDataDir, beforeUserDataDir });
-  }
+  const { appDirPath, staticDir } = initializeCommon();
 
   protocol.registerSchemesAsPrivileged([
     {

@@ -1,6 +1,7 @@
 import { app } from "electron";
 import { getEngineAndVvppController } from "./engineAndVvppController";
 import type { RuntimeTarget } from "@/domain/defaultEngine/latestDefaultEngine";
+import type { ProgressCallback } from "@/helpers/progressHelper";
 import type { EngineId } from "@/type/preload";
 
 type InstallProgress = {
@@ -18,15 +19,15 @@ function writeCliProgress({ engineId, type, progress }: InstallProgress) {
 export async function installEngineFromCli({
   engineId,
   target,
+  onProgress,
 }: {
   engineId: EngineId;
   target: RuntimeTarget;
+  onProgress?: ProgressCallback<"download" | "install">;
 }) {
   const controller = getEngineAndVvppController();
   let lastProgress: InstallProgress | undefined;
   let lastLogTime = 0;
-  // 最新情報の取得とダウンロードにElectronのnet.fetchを使うので、ここでelectronのappがreadyになるまで待つ必要がある。
-  await app.whenReady();
   await controller.downloadAndInstallVvppEngine(
     app.getPath("downloads"),
     engineId,
@@ -40,6 +41,7 @@ export async function installEngineFromCli({
         }
         lastLogTime = now;
         lastProgress = { engineId, type, progress };
+        onProgress?.(lastProgress);
         writeCliProgress(lastProgress);
       },
     },
