@@ -15,14 +15,12 @@ export type LaunchMode =
   // nsis用：エンジン一覧をファイルに書き出す。
   | {
       type: "nsis-fetch-engine-infos";
-      ifMissing: boolean;
       nsisListPath: string;
     }
   // nsis用：エンジンをインストールする。ファイルに進捗を書き出す。
   | {
       type: "nsis-install-engine";
       target: RuntimeTarget;
-      ifMissing: boolean;
       nsisStatusPath: string;
     };
 
@@ -44,7 +42,6 @@ export function resolveLaunchMode(): LaunchMode {
       "install-engine": { type: "boolean" },
       "nsis-fetch-engine-infos": { type: "boolean" },
       "nsis-install-engine": { type: "boolean" },
-      "if-missing": { type: "boolean", default: false },
       "nsis-list-path": { type: "string" },
       "nsis-status-path": { type: "string" },
       target: { type: "string" },
@@ -52,7 +49,7 @@ export function resolveLaunchMode(): LaunchMode {
     },
   });
   if (values["nsis-fetch-engine-infos"] != undefined) {
-    const usage = `${app.getName()} --nsis-fetch-engine-infos --nsis-list-path <path> [--if-missing]`;
+    const usage = `${app.getName()} --nsis-fetch-engine-infos --nsis-list-path <path>`;
     if (
       values["nsis-fetch-engine-infos"] !== true ||
       typeof values["nsis-list-path"] !== "string" ||
@@ -63,12 +60,11 @@ export function resolveLaunchMode(): LaunchMode {
     }
     return {
       type: "nsis-fetch-engine-infos",
-      ifMissing: values["if-missing"] === true,
       nsisListPath: values["nsis-list-path"],
     };
   }
   if (values["nsis-install-engine"] != undefined) {
-    const usage = `${app.getName()} --nsis-install-engine --target <os-arch-runtime> --nsis-status-path <path> [--if-missing]`;
+    const usage = `${app.getName()} --nsis-install-engine --target <os-arch-runtime> --nsis-status-path <path>`;
     const target = runtimeTargetSchema.safeParse(values.target);
     if (
       values["nsis-install-engine"] !== true ||
@@ -82,7 +78,6 @@ export function resolveLaunchMode(): LaunchMode {
     return {
       type: "nsis-install-engine",
       target: target.data,
-      ifMissing: values["if-missing"] === true,
       nsisStatusPath: values["nsis-status-path"],
     };
   }

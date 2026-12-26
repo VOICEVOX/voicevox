@@ -222,21 +222,25 @@ export class EngineAndVvppController {
   }
 
   /**
-   * ダウンロード式のデフォルトエンジンがインストール済みかどうかを確認する。
+   * ダウンロード式のデフォルトエンジンの導入が必要かどうかを確認する。
    */
-  hasInstalledDefaultEngine(): boolean {
-    return this.getDownloadableDefaultEnginePackageIds().some(
-      (engineId) =>
-        this.getEnginePackageCurrentInfo(engineId).status !== "notInstalled",
+  needsDefaultEngineInstall(): boolean {
+    const ids = this.getDownloadableDefaultEnginePackageIds();
+    return (
+      ids.length > 0 &&
+      ids.every(
+        (id) => this.getEnginePackageCurrentInfo(id).status === "notInstalled",
+      )
     );
   }
 
-  /**
-   * ダウンロード式のデフォルトエンジンが存在するかどうかを確認する。
-   */
-  hasDownloadableDefaultEngine(): boolean {
-    const downloadableEngines = this.getDownloadableEnvEngineInfos();
-    return downloadableEngines.length > 0;
+  // TODO: 引数でエンジンを指定してインストールできるようにする
+  getSingleDownloadableDefaultEngineId(): EngineId {
+    const ids = this.getDownloadableDefaultEnginePackageIds();
+    if (ids.length !== 1) {
+      throw new Error("Expected exactly one engine to be available");
+    }
+    return ids[0];
   }
 
   /**

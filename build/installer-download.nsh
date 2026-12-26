@@ -60,7 +60,7 @@ FunctionEnd
 ; 全ユーザー向けのインストールでも、エンジンは昇格前のユーザーに導入する。
 Function fetchEngineList
   InitPluginsDir
-  ${StdUtils.ExecShellWaitEx} $1 $2 "$0" "open" '--nsis-fetch-engine-infos --if-missing --nsis-list-path "$PLUGINSDIR\engines.ini"'
+  ${StdUtils.ExecShellWaitEx} $1 $2 "$0" "open" '--nsis-fetch-engine-infos --nsis-list-path "$PLUGINSDIR\engines.ini"'
   ${If} $1 == "ok"
     ${StdUtils.WaitForProcEx} $1 $2
     ${If} $1 == 0
@@ -76,7 +76,9 @@ FunctionEnd
 
 Function enginePageShow
   ; 導入済み・取得失敗時は選択画面をスキップする。
-  ${IfNot} ${FileExists} "$engineListPath"
+  ReadINIStr $1 "$engineListPath" engines showInstallPage
+  ${If} $1 != "1"
+    ClearErrors
     Abort
   ${EndIf}
   !insertmacro MUI_HEADER_TEXT "音声合成エンジンの選択" "インストールするエンジンを選択してください。"
@@ -185,7 +187,7 @@ FunctionEnd
 ; プロセスハンドルと $PLUGINSDIR は起動した側のプロセスでのみ使う。
 Function startEngineInstall
   InitPluginsDir
-  ${StdUtils.ExecShellWaitEx} $1 $2 "$0" "open" '--nsis-install-engine --target $7 --if-missing --nsis-status-path "$PLUGINSDIR\engine-status"'
+  ${StdUtils.ExecShellWaitEx} $1 $2 "$0" "open" '--nsis-install-engine --target $7 --nsis-status-path "$PLUGINSDIR\engine-status"'
 FunctionEnd
 
 Function pollEngineInstall

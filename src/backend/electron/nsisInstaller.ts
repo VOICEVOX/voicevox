@@ -1,16 +1,22 @@
 import { writeFileSync } from "node:fs";
 import { getEngineAndVvppController } from "./engineAndVvppController";
 import type { ProgressCallback } from "@/helpers/progressHelper";
-import type { EngineId } from "@/type/preload";
 
-export async function writeNsisEngineList({
-  engineId,
-  nsisListPath,
-}: {
-  engineId: EngineId;
-  nsisListPath: string;
-}) {
+export async function writeNsisEngineList(nsisListPath: string) {
+  const lines = await getEngineListLines();
+  // ReadINIStr 用に UTF-16LE (BOM付き) で書く。
+  writeFileSync(nsisListPath, [`\uFEFF[engines]`, ...lines].join("\r\n"), {
+    encoding: "utf16le",
+    flag: "wx",
+  });
+}
+
+async function getEngineListLines() {
   const controller = getEngineAndVvppController();
+  if (!controller.needsDefaultEngineInstall()) {
+    return ["showInstallPage=0"];
+  }
+  const engineId = controller.getSingleDownloadableDefaultEngineId();
   const { availableRuntimeTargets } =
     await controller.fetchEnginePackageLatestInfo(engineId);
   const selected = availableRuntimeTargets.findIndex(
@@ -31,12 +37,7 @@ export async function writeNsisEngineList({
       `hint=${hint.replace(/[\r\n\0]/g, " ")}`,
     ].join("\r\n");
   });
-  // ReadINIStr 用に UTF-16LE (BOM付き) で書く。
-  writeFileSync(
-    nsisListPath,
-    [`\uFEFF[engines]`, `default=${selected}`, ...sections].join("\r\n"),
-    { encoding: "utf16le", flag: "wx" },
-  );
+  return ["showInstallPage=1", `default=${selected}`, ...sections];
 }
 
 export function createNsisProgressWriter(

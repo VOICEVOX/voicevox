@@ -72,23 +72,13 @@ async function runCli(mode: Exclude<LaunchMode, { type: "start" }>) {
   await app.whenReady();
   await getConfigManager().initialize();
   const controller = getEngineAndVvppController();
-  if (
-    "ifMissing" in mode &&
-    mode.ifMissing &&
-    controller.hasInstalledDefaultEngine()
-  ) {
+  if (mode.type === "nsis-fetch-engine-infos") {
+    await writeNsisEngineList(mode.nsisListPath);
     app.exit(0);
     return;
   }
-  // TODO: 引数でエンジンを指定してインストールできるようにする
-  const engineIds = controller.getDownloadableDefaultEnginePackageIds();
-  if (engineIds.length !== 1) {
-    throw new Error("Expected exactly one engine to be available");
-  }
-  const [engineId] = engineIds;
-  if (mode.type === "nsis-fetch-engine-infos") {
-    await writeNsisEngineList({ engineId, nsisListPath: mode.nsisListPath });
-  } else if (mode.type === "nsis-install-engine") {
+  const engineId = controller.getSingleDownloadableDefaultEngineId();
+  if (mode.type === "nsis-install-engine") {
     await installEngineFromCli({
       engineId,
       target: mode.target,
