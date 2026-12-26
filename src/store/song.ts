@@ -31,6 +31,7 @@ import {
   type TrackParameters,
   type SingingPitchKey,
   type SingingPitch,
+  type State,
 } from "./type";
 import { createUILockAction } from "./ui";
 import { createPartialStore, type StorePlugins } from "./vuex";
@@ -91,6 +92,11 @@ import {
   adjustPhonemeTimings,
   isValidLoopRange,
 } from "@/song/domain";
+import {
+  convertPitchEditDataForTempoChange,
+  convertVolumeEditDataForTempoChange,
+  type TempoMap,
+} from "@/song/editDataConversion";
 import { getOverlappingNoteIds } from "@/song/storeHelper";
 import {
   AnimationTimer,
@@ -3537,6 +3543,39 @@ export const songStorePlugins: StorePlugins = [
 
 export const songCommandStoreState: SongCommandStoreState = {};
 
+/**
+ * テンポを変更し、全トラックのピッチとボリュームの編集データを、変更後のテンポに合わせて変換する。
+ */
+const changeTemposAndConvertEditData = (
+  state: State,
+  changeTempos: () => void,
+) => {
+  // NOTE: stateはImmerのdraftで、要素を読むたびにProxyを経由して遅いため、コピーして使う
+  const copyTempoMap = (): TempoMap => ({
+    tempos: state.tempos.map((tempo) => ({ ...tempo })),
+    tpqn: state.tpqn,
+  });
+
+  const oldTempoMap = copyTempoMap();
+  changeTempos();
+  const conversionArgs = {
+    oldTempoMap,
+    newTempoMap: copyTempoMap(),
+    frameRate: state.editorFrameRate,
+  };
+
+  for (const track of state.tracks.values()) {
+    track.pitchEditData = convertPitchEditDataForTempoChange(
+      track.pitchEditData,
+      conversionArgs,
+    );
+    track.volumeEditData = convertVolumeEditDataForTempoChange(
+      track.volumeEditData,
+      conversionArgs,
+    );
+  }
+};
+
 export const songCommandStore = transformCommandStore(
   createPartialStore<SongCommandStoreTypes>({
     COMMAND_SET_SINGER: {
@@ -3615,7 +3654,9 @@ export const songCommandStore = transformCommandStore(
     },
     COMMAND_SET_TEMPO: {
       mutation(draft, { tempo }) {
-        songStore.mutations.SET_TEMPO(draft, { tempo });
+        changeTemposAndConvertEditData(draft, () => {
+          songStore.mutations.SET_TEMPO(draft, { tempo });
+        });
       },
       // テンポを設定する。既に同じ位置にテンポが存在する場合は置き換える。
       action({ state, getters, mutations }, { tempo }: { tempo: Tempo }) {
@@ -3632,7 +3673,9 @@ export const songCommandStore = transformCommandStore(
     },
     COMMAND_REMOVE_TEMPO: {
       mutation(draft, { position }) {
-        songStore.mutations.REMOVE_TEMPO(draft, { position });
+        changeTemposAndConvertEditData(draft, () => {
+          songStore.mutations.REMOVE_TEMPO(draft, { position });
+        });
       },
       // テンポを削除する。先頭のテンポの場合はデフォルトのテンポに置き換える。
       action(
@@ -4047,8 +4090,11 @@ export const songCommandStore = transformCommandStore(
 
     COMMAND_IMPORT_TRACKS: {
       mutation(draft, { tpqn, tempos, timeSignatures, tracks }) {
-        songStore.mutations.SET_TPQN(draft, { tpqn });
-        songStore.mutations.SET_TEMPOS(draft, { tempos });
+        // 既にあるトラックの編集データだけを変換するため、トラックを追加する前にテンポを変更する
+        changeTemposAndConvertEditData(draft, () => {
+          songStore.mutations.SET_TPQN(draft, { tpqn });
+          songStore.mutations.SET_TEMPOS(draft, { tempos });
+        });
         songStore.mutations.SET_TIME_SIGNATURES(draft, { timeSignatures });
         for (const { track, trackId, overwrite, prevTrackId } of tracks) {
           if (overwrite) {

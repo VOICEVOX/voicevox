@@ -155,6 +155,28 @@ export function linearInterpolation(
   return y1 + ((y2 - y1) * (x - x1)) / (x2 - x1);
 }
 
+/**
+ * Catmull-Romスプライン補間を行う。等間隔に並ぶ4点のうち、中央の2点の間の値を求める。
+ *
+ * @param y0 - 1点目の値
+ * @param y1 - 2点目の値（t=0での値）
+ * @param y2 - 3点目の値（t=1での値）
+ * @param y3 - 4点目の値
+ * @param t - 2点目から3点目までの間の位置（0〜1）
+ */
+export function catmullRomInterpolation(
+  y0: number,
+  y1: number,
+  y2: number,
+  y3: number,
+  t: number,
+) {
+  const c1 = y2 - y0;
+  const c2 = 2 * y0 - 5 * y1 + 4 * y2 - y3;
+  const c3 = 3 * (y1 - y2) + y3 - y0;
+  return y1 + 0.5 * t * (c1 + t * (c2 + t * c3));
+}
+
 function createGaussianKernel(sigma: number) {
   if (sigma <= 0) {
     throw new Error("sigma must be greater than 0.");
