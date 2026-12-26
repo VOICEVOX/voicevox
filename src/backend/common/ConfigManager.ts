@@ -195,8 +195,7 @@ const migrations: [string, (store: Record<string, unknown>) => unknown][] = [
       // バグで追加されたソング・ハミングスタイルのデフォルトプリセットを削除する
       (() => {
         const defaultPresetKeys = config.defaultPresetKeys as
-          | ConfigType["defaultPresetKeys"]
-          | undefined;
+          ConfigType["defaultPresetKeys"] | undefined;
         if (
           defaultPresetKeys == undefined ||
           Object.keys(defaultPresetKeys).length == 0
@@ -303,6 +302,19 @@ const migrations: [string, (store: Record<string, unknown>) => unknown][] = [
           return hotkeySetting;
         });
       config.hotkeySettings = newHotkeySettings;
+
+      // 複数選択機能を常時有効にする
+      delete config.enableMultiSelect;
+    },
+  ],
+  [
+    ">=0.27",
+    (config) => {
+      // showSingCharacterPortrait -> showSongCharacterPortrait
+      if ("showSingCharacterPortrait" in config) {
+        config.showSongCharacterPortrait = config.showSingCharacterPortrait;
+        delete config.showSingCharacterPortrait;
+      }
     },
   ],
 ];

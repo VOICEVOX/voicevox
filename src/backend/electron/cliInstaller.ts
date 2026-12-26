@@ -1,0 +1,51 @@
+import { app } from "electron";
+import { getEngineAndVvppController } from "./engineAndVvppController";
+import type { RuntimeTarget } from "@/domain/defaultEngine/latestDefaultEngine";
+import type { ProgressCallback } from "@/helpers/progressHelper";
+import type { EngineId } from "@/type/preload";
+
+type InstallProgress = {
+  engineId: EngineId;
+  type: "download" | "install";
+  progress: number;
+};
+
+function writeCliProgress({ engineId, type, progress }: InstallProgress) {
+  process.stdout.write(
+    `Engine ${engineId} ${type} progress: ${progress.toFixed(2)}%\n`,
+  );
+}
+
+export async function installEngineFromCli({
+  engineId,
+  target,
+  onProgress,
+}: {
+  engineId: EngineId;
+  target: RuntimeTarget;
+  onProgress?: ProgressCallback<"download" | "install">;
+}) {
+  const controller = getEngineAndVvppController();
+  let lastProgress: InstallProgress | undefined;
+  let lastLogTime = 0;
+  await controller.downloadAndInstallVvppEngine(
+    app.getPath("downloads"),
+    engineId,
+    target,
+    {
+      onProgress: ({ type, progress }) => {
+        const now = Date.now();
+        if (lastProgress?.type === type) {
+          if (lastProgress.progress === 100) return;
+          if (progress !== 100 && now - lastLogTime < 1000) return;
+        }
+        lastLogTime = now;
+        lastProgress = { engineId, type, progress };
+        onProgress?.(lastProgress);
+        writeCliProgress(lastProgress);
+      },
+    },
+  );
+
+  process.stdout.write(`Engine ${engineId} installed successfully\n`);
+}

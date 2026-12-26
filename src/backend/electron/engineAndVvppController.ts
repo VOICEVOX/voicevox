@@ -1,4 +1,4 @@
-import { dialog } from "electron";
+import { dialog, net } from "electron";
 
 import { getConfigManager } from "./electronConfig";
 import { getEngineInfoManager } from "./manager/engineInfoManager";
@@ -7,13 +7,15 @@ import { getRuntimeInfoManager } from "./manager/RuntimeInfoManager";
 import { getVvppManager } from "./manager/vvppManager";
 import { getMainWindowManager } from "./manager/windowManager/main";
 import { MultiDownloader } from "./multiDownloader";
+import type { ExtractedEngineFiles } from "./ExtractedEngineFiles";
 import {
   type EngineId,
   type EngineInfo,
   engineSettingSchema,
+  UrlString,
 } from "@/type/preload";
 import {
-  type PackageInfo,
+  type RuntimeTarget,
   fetchLatestDefaultEngineInfo,
 } from "@/domain/defaultEngine/latestDefaultEngine";
 import { loadEnvEngineInfos } from "@/domain/defaultEngine/envEngineInfo";
@@ -59,20 +61,29 @@ export class EngineAndVvppController {
   async installVvppEngine(params: {
     vvppPath: string;
     asDefaultVvppEngine: boolean;
+    expectedEngineId?: EngineId;
     immediate: boolean;
     callbacks?: { onProgress?: ProgressCallback };
   }) {
     const { vvppPath, asDefaultVvppEngine, immediate, callbacks } = params;
 
+    let extractedEngineFiles: ExtractedEngineFiles | undefined = undefined;
     try {
-      const extractedEngineFiles = await this.vvppManager.extract(
+      extractedEngineFiles = await this.vvppManager.extract(
         vvppPath,
         callbacks,
       );
 
-      const isDefaultEngine = this.engineInfoManager.isDefaultEngine(
-        extractedEngineFiles.getManifest().uuid,
-      );
+      const engineId = extractedEngineFiles.getManifest().uuid;
+      if (
+        params.expectedEngineId != undefined &&
+        engineId !== params.expectedEngineId
+      ) {
+        throw new DisplayableError(
+          "選択したVVPPファイルのエンジンIDがこのエンジンのIDと一致しません。",
+        );
+      }
+      const isDefaultEngine = this.engineInfoManager.isDefaultEngine(engineId);
       if (asDefaultVvppEngine && !isDefaultEngine) {
         throw new DisplayableError("これはデフォルトエンジンではありません。");
       }
@@ -84,6 +95,10 @@ export class EngineAndVvppController {
 
       await this.vvppManager.install({ extractedEngineFiles, immediate });
     } catch (e) {
+      // TODO: ExtractedEngineFilesに[Symbol.asyncDispose]が実装されたら、using構文を使って自動的にcleanupするようにする
+      if (extractedEngineFiles != undefined) {
+        await extractedEngineFiles.cleanup();
+      }
       throw new DisplayableError(
         `${vvppPath} をインストールできませんでした。`,
         { cause: e },
@@ -115,7 +130,7 @@ export class EngineAndVvppController {
       noLink: true,
       cancelId: 1,
     });
-    if (result == 1) {
+    if (result !== 0) {
       return;
     }
 
@@ -207,21 +222,16 @@ export class EngineAndVvppController {
   }
 
   /**
-   * ダウンロード式のデフォルトエンジンがインストール済みかどうかを確認する。
+   * ダウンロード式のデフォルトエンジンの導入が必要かどうかを確認する。
    */
-  hasInstalledDefaultEngine(): boolean {
-    return this.getDownloadableDefaultEnginePackageIds().some(
-      (engineId) =>
-        this.getEnginePackageCurrentInfo(engineId).status !== "notInstalled",
+  needsDefaultEngineInstall(): boolean {
+    const ids = this.getDownloadableDefaultEnginePackageIds();
+    return (
+      ids.length > 0 &&
+      ids.every(
+        (id) => this.getEnginePackageCurrentInfo(id).status === "notInstalled",
+      )
     );
-  }
-
-  /**
-   * ダウンロード式のデフォルトエンジンが存在するかどうかを確認する。
-   */
-  hasDownloadableDefaultEngine(): boolean {
-    const downloadableEngines = this.getDownloadableEnvEngineInfos();
-    return downloadableEngines.length > 0;
   }
 
   /**
@@ -248,6 +258,21 @@ export class EngineAndVvppController {
     return {
       engineName: envEngineInfo.name,
     };
+  }
+
+  /**
+   * エンジンの更新情報のURLを取得する。
+   */
+  getEnginePackageUpdateInfosUrl(engineId: EngineId): UrlString {
+    const envEngineInfo = this.getDownloadableEnvEngineInfos().find(
+      (info) => info.uuid === engineId,
+    );
+    assertNonNullable(
+      envEngineInfo,
+      `Engine info not found for engineId: ${engineId}`,
+    );
+
+    return UrlString(envEngineInfo.latestUpdateInfosUrl);
   }
 
   /**
@@ -281,10 +306,21 @@ export class EngineAndVvppController {
 
     const latestUrl = envEngineInfo.latestUrl;
 
-    const latestInfo = await fetchLatestDefaultEngineInfo(latestUrl);
+    let latestInfo: Awaited<ReturnType<typeof fetchLatestDefaultEngineInfo>>;
+    try {
+      latestInfo = await fetchLatestDefaultEngineInfo(
+        latestUrl,
+        net.fetch.bind(net),
+      );
+    } catch (cause) {
+      throw new DisplayableError(
+        "ネットワークエラーにより最新のエンジン情報を取得できませんでした。インターネット接続を確認して、再試行してください。",
+        { cause },
+      );
+    }
     if (latestInfo.formatVersion !== 1) {
-      throw new Error(
-        `Unsupported format version: ${latestInfo.formatVersion}`,
+      throw new DisplayableError(
+        "エンジン情報の形式がこのバージョンのVOICEVOXに対応していません。VOICEVOXをアップデートしてください。",
       );
     }
 
@@ -313,9 +349,19 @@ export class EngineAndVvppController {
   /** VVPPパッケージをダウンロードし、インストールする */
   async downloadAndInstallVvppEngine(
     downloadDir: string,
-    packageInfo: PackageInfo,
+    engineId: EngineId,
+    target: RuntimeTarget,
     callbacks: { onProgress: ProgressCallback<"download" | "install"> },
   ) {
+    const status = await this.fetchEnginePackageLatestInfo(engineId);
+    const targetPackage = status.availableRuntimeTargets.find(
+      (info) => info.target === target,
+    );
+    assertNonNullable(
+      targetPackage,
+      `Runtime target not found for engineId: ${engineId}, target: ${target}`,
+    );
+    const { packageInfo } = targetPackage;
     if (packageInfo.files.length === 0) {
       throw new Error("No packages to download");
     }
@@ -334,6 +380,7 @@ export class EngineAndVvppController {
     // インストール
     await this.installVvppEngine({
       vvppPath: downloader.downloadedPaths[0],
+      expectedEngineId: engineId,
       asDefaultVvppEngine: true,
       immediate: true,
       callbacks: {

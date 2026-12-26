@@ -22,13 +22,14 @@ import {
   getCharacterInfo,
 } from "./audio";
 import { audioPlayerStoreState, audioPlayerStore } from "./audioPlayer";
+import { audioContextStorePlugins } from "./audioContext";
 import {
-  singingStoreState,
-  singingStore,
-  singingStorePlugins,
-  singingCommandStoreState,
-  singingCommandStore,
-} from "./singing";
+  songStoreState,
+  songStore,
+  songStorePlugins,
+  songCommandStoreState,
+  songCommandStore,
+} from "./song";
 import { projectStoreState, projectStore } from "./project";
 import { uiStoreState, uiStore } from "./ui";
 import { settingStoreState, settingStore } from "./setting";
@@ -38,6 +39,7 @@ import { proxyStore, proxyStoreState } from "./proxy";
 import { createPartialStore } from "./vuex";
 import { engineStoreState, engineStore } from "./engine";
 import { filterCharacterInfosByStyleType } from "./utility";
+import { isProduction } from "@/helpers/platform";
 import {
   type DefaultStyleId,
   EngineId,
@@ -45,7 +47,16 @@ import {
   StyleId,
   type Voice,
 } from "@/type/preload";
-import { isProduction } from "@/helpers/platform";
+import {
+  loadContactText,
+  loadHowToUseText,
+  loadOssCommunityInfos,
+  loadOssLicenses,
+  loadPolicyText,
+  loadPrivacyPolicyText,
+  loadQAndAText,
+  loadUpdateInfos,
+} from "@/domain/staticAssets";
 
 export type Store = BaseStore<State, AllGetters, AllActions, AllMutations>;
 export const storeKey: InjectionKey<Store> = Symbol();
@@ -154,49 +165,49 @@ export const indexStore = createPartialStore<IndexStoreTypes>({
 
   GET_HOW_TO_USE_TEXT: {
     async action() {
-      return await window.backend.getTextAsset("HowToUse");
+      return await loadHowToUseText();
     },
   },
 
   GET_CONTACT_TEXT: {
     async action() {
-      return await window.backend.getTextAsset("Contact");
+      return await loadContactText();
     },
   },
 
   GET_Q_AND_A_TEXT: {
     async action() {
-      return await window.backend.getTextAsset("QAndA");
+      return await loadQAndAText();
     },
   },
 
   GET_POLICY_TEXT: {
     async action() {
-      return await window.backend.getTextAsset("Policy");
+      return await loadPolicyText();
     },
   },
 
   GET_OSS_LICENSES: {
     async action() {
-      return await window.backend.getTextAsset("OssLicenses");
+      return await loadOssLicenses();
     },
   },
 
   GET_UPDATE_INFOS: {
     async action() {
-      return await window.backend.getTextAsset("UpdateInfos");
+      return await loadUpdateInfos();
     },
   },
 
   GET_OSS_COMMUNITY_INFOS: {
     async action() {
-      return await window.backend.getTextAsset("OssCommunityInfos");
+      return await loadOssCommunityInfos();
     },
   },
 
   GET_PRIVACY_POLICY_TEXT: {
     async action() {
-      return await window.backend.getTextAsset("PrivacyPolicy");
+      return await loadPrivacyPolicyText();
     },
   },
 
@@ -349,7 +360,7 @@ export const store = createStore<State, AllGetters, AllActions, AllMutations>({
     ...uiStoreState,
     ...audioStoreState,
     ...audioPlayerStoreState,
-    ...singingStoreState,
+    ...songStoreState,
     ...commandStoreState,
     ...engineStoreState,
     ...projectStoreState,
@@ -359,8 +370,8 @@ export const store = createStore<State, AllGetters, AllActions, AllMutations>({
     ...presetStoreState,
     ...dictionaryStoreState,
     ...proxyStoreState,
-    ...singingStoreState,
-    ...singingCommandStoreState,
+    ...songStoreState,
+    ...songCommandStoreState,
   },
 
   getters: {
@@ -376,8 +387,8 @@ export const store = createStore<State, AllGetters, AllActions, AllMutations>({
     ...audioCommandStore.getters,
     ...indexStore.getters,
     ...proxyStore.getters,
-    ...singingStore.getters,
-    ...singingCommandStore.getters,
+    ...songStore.getters,
+    ...songCommandStore.getters,
   },
 
   mutations: {
@@ -393,8 +404,8 @@ export const store = createStore<State, AllGetters, AllActions, AllMutations>({
     ...dictionaryStore.mutations,
     ...indexStore.mutations,
     ...proxyStore.mutations,
-    ...singingStore.mutations,
-    ...singingCommandStore.mutations,
+    ...songStore.mutations,
+    ...songCommandStore.mutations,
   },
 
   actions: {
@@ -410,11 +421,11 @@ export const store = createStore<State, AllGetters, AllActions, AllMutations>({
     ...dictionaryStore.actions,
     ...indexStore.actions,
     ...proxyStore.actions,
-    ...singingStore.actions,
-    ...singingCommandStore.actions,
+    ...songStore.actions,
+    ...songCommandStore.actions,
   },
 
-  plugins: [...singingStorePlugins],
+  plugins: [...songStorePlugins, ...audioContextStorePlugins],
 
   strict: !isProduction,
 });

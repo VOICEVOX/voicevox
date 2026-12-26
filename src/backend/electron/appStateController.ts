@@ -31,10 +31,7 @@ export class AppStateController {
    */
   async startup() {
     const engineAndVvppController = getEngineAndVvppController();
-    if (
-      !engineAndVvppController.hasDownloadableDefaultEngine() ||
-      engineAndVvppController.hasInstalledDefaultEngine()
-    ) {
+    if (!engineAndVvppController.needsDefaultEngineInstall()) {
       log.info(
         "Default engine found or no engine installation required. Launching main window.",
       );

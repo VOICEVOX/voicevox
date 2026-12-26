@@ -12,7 +12,7 @@
  * Do not edit the class manually.
  */
 
-import { exists, mapValues } from '../runtime';
+import { mapValues } from '../runtime';
 /**
  * プリセット情報。
  * @export
@@ -21,74 +21,50 @@ import { exists, mapValues } from '../runtime';
 export interface Preset {
     /**
      * プリセットID
-     * @type {number}
-     * @memberof Preset
      */
     id: number;
     /**
      * プリセット名
-     * @type {string}
-     * @memberof Preset
      */
     name: string;
     /**
      * キャラクターのUUID
-     * @type {string}
-     * @memberof Preset
      */
     speakerUuid: string;
     /**
      * スタイルID
-     * @type {number}
-     * @memberof Preset
      */
     styleId: number;
     /**
      * 全体の話速
-     * @type {number}
-     * @memberof Preset
      */
     speedScale: number;
     /**
      * 全体の音高
-     * @type {number}
-     * @memberof Preset
      */
     pitchScale: number;
     /**
      * 全体の抑揚
-     * @type {number}
-     * @memberof Preset
      */
     intonationScale: number;
     /**
      * 全体の音量
-     * @type {number}
-     * @memberof Preset
      */
     volumeScale: number;
     /**
      * 音声の前の無音時間
-     * @type {number}
-     * @memberof Preset
      */
     prePhonemeLength: number;
     /**
      * 音声の後の無音時間
-     * @type {number}
-     * @memberof Preset
      */
     postPhonemeLength: number;
     /**
      * 句読点などの無音時間
-     * @type {number}
-     * @memberof Preset
      */
     pauseLength?: number;
     /**
      * 句読点などの無音時間（倍率）
-     * @type {number}
-     * @memberof Preset
      */
     pauseLengthScale?: number;
 }
@@ -96,20 +72,18 @@ export interface Preset {
 /**
  * Check if a given object implements the Preset interface.
  */
-export function instanceOfPreset(value: object): boolean {
-    let isInstance = true;
-    isInstance = isInstance && "id" in value;
-    isInstance = isInstance && "name" in value;
-    isInstance = isInstance && "speakerUuid" in value;
-    isInstance = isInstance && "styleId" in value;
-    isInstance = isInstance && "speedScale" in value;
-    isInstance = isInstance && "pitchScale" in value;
-    isInstance = isInstance && "intonationScale" in value;
-    isInstance = isInstance && "volumeScale" in value;
-    isInstance = isInstance && "prePhonemeLength" in value;
-    isInstance = isInstance && "postPhonemeLength" in value;
-
-    return isInstance;
+export function instanceOfPreset(value: object): value is Preset {
+    if (!('id' in value) || value['id'] === undefined) return false;
+    if (!('name' in value) || value['name'] === undefined) return false;
+    if ((!('speakerUuid' in (value as Record<string, any>)) && !('speaker_uuid' in (value as Record<string, any>))) || ((value as Record<string, any>)['speakerUuid'] === undefined && (value as Record<string, any>)['speaker_uuid'] === undefined)) return false;
+    if ((!('styleId' in (value as Record<string, any>)) && !('style_id' in (value as Record<string, any>))) || ((value as Record<string, any>)['styleId'] === undefined && (value as Record<string, any>)['style_id'] === undefined)) return false;
+    if (!('speedScale' in value) || value['speedScale'] === undefined) return false;
+    if (!('pitchScale' in value) || value['pitchScale'] === undefined) return false;
+    if (!('intonationScale' in value) || value['intonationScale'] === undefined) return false;
+    if (!('volumeScale' in value) || value['volumeScale'] === undefined) return false;
+    if (!('prePhonemeLength' in value) || value['prePhonemeLength'] === undefined) return false;
+    if (!('postPhonemeLength' in value) || value['postPhonemeLength'] === undefined) return false;
+    return true;
 }
 
 export function PresetFromJSON(json: any): Preset {
@@ -117,7 +91,7 @@ export function PresetFromJSON(json: any): Preset {
 }
 
 export function PresetFromJSONTyped(json: any, ignoreDiscriminator: boolean): Preset {
-    if ((json === undefined) || (json === null)) {
+    if (json == null) {
         return json;
     }
     return {
@@ -132,32 +106,34 @@ export function PresetFromJSONTyped(json: any, ignoreDiscriminator: boolean): Pr
         'volumeScale': json['volumeScale'],
         'prePhonemeLength': json['prePhonemeLength'],
         'postPhonemeLength': json['postPhonemeLength'],
-        'pauseLength': !exists(json, 'pauseLength') ? undefined : json['pauseLength'],
-        'pauseLengthScale': !exists(json, 'pauseLengthScale') ? undefined : json['pauseLengthScale'],
+        'pauseLength': json['pauseLength'] == null ? undefined : json['pauseLength'],
+        'pauseLengthScale': json['pauseLengthScale'] == null ? undefined : json['pauseLengthScale'],
     };
 }
 
-export function PresetToJSON(value?: Preset | null): any {
-    if (value === undefined) {
-        return undefined;
+export function PresetToJSON(json: any): Preset {
+    return PresetToJSONTyped(json, false);
+}
+
+export function PresetToJSONTyped(value?: Preset | null, ignoreDiscriminator: boolean = false): any {
+    if (value == null) {
+        return value;
     }
-    if (value === null) {
-        return null;
-    }
+
     return {
         
-        'id': value.id,
-        'name': value.name,
-        'speaker_uuid': value.speakerUuid,
-        'style_id': value.styleId,
-        'speedScale': value.speedScale,
-        'pitchScale': value.pitchScale,
-        'intonationScale': value.intonationScale,
-        'volumeScale': value.volumeScale,
-        'prePhonemeLength': value.prePhonemeLength,
-        'postPhonemeLength': value.postPhonemeLength,
-        'pauseLength': value.pauseLength,
-        'pauseLengthScale': value.pauseLengthScale,
+        'id': value['id'],
+        'name': value['name'],
+        'speaker_uuid': value['speakerUuid'],
+        'style_id': value['styleId'],
+        'speedScale': value['speedScale'],
+        'pitchScale': value['pitchScale'],
+        'intonationScale': value['intonationScale'],
+        'volumeScale': value['volumeScale'],
+        'prePhonemeLength': value['prePhonemeLength'],
+        'postPhonemeLength': value['postPhonemeLength'],
+        'pauseLength': value['pauseLength'],
+        'pauseLengthScale': value['pauseLengthScale'],
     };
 }
 

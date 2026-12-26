@@ -89,31 +89,31 @@ export default defineConfig((options) => {
     mode === "test" || process.env.SKIP_LAUNCH_ELECTRON === "1";
 
   return {
-    root: path.resolve(import.meta.dirname, "src"),
+    root: path.join(import.meta.dirname, "src"),
     envDir: import.meta.dirname,
     build: {
       target: electronTargetVersion?.chrome,
-      outDir: path.resolve(import.meta.dirname, "dist"),
+      outDir: path.join(import.meta.dirname, "dist"),
       chunkSizeWarningLimit: 10000,
       sourcemap,
       rollupOptions: {
         input: {
-          main: path.resolve(import.meta.dirname, "src/index.html"),
-          welcome: path.resolve(import.meta.dirname, "src/welcome/index.html"),
+          main: path.join(import.meta.dirname, "src/index.html"),
+          welcome: path.join(import.meta.dirname, "src/welcome/index.html"),
         },
       },
     },
-    publicDir: path.resolve(import.meta.dirname, "public"),
+    publicDir: path.join(import.meta.dirname, "public"),
     css: {
       preprocessorOptions: {
         scss: {
-          loadPaths: [path.resolve(import.meta.dirname, "node_modules")],
+          loadPaths: [path.join(import.meta.dirname, "node_modules")],
         },
       },
     },
     resolve: {
       alias: {
-        "@": path.resolve(import.meta.dirname, "src/"),
+        "@": path.join(import.meta.dirname, "src/"),
       },
     },
     plugins: [
@@ -130,14 +130,7 @@ export default defineConfig((options) => {
             onstart: ({ startup }) => {
               console.log("main process build is complete.");
               if (!skipLaunchElectron) {
-                // ここのprocess.argvは以下のような形で渡ってくる：
-                // ["node", ".../vite.js", (...vite用の引数...), "--", その他引数...]
-                const args: string[] = [".", "--no-sandbox"];
-                const doubleDashIndex = process.argv.indexOf("--");
-                if (doubleDashIndex !== -1) {
-                  args.push("--", ...process.argv.slice(doubleDashIndex + 1));
-                }
-                void startup(args);
+                launchElectron(startup);
               }
             },
             vite: {
@@ -150,7 +143,7 @@ export default defineConfig((options) => {
                 rolldownOptions: {
                   platform: "node",
                 },
-                outDir: path.resolve(import.meta.dirname, "dist"),
+                outDir: path.join(import.meta.dirname, "dist"),
                 sourcemap,
               },
             },
@@ -212,12 +205,12 @@ export default defineConfig((options) => {
             include: browserTestPaths,
             globals: true,
             name: "browser",
+            api: 7158,
             browser: {
               enabled: true,
               instances: [{ browser: "chromium" }],
               provider: playwrightProvider(),
               headless: true,
-              api: 7158,
               ui: false,
             },
           },
@@ -239,22 +232,22 @@ export default defineConfig((options) => {
             },
           },
           optimizeDeps: {
-            entries: [path.resolve(import.meta.dirname, "src/index.html")],
+            entries: [path.join(import.meta.dirname, "src/index.html")],
           },
           test: {
             globals: true,
             name: "storybook",
+            api: 7159,
             browser: {
               enabled: true,
               instances: [{ browser: "chromium" }],
               provider: playwrightProvider(),
               headless: true,
-              api: 7159,
               ui: false,
             },
             isolate: false,
             setupFiles: ["./.storybook/vitest.setup.ts"],
-            dir: path.resolve(import.meta.dirname, "src"),
+            dir: path.join(import.meta.dirname, "src"),
           },
         },
       ],
@@ -267,12 +260,30 @@ const cleanDistPlugin = (): Plugin => {
     apply: "build",
     enforce: "pre",
     async buildStart() {
-      await rm(path.resolve(import.meta.dirname, "dist"), {
+      await rm(path.join(import.meta.dirname, "dist"), {
         recursive: true,
         force: true,
       });
     },
   };
+};
+
+// onstartに渡されるstartup関数の型（vite-plugin-electronは単体でexportしていない）
+type ElectronStartup = Parameters<
+  NonNullable<ElectronOptions["onstart"]>
+>[0]["startup"];
+
+// Electronをリポジトリルートから起動する。main・preloadどちらのonstartからも呼ばれる
+const launchElectron = (startup: ElectronStartup) => {
+  // ここのprocess.argvは以下のような形で渡ってくる：
+  // ["node", ".../vite.js", (...vite用の引数...), "--", その他引数...]
+  const args: string[] = [".", "--no-sandbox"];
+  const doubleDashIndex = process.argv.indexOf("--");
+  if (doubleDashIndex !== -1) {
+    args.push("--", ...process.argv.slice(doubleDashIndex + 1));
+  }
+  // 省略するとvite-plugin-electronがViteのroot（src/）をcwdにするため、リポジトリルートを明示する
+  void startup(args, { cwd: import.meta.dirname });
 };
 
 const electronPreloadOptions = (
@@ -283,38 +294,43 @@ const electronPreloadOptions = (
   },
   entries: Record<string, string>,
 ): ElectronOptions[] =>
-  Object.entries(entries).map(
-    ([name, entry]): ElectronOptions => ({
-      onstart({ reload }) {
-        if (!options.skipLaunchElectron) {
-          reload();
-        }
+  Object.entries(entries).map(([name, entry]): ElectronOptions => ({
+    onstart({ reload, startup }) {
+      if (options.skipLaunchElectron) {
+        return;
+      }
+      // preloadのビルドがmainより後に終わると未起動のままここに来るが、その場合のreload()はcwdがsrcになるため使わない
+      // process.electronAppにはvite-plugin-electronのstartup()が起動したElectronの子プロセスが入る（未起動時はundefined）
+      if ("electronApp" in process && process.electronApp != undefined) {
+        reload();
+      } else {
+        launchElectron(startup);
+      }
+    },
+    vite: {
+      plugins: [isProduction && checkSuspiciousImportsPlugin({})],
+      resolve: {
+        tsconfigPaths: true,
       },
-      vite: {
-        plugins: [isProduction && checkSuspiciousImportsPlugin({})],
-        resolve: {
-          tsconfigPaths: true,
-        },
-        build: {
-          outDir: path.resolve(import.meta.dirname, "dist"),
-          sourcemap: options.sourcemap,
-          target: options.electronTargetVersion?.node,
-          rollupOptions: {
-            input: {
-              [name]: path.resolve(import.meta.dirname, entry),
-            },
-            output: {
-              format: "cjs",
-              codeSplitting: false,
-              entryFileNames: `[name].cjs`,
-              chunkFileNames: `[name].cjs`,
-              assetFileNames: `[name].[ext]`,
-            },
+      build: {
+        outDir: path.join(import.meta.dirname, "dist"),
+        sourcemap: options.sourcemap,
+        target: options.electronTargetVersion?.node,
+        rollupOptions: {
+          input: {
+            [name]: path.join(import.meta.dirname, entry),
+          },
+          output: {
+            format: "cjs",
+            codeSplitting: false,
+            entryFileNames: `[name].cjs`,
+            chunkFileNames: `[name].cjs`,
+            assetFileNames: `[name].[ext]`,
           },
         },
       },
-    }),
-  );
+    },
+  }));
 
 /** バックエンドAPIをフロントエンドから実行するコードを注入する */
 const injectLoaderScriptPlugin = (scriptPath: string): Plugin => {

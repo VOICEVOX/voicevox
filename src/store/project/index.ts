@@ -1,17 +1,18 @@
 import { createPartialStore, type DotNotationDispatch } from "../vuex";
+import { createUILockAction } from "../ui";
+import type {
+  AllActions,
+  AudioItem,
+  ProjectStoreState,
+  ProjectStoreTypes,
+} from "../type";
+import { DEFAULT_PROJECT_NAME, sanitizeFileName } from "../utility";
 import {
   executeWritePromiseOrDialog,
   promptProjectSaveFilePath,
   markCurrentProjectAsSaved,
   writeProjectFile,
 } from "./saveProjectHelper";
-import { createUILockAction } from "@/store/ui";
-import type {
-  AllActions,
-  AudioItem,
-  ProjectStoreState,
-  ProjectStoreTypes,
-} from "@/store/type";
 import { TrackId } from "@/type/preload";
 import path from "@/helpers/path";
 import { getValueOrThrow, ResultError } from "@/type/result";
@@ -22,7 +23,7 @@ import {
   createDefaultTimeSignature,
   createDefaultTrack,
   DEFAULT_TPQN,
-} from "@/sing/domain";
+} from "@/song/domain";
 import type { EditorType } from "@/type/preload";
 import { type IsEqual, UnreachableError } from "@/type/utility";
 import {
@@ -101,6 +102,32 @@ export const projectStore = createPartialStore<ProjectStoreTypes>({
     },
   },
 
+  DEFAULT_PROJECT_FILE_BASE_NAME: {
+    getter: (state) => {
+      // NOTE: 起動時にソングエディタが開かれた場合、トークの初期化が行われずAudioCellが作成されない
+      // TODO: ソングエディタが開かれてい場合はこの関数を呼ばないようにし、warningを出す
+      if (state.audioKeys.length === 0) {
+        return DEFAULT_PROJECT_NAME;
+      }
+
+      const headItemText = state.audioItems[state.audioKeys[0]].text;
+
+      const tailItemText =
+        state.audioItems[state.audioKeys[state.audioKeys.length - 1]].text;
+
+      const headTailItemText =
+        state.audioKeys.length === 1
+          ? headItemText
+          : headItemText + "..." + tailItemText;
+
+      const defaultFileBaseName = sanitizeFileName(headTailItemText);
+
+      return defaultFileBaseName === ""
+        ? DEFAULT_PROJECT_NAME
+        : defaultFileBaseName;
+    },
+  },
+
   SET_PROJECT_FILEPATH: {
     mutation(state, { filePath }: { filePath?: string }) {
       state.projectFilePath = filePath;
@@ -140,7 +167,11 @@ export const projectStore = createPartialStore<ProjectStoreTypes>({
           tracks: new Map([[trackId, createDefaultTrack()]]),
         });
         await context.actions.SET_NOTES({ notes: [], trackId });
-        await context.actions.SET_SINGER({ withRelated: true, trackId });
+        await context.actions.SET_SINGER({
+          trackId,
+          singer: "default",
+          withRelated: true,
+        });
         await context.actions.CLEAR_PITCH_EDIT_DATA({ trackId });
 
         context.mutations.SET_PROJECT_FILEPATH({ filePath: undefined });

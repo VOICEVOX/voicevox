@@ -12,260 +12,593 @@
  * Do not edit the class manually.
  */
 
-
 import * as runtime from '../runtime';
-import type {
-  AccentPhrase,
-  AudioQuery,
-  BodySingFrameF0SingFrameF0Post,
-  BodySingFrameVolumeSingFrameVolumePost,
-  CorsPolicyMode,
-  DownloadableLibraryInfo,
-  EngineManifest,
-  FrameAudioQuery,
-  HTTPValidationError,
-  InstalledLibraryInfo,
-  MorphableTargetInfo,
-  ParseKanaBadRequest,
-  Preset,
-  Score,
-  Speaker,
-  SpeakerInfo,
-  SupportedDevicesInfo,
-  UserDictWord,
-  WordTypes,
-} from '../models/index';
 import {
+    type AccentPhrase,
     AccentPhraseFromJSON,
     AccentPhraseToJSON,
+} from '../models/AccentPhrase';
+import {
+    type AudioQuery,
     AudioQueryFromJSON,
     AudioQueryToJSON,
-    BodySingFrameF0SingFrameF0PostFromJSON,
-    BodySingFrameF0SingFrameF0PostToJSON,
-    BodySingFrameVolumeSingFrameVolumePostFromJSON,
-    BodySingFrameVolumeSingFrameVolumePostToJSON,
+} from '../models/AudioQuery';
+import {
+    type BodySingFrameF0,
+    BodySingFrameF0FromJSON,
+    BodySingFrameF0ToJSON,
+} from '../models/BodySingFrameF0';
+import {
+    type BodySingFrameVolume,
+    BodySingFrameVolumeFromJSON,
+    BodySingFrameVolumeToJSON,
+} from '../models/BodySingFrameVolume';
+import {
+    type CorsPolicyMode,
     CorsPolicyModeFromJSON,
     CorsPolicyModeToJSON,
+} from '../models/CorsPolicyMode';
+import {
+    type DownloadableLibraryInfo,
     DownloadableLibraryInfoFromJSON,
     DownloadableLibraryInfoToJSON,
+} from '../models/DownloadableLibraryInfo';
+import {
+    type EngineManifest,
     EngineManifestFromJSON,
     EngineManifestToJSON,
+} from '../models/EngineManifest';
+import {
+    type FrameAudioQuery,
     FrameAudioQueryFromJSON,
     FrameAudioQueryToJSON,
+} from '../models/FrameAudioQuery';
+import {
+    type HTTPValidationError,
     HTTPValidationErrorFromJSON,
     HTTPValidationErrorToJSON,
+} from '../models/HTTPValidationError';
+import {
+    type InstalledLibraryInfo,
     InstalledLibraryInfoFromJSON,
     InstalledLibraryInfoToJSON,
+} from '../models/InstalledLibraryInfo';
+import {
+    type MorphableTargetInfo,
     MorphableTargetInfoFromJSON,
     MorphableTargetInfoToJSON,
+} from '../models/MorphableTargetInfo';
+import {
+    type ParseKanaBadRequest,
     ParseKanaBadRequestFromJSON,
     ParseKanaBadRequestToJSON,
+} from '../models/ParseKanaBadRequest';
+import {
+    type Preset,
     PresetFromJSON,
     PresetToJSON,
+} from '../models/Preset';
+import {
+    type Score,
     ScoreFromJSON,
     ScoreToJSON,
+} from '../models/Score';
+import {
+    type Speaker,
     SpeakerFromJSON,
     SpeakerToJSON,
+} from '../models/Speaker';
+import {
+    type SpeakerInfo,
     SpeakerInfoFromJSON,
     SpeakerInfoToJSON,
+} from '../models/SpeakerInfo';
+import {
+    type SupportedDevicesInfo,
     SupportedDevicesInfoFromJSON,
     SupportedDevicesInfoToJSON,
+} from '../models/SupportedDevicesInfo';
+import {
+    type UserDictWord,
     UserDictWordFromJSON,
     UserDictWordToJSON,
+} from '../models/UserDictWord';
+import {
+    type WordTypes,
     WordTypesFromJSON,
     WordTypesToJSON,
-} from '../models/index';
+} from '../models/WordTypes';
 
 export interface AccentPhrasesRequest {
+    /**
+     * 
+     */
     text: string;
+    /**
+     * 
+     */
     speaker: number;
+    /**
+     * 
+     */
     isKana?: boolean;
+    /**
+     * 
+     */
     enableKatakanaEnglish?: boolean;
+    /**
+     * 
+     */
     coreVersion?: string;
 }
 
 export interface AddPresetRequest {
+    /**
+     * 新しいプリセット。プリセットIDが既存のものと重複している場合は、新規のプリセットIDが採番されます。
+     */
     preset: Preset;
 }
 
 export interface AddUserDictWordRequest {
+    /**
+     * 言葉の表層形
+     */
     surface: string;
+    /**
+     * 言葉の発音（カタカナ）
+     */
     pronunciation: string;
+    /**
+     * アクセント型（音が下がる場所を指す）
+     */
     accentType: number;
+    /**
+     * PROPER_NOUN（固有名詞）、COMMON_NOUN（普通名詞）、VERB（動詞）、ADJECTIVE（形容詞）、SUFFIX（語尾）のいずれか
+     */
     wordType?: WordTypes;
+    /**
+     * 単語の優先度（0から10までの整数）。数字が大きいほど優先度が高くなる。1から9までの値を指定することを推奨
+     */
     priority?: number;
 }
 
 export interface AudioQueryRequest {
+    /**
+     * 
+     */
     text: string;
+    /**
+     * 
+     */
     speaker: number;
+    /**
+     * 
+     */
     enableKatakanaEnglish?: boolean;
+    /**
+     * 
+     */
     coreVersion?: string;
 }
 
 export interface AudioQueryFromPresetRequest {
+    /**
+     * 
+     */
     text: string;
+    /**
+     * 
+     */
     presetId: number;
+    /**
+     * 
+     */
     enableKatakanaEnglish?: boolean;
+    /**
+     * 
+     */
     coreVersion?: string;
 }
 
 export interface CancellableSynthesisRequest {
+    /**
+     * 
+     */
     speaker: number;
+    /**
+     * 
+     */
     audioQuery: AudioQuery;
+    /**
+     * 
+     */
     enableInterrogativeUpspeak?: boolean;
+    /**
+     * 
+     */
     coreVersion?: string;
 }
 
 export interface ConnectWavesRequest {
+    /**
+     * 
+     */
     requestBody: Array<string>;
 }
 
 export interface DeletePresetRequest {
+    /**
+     * 削除するプリセットのプリセットID
+     */
     id: number;
 }
 
 export interface DeleteUserDictWordRequest {
+    /**
+     * 削除する言葉のUUID
+     */
     wordUuid: string;
 }
 
 export interface FrameSynthesisRequest {
+    /**
+     * 
+     */
     speaker: number;
+    /**
+     * 
+     */
     frameAudioQuery: FrameAudioQuery;
+    /**
+     * 
+     */
     coreVersion?: string;
 }
 
 export interface ImportUserDictWordsRequest {
+    /**
+     * 重複したエントリがあった場合、上書きするかどうか
+     */
     override: boolean;
-    requestBody: { [key: string]: UserDictWord; } | null;
+    /**
+     * 
+     */
+    requestBody: { [key: string]: UserDictWord; };
 }
 
 export interface InitializeSpeakerRequest {
+    /**
+     * 
+     */
     speaker: number;
+    /**
+     * 既に初期化済みのスタイルの再初期化をスキップするかどうか
+     */
     skipReinit?: boolean;
+    /**
+     * 
+     */
     coreVersion?: string;
 }
 
 export interface InstallLibraryRequest {
+    /**
+     * 音声ライブラリのID
+     */
     libraryUuid: string;
 }
 
 export interface IsInitializedSpeakerRequest {
+    /**
+     * 
+     */
     speaker: number;
+    /**
+     * 
+     */
     coreVersion?: string;
 }
 
 export interface MoraDataRequest {
+    /**
+     * 
+     */
     speaker: number;
+    /**
+     * 
+     */
     accentPhrase: Array<AccentPhrase>;
+    /**
+     * 
+     */
     coreVersion?: string;
 }
 
 export interface MoraLengthRequest {
+    /**
+     * 
+     */
     speaker: number;
+    /**
+     * 
+     */
     accentPhrase: Array<AccentPhrase>;
+    /**
+     * 
+     */
     coreVersion?: string;
 }
 
 export interface MoraPitchRequest {
+    /**
+     * 
+     */
     speaker: number;
+    /**
+     * 
+     */
     accentPhrase: Array<AccentPhrase>;
+    /**
+     * 
+     */
     coreVersion?: string;
 }
 
 export interface MorphableTargetsRequest {
+    /**
+     * 
+     */
     requestBody: Array<number>;
+    /**
+     * 
+     */
     coreVersion?: string;
 }
 
 export interface MultiSynthesisRequest {
+    /**
+     * 
+     */
     speaker: number;
+    /**
+     * 
+     */
     audioQuery: Array<AudioQuery>;
+    /**
+     * 疑問系のテキストが与えられたら語尾を自動調整する
+     */
     enableInterrogativeUpspeak?: boolean;
+    /**
+     * 
+     */
     coreVersion?: string;
 }
 
 export interface RewriteUserDictWordRequest {
+    /**
+     * 更新する言葉のUUID
+     */
     wordUuid: string;
+    /**
+     * 言葉の表層形
+     */
     surface: string;
+    /**
+     * 言葉の発音（カタカナ）
+     */
     pronunciation: string;
+    /**
+     * アクセント型（音が下がる場所を指す）
+     */
     accentType: number;
+    /**
+     * PROPER_NOUN（固有名詞）、COMMON_NOUN（普通名詞）、VERB（動詞）、ADJECTIVE（形容詞）、SUFFIX（語尾）のいずれか
+     */
     wordType?: WordTypes;
+    /**
+     * 単語の優先度（0から10までの整数）。数字が大きいほど優先度が高くなる。1から9までの値を指定することを推奨。
+     */
     priority?: number;
 }
 
 export interface SettingPostRequest {
+    /**
+     * 
+     */
     corsPolicyMode: CorsPolicyMode;
+    /**
+     * 
+     */
     allowOrigin?: string;
 }
 
 export interface SingFrameAudioQueryRequest {
+    /**
+     * 
+     */
     speaker: number;
+    /**
+     * 
+     */
     score: Score;
+    /**
+     * 
+     */
     coreVersion?: string;
 }
 
 export interface SingFrameF0Request {
+    /**
+     * 
+     */
     speaker: number;
-    bodySingFrameF0SingFrameF0Post: BodySingFrameF0SingFrameF0Post;
+    /**
+     * 
+     */
+    bodySingFrameF0: BodySingFrameF0;
+    /**
+     * 
+     */
     coreVersion?: string;
 }
 
 export interface SingFrameVolumeRequest {
+    /**
+     * 
+     */
     speaker: number;
-    bodySingFrameVolumeSingFrameVolumePost: BodySingFrameVolumeSingFrameVolumePost;
+    /**
+     * 
+     */
+    bodySingFrameVolume: BodySingFrameVolume;
+    /**
+     * 
+     */
     coreVersion?: string;
 }
 
 export interface SingerInfoRequest {
+    /**
+     * 
+     */
     speakerUuid: string;
+    /**
+     * 
+     */
     resourceFormat?: SingerInfoResourceFormatEnum;
+    /**
+     * 
+     */
     coreVersion?: string;
 }
 
 export interface SingersRequest {
+    /**
+     * 
+     */
     coreVersion?: string;
 }
 
 export interface SpeakerInfoRequest {
+    /**
+     * 
+     */
     speakerUuid: string;
+    /**
+     * 
+     */
     resourceFormat?: SpeakerInfoResourceFormatEnum;
+    /**
+     * 
+     */
     coreVersion?: string;
 }
 
 export interface SpeakersRequest {
+    /**
+     * 
+     */
+    coreVersion?: string;
+}
+
+export interface StreamingSynthesisRequest {
+    /**
+     * 
+     */
+    speaker: number;
+    /**
+     * 
+     */
+    audioQuery: AudioQuery;
+    /**
+     * 音声の開始位置
+     */
+    startOffset?: number;
+    /**
+     * 一度に合成する音声の長さ
+     */
+    segmentLength?: number;
+    /**
+     * 疑問系のテキストが与えられたら語尾を自動調整する
+     */
+    enableInterrogativeUpspeak?: boolean;
+    /**
+     * 
+     */
     coreVersion?: string;
 }
 
 export interface SupportedDevicesRequest {
+    /**
+     * 
+     */
     coreVersion?: string;
 }
 
 export interface SynthesisRequest {
+    /**
+     * 
+     */
     speaker: number;
+    /**
+     * 
+     */
     audioQuery: AudioQuery;
+    /**
+     * 疑問系のテキストが与えられたら語尾を自動調整する
+     */
     enableInterrogativeUpspeak?: boolean;
+    /**
+     * 
+     */
     coreVersion?: string;
 }
 
 export interface SynthesisMorphingRequest {
+    /**
+     * 
+     */
     baseSpeaker: number;
+    /**
+     * 
+     */
     targetSpeaker: number;
+    /**
+     * 
+     */
     morphRate: number;
+    /**
+     * 
+     */
     audioQuery: AudioQuery;
+    /**
+     * 疑問系のテキストが与えられたら語尾を自動調整する
+     */
     enableInterrogativeUpspeak?: boolean;
+    /**
+     * 
+     */
     coreVersion?: string;
 }
 
 export interface UninstallLibraryRequest {
+    /**
+     * 音声ライブラリのID
+     */
     libraryUuid: string;
 }
 
 export interface UpdatePresetRequest {
+    /**
+     * 更新するプリセット。プリセットIDが更新対象と一致している必要があります。
+     */
     preset: Preset;
 }
 
 export interface ValidateKanaRequest {
+    /**
+     * 判定する対象の文字列
+     */
     text: string;
 }
 
@@ -276,6 +609,18 @@ export interface ValidateKanaRequest {
  * @interface DefaultApiInterface
  */
 export interface DefaultApiInterface {
+    /**
+     * Creates request options for accentPhrases without sending the request
+     * @param {string} text 
+     * @param {number} speaker 
+     * @param {boolean} [isKana] 
+     * @param {boolean} [enableKatakanaEnglish] 
+     * @param {string} [coreVersion] 
+     * @throws {RequiredError}
+     * @memberof DefaultApiInterface
+     */
+    accentPhrasesRequestOpts(requestParameters: AccentPhrasesRequest): Promise<runtime.RequestOpts>;
+
     /**
      * テキストからアクセント句を得ます。  is_kanaが`true`のとき、テキストは次のAquesTalk 風記法で解釈されます。デフォルトは`false`です。 * 全てのカナはカタカナで記述される * アクセント句は`/`または`、`で区切る。`、`で区切った場合に限り無音区間が挿入される。 * カナの手前に`_`を入れるとそのカナは無声化される * アクセント位置を`\'`で指定する。全てのアクセント句にはアクセント位置を1つ指定する必要がある。 * アクセント句末に`？`(全角)を入れることにより疑問文の発音ができる。 enable_katakana_englishが`true`のとき、テキスト中の読みが不明な英単語をカタカナ読みにします。デフォルトは`true`です。 is_kanaが`true`のとき、enable_katakana_englishの値は無視されます。
      * @summary テキストからアクセント句を得る
@@ -297,6 +642,14 @@ export interface DefaultApiInterface {
     accentPhrases(requestParameters: AccentPhrasesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<AccentPhrase>>;
 
     /**
+     * Creates request options for addPreset without sending the request
+     * @param {Preset} preset 
+     * @throws {RequiredError}
+     * @memberof DefaultApiInterface
+     */
+    addPresetRequestOpts(requestParameters: AddPresetRequest): Promise<runtime.RequestOpts>;
+
+    /**
      * 新しいプリセットを追加します。
      * @summary Add Preset
      * @param {Preset} preset 
@@ -311,6 +664,18 @@ export interface DefaultApiInterface {
      * Add Preset
      */
     addPreset(requestParameters: AddPresetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<number>;
+
+    /**
+     * Creates request options for addUserDictWord without sending the request
+     * @param {string} surface 言葉の表層形
+     * @param {string} pronunciation 言葉の発音（カタカナ）
+     * @param {number} accentType アクセント型（音が下がる場所を指す）
+     * @param {WordTypes} [wordType] PROPER_NOUN（固有名詞）、COMMON_NOUN（普通名詞）、VERB（動詞）、ADJECTIVE（形容詞）、SUFFIX（語尾）のいずれか
+     * @param {number} [priority] 単語の優先度（0から10までの整数）。数字が大きいほど優先度が高くなる。1から9までの値を指定することを推奨
+     * @throws {RequiredError}
+     * @memberof DefaultApiInterface
+     */
+    addUserDictWordRequestOpts(requestParameters: AddUserDictWordRequest): Promise<runtime.RequestOpts>;
 
     /**
      * ユーザー辞書に言葉を追加します。
@@ -333,6 +698,17 @@ export interface DefaultApiInterface {
     addUserDictWord(requestParameters: AddUserDictWordRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<string>;
 
     /**
+     * Creates request options for audioQuery without sending the request
+     * @param {string} text 
+     * @param {number} speaker 
+     * @param {boolean} [enableKatakanaEnglish] 
+     * @param {string} [coreVersion] 
+     * @throws {RequiredError}
+     * @memberof DefaultApiInterface
+     */
+    audioQueryRequestOpts(requestParameters: AudioQueryRequest): Promise<runtime.RequestOpts>;
+
+    /**
      * 音声合成用のクエリの初期値を得ます。ここで得られたクエリはそのまま音声合成に利用できます。各値の意味は`Schemas`を参照してください。
      * @summary 音声合成用のクエリを作成する
      * @param {string} text 
@@ -350,6 +726,17 @@ export interface DefaultApiInterface {
      * 音声合成用のクエリを作成する
      */
     audioQuery(requestParameters: AudioQueryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AudioQuery>;
+
+    /**
+     * Creates request options for audioQueryFromPreset without sending the request
+     * @param {string} text 
+     * @param {number} presetId 
+     * @param {boolean} [enableKatakanaEnglish] 
+     * @param {string} [coreVersion] 
+     * @throws {RequiredError}
+     * @memberof DefaultApiInterface
+     */
+    audioQueryFromPresetRequestOpts(requestParameters: AudioQueryFromPresetRequest): Promise<runtime.RequestOpts>;
 
     /**
      * 音声合成用のクエリの初期値を得ます。ここで得られたクエリはそのまま音声合成に利用できます。各値の意味は`Schemas`を参照してください。
@@ -371,6 +758,17 @@ export interface DefaultApiInterface {
     audioQueryFromPreset(requestParameters: AudioQueryFromPresetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AudioQuery>;
 
     /**
+     * Creates request options for cancellableSynthesis without sending the request
+     * @param {number} speaker 
+     * @param {AudioQuery} audioQuery 
+     * @param {boolean} [enableInterrogativeUpspeak] 
+     * @param {string} [coreVersion] 
+     * @throws {RequiredError}
+     * @memberof DefaultApiInterface
+     */
+    cancellableSynthesisRequestOpts(requestParameters: CancellableSynthesisRequest): Promise<runtime.RequestOpts>;
+
+    /**
      * 
      * @summary 音声合成する（キャンセル可能）
      * @param {number} speaker 
@@ -389,6 +787,14 @@ export interface DefaultApiInterface {
     cancellableSynthesis(requestParameters: CancellableSynthesisRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Blob>;
 
     /**
+     * Creates request options for connectWaves without sending the request
+     * @param {Array<string>} requestBody 
+     * @throws {RequiredError}
+     * @memberof DefaultApiInterface
+     */
+    connectWavesRequestOpts(requestParameters: ConnectWavesRequest): Promise<runtime.RequestOpts>;
+
+    /**
      * base64エンコードされたwavデータを一纏めにし、wavファイルで返します。
      * @summary base64エンコードされた複数のwavデータを一つに結合する
      * @param {Array<string>} requestBody 
@@ -405,6 +811,13 @@ export interface DefaultApiInterface {
     connectWaves(requestParameters: ConnectWavesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Blob>;
 
     /**
+     * Creates request options for coreVersions without sending the request
+     * @throws {RequiredError}
+     * @memberof DefaultApiInterface
+     */
+    coreVersionsRequestOpts(): Promise<runtime.RequestOpts>;
+
+    /**
      * 利用可能なコアのバージョン一覧を取得します。
      * @summary Core Versions
      * @param {*} [options] Override http request option.
@@ -418,6 +831,14 @@ export interface DefaultApiInterface {
      * Core Versions
      */
     coreVersions(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<string>>;
+
+    /**
+     * Creates request options for deletePreset without sending the request
+     * @param {number} id 削除するプリセットのプリセットID
+     * @throws {RequiredError}
+     * @memberof DefaultApiInterface
+     */
+    deletePresetRequestOpts(requestParameters: DeletePresetRequest): Promise<runtime.RequestOpts>;
 
     /**
      * 既存のプリセットを削除します。
@@ -436,6 +857,14 @@ export interface DefaultApiInterface {
     deletePreset(requestParameters: DeletePresetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void>;
 
     /**
+     * Creates request options for deleteUserDictWord without sending the request
+     * @param {string} wordUuid 削除する言葉のUUID
+     * @throws {RequiredError}
+     * @memberof DefaultApiInterface
+     */
+    deleteUserDictWordRequestOpts(requestParameters: DeleteUserDictWordRequest): Promise<runtime.RequestOpts>;
+
+    /**
      * ユーザー辞書に登録されている言葉を削除します。
      * @summary Delete User Dict Word
      * @param {string} wordUuid 削除する言葉のUUID
@@ -450,6 +879,13 @@ export interface DefaultApiInterface {
      * Delete User Dict Word
      */
     deleteUserDictWord(requestParameters: DeleteUserDictWordRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void>;
+
+    /**
+     * Creates request options for downloadableLibraries without sending the request
+     * @throws {RequiredError}
+     * @memberof DefaultApiInterface
+     */
+    downloadableLibrariesRequestOpts(): Promise<runtime.RequestOpts>;
 
     /**
      * ダウンロード可能な音声ライブラリの情報を返します。
@@ -467,6 +903,13 @@ export interface DefaultApiInterface {
     downloadableLibraries(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<DownloadableLibraryInfo>>;
 
     /**
+     * Creates request options for engineManifest without sending the request
+     * @throws {RequiredError}
+     * @memberof DefaultApiInterface
+     */
+    engineManifestRequestOpts(): Promise<runtime.RequestOpts>;
+
+    /**
      * エンジンマニフェストを取得します。
      * @summary Engine Manifest
      * @param {*} [options] Override http request option.
@@ -480,6 +923,16 @@ export interface DefaultApiInterface {
      * Engine Manifest
      */
     engineManifest(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<EngineManifest>;
+
+    /**
+     * Creates request options for frameSynthesis without sending the request
+     * @param {number} speaker 
+     * @param {FrameAudioQuery} frameAudioQuery 
+     * @param {string} [coreVersion] 
+     * @throws {RequiredError}
+     * @memberof DefaultApiInterface
+     */
+    frameSynthesisRequestOpts(requestParameters: FrameSynthesisRequest): Promise<runtime.RequestOpts>;
 
     /**
      * 歌唱音声合成を行います。
@@ -500,6 +953,13 @@ export interface DefaultApiInterface {
     frameSynthesis(requestParameters: FrameSynthesisRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Blob>;
 
     /**
+     * Creates request options for getPortalPage without sending the request
+     * @throws {RequiredError}
+     * @memberof DefaultApiInterface
+     */
+    getPortalPageRequestOpts(): Promise<runtime.RequestOpts>;
+
+    /**
      * ポータルページを返します。
      * @summary Get Portal Page
      * @param {*} [options] Override http request option.
@@ -513,6 +973,13 @@ export interface DefaultApiInterface {
      * Get Portal Page
      */
     getPortalPage(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<string>;
+
+    /**
+     * Creates request options for getPresets without sending the request
+     * @throws {RequiredError}
+     * @memberof DefaultApiInterface
+     */
+    getPresetsRequestOpts(): Promise<runtime.RequestOpts>;
 
     /**
      * エンジンが保持しているプリセットの設定を返します。
@@ -530,6 +997,13 @@ export interface DefaultApiInterface {
     getPresets(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<Preset>>;
 
     /**
+     * Creates request options for getUserDictWords without sending the request
+     * @throws {RequiredError}
+     * @memberof DefaultApiInterface
+     */
+    getUserDictWordsRequestOpts(): Promise<runtime.RequestOpts>;
+
+    /**
      * ユーザー辞書に登録されている単語の一覧を返します。  単語の表層形(surface)は正規化済みの物を返します。
      * @summary Get User Dict Words
      * @param {*} [options] Override http request option.
@@ -543,6 +1017,15 @@ export interface DefaultApiInterface {
      * Get User Dict Words
      */
     getUserDictWords(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<{ [key: string]: UserDictWord; }>;
+
+    /**
+     * Creates request options for importUserDictWords without sending the request
+     * @param {boolean} override 重複したエントリがあった場合、上書きするかどうか
+     * @param {{ [key: string]: UserDictWord; }} requestBody 
+     * @throws {RequiredError}
+     * @memberof DefaultApiInterface
+     */
+    importUserDictWordsRequestOpts(requestParameters: ImportUserDictWordsRequest): Promise<runtime.RequestOpts>;
 
     /**
      * 他のユーザー辞書をインポートします。
@@ -560,6 +1043,16 @@ export interface DefaultApiInterface {
      * Import User Dict Words
      */
     importUserDictWords(requestParameters: ImportUserDictWordsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void>;
+
+    /**
+     * Creates request options for initializeSpeaker without sending the request
+     * @param {number} speaker 
+     * @param {boolean} [skipReinit] 既に初期化済みのスタイルの再初期化をスキップするかどうか
+     * @param {string} [coreVersion] 
+     * @throws {RequiredError}
+     * @memberof DefaultApiInterface
+     */
+    initializeSpeakerRequestOpts(requestParameters: InitializeSpeakerRequest): Promise<runtime.RequestOpts>;
 
     /**
      * 指定されたスタイルを初期化します。  実行しなくても他のAPIは使用できますが、初回実行時に時間がかかることがあります。
@@ -580,6 +1073,14 @@ export interface DefaultApiInterface {
     initializeSpeaker(requestParameters: InitializeSpeakerRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void>;
 
     /**
+     * Creates request options for installLibrary without sending the request
+     * @param {string} libraryUuid 音声ライブラリのID
+     * @throws {RequiredError}
+     * @memberof DefaultApiInterface
+     */
+    installLibraryRequestOpts(requestParameters: InstallLibraryRequest): Promise<runtime.RequestOpts>;
+
+    /**
      * 音声ライブラリをインストールします。  音声ライブラリのZIPファイルをリクエストボディとして送信してください。
      * @summary Install Library
      * @param {string} libraryUuid 音声ライブラリのID
@@ -596,6 +1097,13 @@ export interface DefaultApiInterface {
     installLibrary(requestParameters: InstallLibraryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void>;
 
     /**
+     * Creates request options for installedLibraries without sending the request
+     * @throws {RequiredError}
+     * @memberof DefaultApiInterface
+     */
+    installedLibrariesRequestOpts(): Promise<runtime.RequestOpts>;
+
+    /**
      * インストールした音声ライブラリの情報を返します。
      * @summary Installed Libraries
      * @param {*} [options] Override http request option.
@@ -609,6 +1117,15 @@ export interface DefaultApiInterface {
      * Installed Libraries
      */
     installedLibraries(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<{ [key: string]: InstalledLibraryInfo; }>;
+
+    /**
+     * Creates request options for isInitializedSpeaker without sending the request
+     * @param {number} speaker 
+     * @param {string} [coreVersion] 
+     * @throws {RequiredError}
+     * @memberof DefaultApiInterface
+     */
+    isInitializedSpeakerRequestOpts(requestParameters: IsInitializedSpeakerRequest): Promise<runtime.RequestOpts>;
 
     /**
      * 指定されたスタイルが初期化されているかどうかを返します。
@@ -628,6 +1145,16 @@ export interface DefaultApiInterface {
     isInitializedSpeaker(requestParameters: IsInitializedSpeakerRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<boolean>;
 
     /**
+     * Creates request options for moraData without sending the request
+     * @param {number} speaker 
+     * @param {Array<AccentPhrase>} accentPhrase 
+     * @param {string} [coreVersion] 
+     * @throws {RequiredError}
+     * @memberof DefaultApiInterface
+     */
+    moraDataRequestOpts(requestParameters: MoraDataRequest): Promise<runtime.RequestOpts>;
+
+    /**
      * 
      * @summary アクセント句から音素の長さと音高を得る
      * @param {number} speaker 
@@ -643,6 +1170,16 @@ export interface DefaultApiInterface {
      * アクセント句から音素の長さと音高を得る
      */
     moraData(requestParameters: MoraDataRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<AccentPhrase>>;
+
+    /**
+     * Creates request options for moraLength without sending the request
+     * @param {number} speaker 
+     * @param {Array<AccentPhrase>} accentPhrase 
+     * @param {string} [coreVersion] 
+     * @throws {RequiredError}
+     * @memberof DefaultApiInterface
+     */
+    moraLengthRequestOpts(requestParameters: MoraLengthRequest): Promise<runtime.RequestOpts>;
 
     /**
      * 
@@ -662,6 +1199,16 @@ export interface DefaultApiInterface {
     moraLength(requestParameters: MoraLengthRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<AccentPhrase>>;
 
     /**
+     * Creates request options for moraPitch without sending the request
+     * @param {number} speaker 
+     * @param {Array<AccentPhrase>} accentPhrase 
+     * @param {string} [coreVersion] 
+     * @throws {RequiredError}
+     * @memberof DefaultApiInterface
+     */
+    moraPitchRequestOpts(requestParameters: MoraPitchRequest): Promise<runtime.RequestOpts>;
+
+    /**
      * 
      * @summary アクセント句から音高を得る
      * @param {number} speaker 
@@ -677,6 +1224,15 @@ export interface DefaultApiInterface {
      * アクセント句から音高を得る
      */
     moraPitch(requestParameters: MoraPitchRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<AccentPhrase>>;
+
+    /**
+     * Creates request options for morphableTargets without sending the request
+     * @param {Array<number>} requestBody 
+     * @param {string} [coreVersion] 
+     * @throws {RequiredError}
+     * @memberof DefaultApiInterface
+     */
+    morphableTargetsRequestOpts(requestParameters: MorphableTargetsRequest): Promise<runtime.RequestOpts>;
 
     /**
      * 指定されたベーススタイルに対してエンジン内の各キャラクターがモーフィング機能を利用可能か返します。  モーフィングの許可/禁止は`/speakers`の`speaker.supported_features.synthesis_morphing`に記載されています。 プロパティが存在しない場合は、モーフィングが許可されているとみなします。 返り値のスタイルIDはstring型なので注意。
@@ -696,6 +1252,17 @@ export interface DefaultApiInterface {
     morphableTargets(requestParameters: MorphableTargetsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<{ [key: string]: MorphableTargetInfo; }>>;
 
     /**
+     * Creates request options for multiSynthesis without sending the request
+     * @param {number} speaker 
+     * @param {Array<AudioQuery>} audioQuery 
+     * @param {boolean} [enableInterrogativeUpspeak] 疑問系のテキストが与えられたら語尾を自動調整する
+     * @param {string} [coreVersion] 
+     * @throws {RequiredError}
+     * @memberof DefaultApiInterface
+     */
+    multiSynthesisRequestOpts(requestParameters: MultiSynthesisRequest): Promise<runtime.RequestOpts>;
+
+    /**
      * 
      * @summary 複数まとめて音声合成する
      * @param {number} speaker 
@@ -712,6 +1279,19 @@ export interface DefaultApiInterface {
      * 複数まとめて音声合成する
      */
     multiSynthesis(requestParameters: MultiSynthesisRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Blob>;
+
+    /**
+     * Creates request options for rewriteUserDictWord without sending the request
+     * @param {string} wordUuid 更新する言葉のUUID
+     * @param {string} surface 言葉の表層形
+     * @param {string} pronunciation 言葉の発音（カタカナ）
+     * @param {number} accentType アクセント型（音が下がる場所を指す）
+     * @param {WordTypes} [wordType] PROPER_NOUN（固有名詞）、COMMON_NOUN（普通名詞）、VERB（動詞）、ADJECTIVE（形容詞）、SUFFIX（語尾）のいずれか
+     * @param {number} [priority] 単語の優先度（0から10までの整数）。数字が大きいほど優先度が高くなる。1から9までの値を指定することを推奨。
+     * @throws {RequiredError}
+     * @memberof DefaultApiInterface
+     */
+    rewriteUserDictWordRequestOpts(requestParameters: RewriteUserDictWordRequest): Promise<runtime.RequestOpts>;
 
     /**
      * ユーザー辞書に登録されている言葉を更新します。
@@ -735,6 +1315,13 @@ export interface DefaultApiInterface {
     rewriteUserDictWord(requestParameters: RewriteUserDictWordRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void>;
 
     /**
+     * Creates request options for settingGet without sending the request
+     * @throws {RequiredError}
+     * @memberof DefaultApiInterface
+     */
+    settingGetRequestOpts(): Promise<runtime.RequestOpts>;
+
+    /**
      * 設定ページを返します。
      * @summary Setting Get
      * @param {*} [options] Override http request option.
@@ -748,6 +1335,15 @@ export interface DefaultApiInterface {
      * Setting Get
      */
     settingGet(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void>;
+
+    /**
+     * Creates request options for settingPost without sending the request
+     * @param {CorsPolicyMode} corsPolicyMode 
+     * @param {string} [allowOrigin] 
+     * @throws {RequiredError}
+     * @memberof DefaultApiInterface
+     */
+    settingPostRequestOpts(requestParameters: SettingPostRequest): Promise<runtime.RequestOpts>;
 
     /**
      * 設定を更新します。
@@ -765,6 +1361,16 @@ export interface DefaultApiInterface {
      * Setting Post
      */
     settingPost(requestParameters: SettingPostRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void>;
+
+    /**
+     * Creates request options for singFrameAudioQuery without sending the request
+     * @param {number} speaker 
+     * @param {Score} score 
+     * @param {string} [coreVersion] 
+     * @throws {RequiredError}
+     * @memberof DefaultApiInterface
+     */
+    singFrameAudioQueryRequestOpts(requestParameters: SingFrameAudioQueryRequest): Promise<runtime.RequestOpts>;
 
     /**
      * 歌唱音声合成用のクエリの初期値を得ます。ここで得られたクエリはそのまま歌唱音声合成に利用できます。各値の意味は`Schemas`を参照してください。
@@ -785,10 +1391,20 @@ export interface DefaultApiInterface {
     singFrameAudioQuery(requestParameters: SingFrameAudioQueryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<FrameAudioQuery>;
 
     /**
+     * Creates request options for singFrameF0 without sending the request
+     * @param {number} speaker 
+     * @param {BodySingFrameF0} bodySingFrameF0 
+     * @param {string} [coreVersion] 
+     * @throws {RequiredError}
+     * @memberof DefaultApiInterface
+     */
+    singFrameF0RequestOpts(requestParameters: SingFrameF0Request): Promise<runtime.RequestOpts>;
+
+    /**
      * 
      * @summary 楽譜・歌唱音声合成用のクエリからフレームごとの基本周波数を得る
      * @param {number} speaker 
-     * @param {BodySingFrameF0SingFrameF0Post} bodySingFrameF0SingFrameF0Post 
+     * @param {BodySingFrameF0} bodySingFrameF0 
      * @param {string} [coreVersion] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -802,10 +1418,20 @@ export interface DefaultApiInterface {
     singFrameF0(requestParameters: SingFrameF0Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<number>>;
 
     /**
+     * Creates request options for singFrameVolume without sending the request
+     * @param {number} speaker 
+     * @param {BodySingFrameVolume} bodySingFrameVolume 
+     * @param {string} [coreVersion] 
+     * @throws {RequiredError}
+     * @memberof DefaultApiInterface
+     */
+    singFrameVolumeRequestOpts(requestParameters: SingFrameVolumeRequest): Promise<runtime.RequestOpts>;
+
+    /**
      * 
      * @summary 楽譜・歌唱音声合成用のクエリからフレームごとの音量を得る
      * @param {number} speaker 
-     * @param {BodySingFrameVolumeSingFrameVolumePost} bodySingFrameVolumeSingFrameVolumePost 
+     * @param {BodySingFrameVolume} bodySingFrameVolume 
      * @param {string} [coreVersion] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -817,6 +1443,16 @@ export interface DefaultApiInterface {
      * 楽譜・歌唱音声合成用のクエリからフレームごとの音量を得る
      */
     singFrameVolume(requestParameters: SingFrameVolumeRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<number>>;
+
+    /**
+     * Creates request options for singerInfo without sending the request
+     * @param {string} speakerUuid 
+     * @param {'base64' | 'url'} [resourceFormat] 
+     * @param {string} [coreVersion] 
+     * @throws {RequiredError}
+     * @memberof DefaultApiInterface
+     */
+    singerInfoRequestOpts(requestParameters: SingerInfoRequest): Promise<runtime.RequestOpts>;
 
     /**
      * UUID で指定された歌えるキャラクターの情報を返します。  画像や音声はresource_formatで指定した形式で返されます。
@@ -837,6 +1473,14 @@ export interface DefaultApiInterface {
     singerInfo(requestParameters: SingerInfoRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SpeakerInfo>;
 
     /**
+     * Creates request options for singers without sending the request
+     * @param {string} [coreVersion] 
+     * @throws {RequiredError}
+     * @memberof DefaultApiInterface
+     */
+    singersRequestOpts(requestParameters: SingersRequest): Promise<runtime.RequestOpts>;
+
+    /**
      * 歌えるキャラクターの情報の一覧を返します。
      * @summary Singers
      * @param {string} [coreVersion] 
@@ -851,6 +1495,16 @@ export interface DefaultApiInterface {
      * Singers
      */
     singers(requestParameters: SingersRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<Speaker>>;
+
+    /**
+     * Creates request options for speakerInfo without sending the request
+     * @param {string} speakerUuid 
+     * @param {'base64' | 'url'} [resourceFormat] 
+     * @param {string} [coreVersion] 
+     * @throws {RequiredError}
+     * @memberof DefaultApiInterface
+     */
+    speakerInfoRequestOpts(requestParameters: SpeakerInfoRequest): Promise<runtime.RequestOpts>;
 
     /**
      * UUID で指定された喋れるキャラクターの情報を返します。  画像や音声はresource_formatで指定した形式で返されます。
@@ -871,6 +1525,14 @@ export interface DefaultApiInterface {
     speakerInfo(requestParameters: SpeakerInfoRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SpeakerInfo>;
 
     /**
+     * Creates request options for speakers without sending the request
+     * @param {string} [coreVersion] 
+     * @throws {RequiredError}
+     * @memberof DefaultApiInterface
+     */
+    speakersRequestOpts(requestParameters: SpeakersRequest): Promise<runtime.RequestOpts>;
+
+    /**
      * 喋れるキャラクターの情報の一覧を返します。
      * @summary Speakers
      * @param {string} [coreVersion] 
@@ -885,6 +1547,47 @@ export interface DefaultApiInterface {
      * Speakers
      */
     speakers(requestParameters: SpeakersRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<Speaker>>;
+
+    /**
+     * Creates request options for streamingSynthesis without sending the request
+     * @param {number} speaker 
+     * @param {AudioQuery} audioQuery 
+     * @param {number} [startOffset] 音声の開始位置
+     * @param {number} [segmentLength] 一度に合成する音声の長さ
+     * @param {boolean} [enableInterrogativeUpspeak] 疑問系のテキストが与えられたら語尾を自動調整する
+     * @param {string} [coreVersion] 
+     * @throws {RequiredError}
+     * @memberof DefaultApiInterface
+     */
+    streamingSynthesisRequestOpts(requestParameters: StreamingSynthesisRequest): Promise<runtime.RequestOpts>;
+
+    /**
+     * 
+     * @summary ストリーミングで音声合成する
+     * @param {number} speaker 
+     * @param {AudioQuery} audioQuery 
+     * @param {number} [startOffset] 音声の開始位置
+     * @param {number} [segmentLength] 一度に合成する音声の長さ
+     * @param {boolean} [enableInterrogativeUpspeak] 疑問系のテキストが与えられたら語尾を自動調整する
+     * @param {string} [coreVersion] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof DefaultApiInterface
+     */
+    streamingSynthesisRaw(requestParameters: StreamingSynthesisRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Blob>>;
+
+    /**
+     * ストリーミングで音声合成する
+     */
+    streamingSynthesis(requestParameters: StreamingSynthesisRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Blob>;
+
+    /**
+     * Creates request options for supportedDevices without sending the request
+     * @param {string} [coreVersion] 
+     * @throws {RequiredError}
+     * @memberof DefaultApiInterface
+     */
+    supportedDevicesRequestOpts(requestParameters: SupportedDevicesRequest): Promise<runtime.RequestOpts>;
 
     /**
      * 対応デバイスの一覧を取得します。
@@ -903,6 +1606,17 @@ export interface DefaultApiInterface {
     supportedDevices(requestParameters: SupportedDevicesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SupportedDevicesInfo>;
 
     /**
+     * Creates request options for synthesis without sending the request
+     * @param {number} speaker 
+     * @param {AudioQuery} audioQuery 
+     * @param {boolean} [enableInterrogativeUpspeak] 疑問系のテキストが与えられたら語尾を自動調整する
+     * @param {string} [coreVersion] 
+     * @throws {RequiredError}
+     * @memberof DefaultApiInterface
+     */
+    synthesisRequestOpts(requestParameters: SynthesisRequest): Promise<runtime.RequestOpts>;
+
+    /**
      * 
      * @summary 音声合成する
      * @param {number} speaker 
@@ -919,6 +1633,19 @@ export interface DefaultApiInterface {
      * 音声合成する
      */
     synthesis(requestParameters: SynthesisRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Blob>;
+
+    /**
+     * Creates request options for synthesisMorphing without sending the request
+     * @param {number} baseSpeaker 
+     * @param {number} targetSpeaker 
+     * @param {number} morphRate 
+     * @param {AudioQuery} audioQuery 
+     * @param {boolean} [enableInterrogativeUpspeak] 疑問系のテキストが与えられたら語尾を自動調整する
+     * @param {string} [coreVersion] 
+     * @throws {RequiredError}
+     * @memberof DefaultApiInterface
+     */
+    synthesisMorphingRequestOpts(requestParameters: SynthesisMorphingRequest): Promise<runtime.RequestOpts>;
 
     /**
      * 指定された2種類のスタイルで音声を合成、指定した割合でモーフィングした音声を得ます。  モーフィングの割合は`morph_rate`で指定でき、0.0でベースのスタイル、1.0でターゲットのスタイルに近づきます。
@@ -942,6 +1669,14 @@ export interface DefaultApiInterface {
     synthesisMorphing(requestParameters: SynthesisMorphingRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Blob>;
 
     /**
+     * Creates request options for uninstallLibrary without sending the request
+     * @param {string} libraryUuid 音声ライブラリのID
+     * @throws {RequiredError}
+     * @memberof DefaultApiInterface
+     */
+    uninstallLibraryRequestOpts(requestParameters: UninstallLibraryRequest): Promise<runtime.RequestOpts>;
+
+    /**
      * 音声ライブラリをアンインストールします。
      * @summary Uninstall Library
      * @param {string} libraryUuid 音声ライブラリのID
@@ -956,6 +1691,14 @@ export interface DefaultApiInterface {
      * Uninstall Library
      */
     uninstallLibrary(requestParameters: UninstallLibraryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void>;
+
+    /**
+     * Creates request options for updatePreset without sending the request
+     * @param {Preset} preset 
+     * @throws {RequiredError}
+     * @memberof DefaultApiInterface
+     */
+    updatePresetRequestOpts(requestParameters: UpdatePresetRequest): Promise<runtime.RequestOpts>;
 
     /**
      * 既存のプリセットを更新します。
@@ -974,6 +1717,14 @@ export interface DefaultApiInterface {
     updatePreset(requestParameters: UpdatePresetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<number>;
 
     /**
+     * Creates request options for validateKana without sending the request
+     * @param {string} text 判定する対象の文字列
+     * @throws {RequiredError}
+     * @memberof DefaultApiInterface
+     */
+    validateKanaRequestOpts(requestParameters: ValidateKanaRequest): Promise<runtime.RequestOpts>;
+
+    /**
      * テキストがAquesTalk 風記法に従っているかどうかを判定します。  従っていない場合はエラーが返ります。
      * @summary テキストがAquesTalk 風記法に従っているか判定する
      * @param {string} text 判定する対象の文字列
@@ -988,6 +1739,13 @@ export interface DefaultApiInterface {
      * テキストがAquesTalk 風記法に従っているか判定する
      */
     validateKana(requestParameters: ValidateKanaRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<boolean>;
+
+    /**
+     * Creates request options for version without sending the request
+     * @throws {RequiredError}
+     * @memberof DefaultApiInterface
+     */
+    versionRequestOpts(): Promise<runtime.RequestOpts>;
 
     /**
      * エンジンのバージョンを取得します。
@@ -1012,48 +1770,65 @@ export interface DefaultApiInterface {
 export class DefaultApi extends runtime.BaseAPI implements DefaultApiInterface {
 
     /**
-     * テキストからアクセント句を得ます。  is_kanaが`true`のとき、テキストは次のAquesTalk 風記法で解釈されます。デフォルトは`false`です。 * 全てのカナはカタカナで記述される * アクセント句は`/`または`、`で区切る。`、`で区切った場合に限り無音区間が挿入される。 * カナの手前に`_`を入れるとそのカナは無声化される * アクセント位置を`\'`で指定する。全てのアクセント句にはアクセント位置を1つ指定する必要がある。 * アクセント句末に`？`(全角)を入れることにより疑問文の発音ができる。 enable_katakana_englishが`true`のとき、テキスト中の読みが不明な英単語をカタカナ読みにします。デフォルトは`true`です。 is_kanaが`true`のとき、enable_katakana_englishの値は無視されます。
-     * テキストからアクセント句を得る
+     * Creates request options for accentPhrases without sending the request
      */
-    async accentPhrasesRaw(requestParameters: AccentPhrasesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<AccentPhrase>>> {
-        if (requestParameters.text === null || requestParameters.text === undefined) {
-            throw new runtime.RequiredError('text','Required parameter requestParameters.text was null or undefined when calling accentPhrases.');
+    async accentPhrasesRequestOpts(requestParameters: AccentPhrasesRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['text'] == null) {
+            throw new runtime.RequiredError(
+                'text',
+                'Required parameter "text" was null or undefined when calling accentPhrases().'
+            );
         }
 
-        if (requestParameters.speaker === null || requestParameters.speaker === undefined) {
-            throw new runtime.RequiredError('speaker','Required parameter requestParameters.speaker was null or undefined when calling accentPhrases.');
+        if (requestParameters['speaker'] == null) {
+            throw new runtime.RequiredError(
+                'speaker',
+                'Required parameter "speaker" was null or undefined when calling accentPhrases().'
+            );
         }
 
         const queryParameters: any = {};
 
-        if (requestParameters.text !== undefined) {
-            queryParameters['text'] = requestParameters.text;
+        if (requestParameters['text'] != null) {
+            queryParameters['text'] = requestParameters['text'];
         }
 
-        if (requestParameters.speaker !== undefined) {
-            queryParameters['speaker'] = requestParameters.speaker;
+        if (requestParameters['speaker'] != null) {
+            queryParameters['speaker'] = requestParameters['speaker'];
         }
 
-        if (requestParameters.isKana !== undefined) {
-            queryParameters['is_kana'] = requestParameters.isKana;
+        if (requestParameters['isKana'] != null) {
+            queryParameters['is_kana'] = requestParameters['isKana'];
         }
 
-        if (requestParameters.enableKatakanaEnglish !== undefined) {
-            queryParameters['enable_katakana_english'] = requestParameters.enableKatakanaEnglish;
+        if (requestParameters['enableKatakanaEnglish'] != null) {
+            queryParameters['enable_katakana_english'] = requestParameters['enableKatakanaEnglish'];
         }
 
-        if (requestParameters.coreVersion !== undefined) {
-            queryParameters['core_version'] = requestParameters.coreVersion;
+        if (requestParameters['coreVersion'] != null) {
+            queryParameters['core_version'] = requestParameters['coreVersion'];
         }
 
         const headerParameters: runtime.HTTPHeaders = {};
 
-        const response = await this.request({
-            path: `/accent_phrases`,
+
+        let urlPath = `/accent_phrases`;
+
+        return {
+            path: urlPath,
             method: 'POST',
             headers: headerParameters,
             query: queryParameters,
-        }, initOverrides);
+        };
+    }
+
+    /**
+     * テキストからアクセント句を得ます。  is_kanaが`true`のとき、テキストは次のAquesTalk 風記法で解釈されます。デフォルトは`false`です。 * 全てのカナはカタカナで記述される * アクセント句は`/`または`、`で区切る。`、`で区切った場合に限り無音区間が挿入される。 * カナの手前に`_`を入れるとそのカナは無声化される * アクセント位置を`\'`で指定する。全てのアクセント句にはアクセント位置を1つ指定する必要がある。 * アクセント句末に`？`(全角)を入れることにより疑問文の発音ができる。 enable_katakana_englishが`true`のとき、テキスト中の読みが不明な英単語をカタカナ読みにします。デフォルトは`true`です。 is_kanaが`true`のとき、enable_katakana_englishの値は無視されます。
+     * テキストからアクセント句を得る
+     */
+    async accentPhrasesRaw(requestParameters: AccentPhrasesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<AccentPhrase>>> {
+        const requestOptions = await this.accentPhrasesRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
 
         return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(AccentPhraseFromJSON));
     }
@@ -1068,12 +1843,14 @@ export class DefaultApi extends runtime.BaseAPI implements DefaultApiInterface {
     }
 
     /**
-     * 新しいプリセットを追加します。
-     * Add Preset
+     * Creates request options for addPreset without sending the request
      */
-    async addPresetRaw(requestParameters: AddPresetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<number>> {
-        if (requestParameters.preset === null || requestParameters.preset === undefined) {
-            throw new runtime.RequiredError('preset','Required parameter requestParameters.preset was null or undefined when calling addPreset.');
+    async addPresetRequestOpts(requestParameters: AddPresetRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['preset'] == null) {
+            throw new runtime.RequiredError(
+                'preset',
+                'Required parameter "preset" was null or undefined when calling addPreset().'
+            );
         }
 
         const queryParameters: any = {};
@@ -1082,13 +1859,25 @@ export class DefaultApi extends runtime.BaseAPI implements DefaultApiInterface {
 
         headerParameters['Content-Type'] = 'application/json';
 
-        const response = await this.request({
-            path: `/add_preset`,
+
+        let urlPath = `/add_preset`;
+
+        return {
+            path: urlPath,
             method: 'POST',
             headers: headerParameters,
             query: queryParameters,
-            body: PresetToJSON(requestParameters.preset),
-        }, initOverrides);
+            body: PresetToJSON(requestParameters['preset']),
+        };
+    }
+
+    /**
+     * 新しいプリセットを追加します。
+     * Add Preset
+     */
+    async addPresetRaw(requestParameters: AddPresetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<number>> {
+        const requestOptions = await this.addPresetRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
 
         if (this.isJsonMime(response.headers.get('content-type'))) {
             return new runtime.JSONApiResponse<number>(response);
@@ -1107,52 +1896,72 @@ export class DefaultApi extends runtime.BaseAPI implements DefaultApiInterface {
     }
 
     /**
-     * ユーザー辞書に言葉を追加します。
-     * Add User Dict Word
+     * Creates request options for addUserDictWord without sending the request
      */
-    async addUserDictWordRaw(requestParameters: AddUserDictWordRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<string>> {
-        if (requestParameters.surface === null || requestParameters.surface === undefined) {
-            throw new runtime.RequiredError('surface','Required parameter requestParameters.surface was null or undefined when calling addUserDictWord.');
+    async addUserDictWordRequestOpts(requestParameters: AddUserDictWordRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['surface'] == null) {
+            throw new runtime.RequiredError(
+                'surface',
+                'Required parameter "surface" was null or undefined when calling addUserDictWord().'
+            );
         }
 
-        if (requestParameters.pronunciation === null || requestParameters.pronunciation === undefined) {
-            throw new runtime.RequiredError('pronunciation','Required parameter requestParameters.pronunciation was null or undefined when calling addUserDictWord.');
+        if (requestParameters['pronunciation'] == null) {
+            throw new runtime.RequiredError(
+                'pronunciation',
+                'Required parameter "pronunciation" was null or undefined when calling addUserDictWord().'
+            );
         }
 
-        if (requestParameters.accentType === null || requestParameters.accentType === undefined) {
-            throw new runtime.RequiredError('accentType','Required parameter requestParameters.accentType was null or undefined when calling addUserDictWord.');
+        if (requestParameters['accentType'] == null) {
+            throw new runtime.RequiredError(
+                'accentType',
+                'Required parameter "accentType" was null or undefined when calling addUserDictWord().'
+            );
         }
 
         const queryParameters: any = {};
 
-        if (requestParameters.surface !== undefined) {
-            queryParameters['surface'] = requestParameters.surface;
+        if (requestParameters['surface'] != null) {
+            queryParameters['surface'] = requestParameters['surface'];
         }
 
-        if (requestParameters.pronunciation !== undefined) {
-            queryParameters['pronunciation'] = requestParameters.pronunciation;
+        if (requestParameters['pronunciation'] != null) {
+            queryParameters['pronunciation'] = requestParameters['pronunciation'];
         }
 
-        if (requestParameters.accentType !== undefined) {
-            queryParameters['accent_type'] = requestParameters.accentType;
+        if (requestParameters['accentType'] != null) {
+            queryParameters['accent_type'] = requestParameters['accentType'];
         }
 
-        if (requestParameters.wordType !== undefined) {
-            queryParameters['word_type'] = requestParameters.wordType;
+        if (requestParameters['wordType'] != null) {
+            queryParameters['word_type'] = requestParameters['wordType'];
         }
 
-        if (requestParameters.priority !== undefined) {
-            queryParameters['priority'] = requestParameters.priority;
+        if (requestParameters['priority'] != null) {
+            queryParameters['priority'] = requestParameters['priority'];
         }
 
         const headerParameters: runtime.HTTPHeaders = {};
 
-        const response = await this.request({
-            path: `/user_dict_word`,
+
+        let urlPath = `/user_dict_word`;
+
+        return {
+            path: urlPath,
             method: 'POST',
             headers: headerParameters,
             query: queryParameters,
-        }, initOverrides);
+        };
+    }
+
+    /**
+     * ユーザー辞書に言葉を追加します。
+     * Add User Dict Word
+     */
+    async addUserDictWordRaw(requestParameters: AddUserDictWordRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<string>> {
+        const requestOptions = await this.addUserDictWordRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
 
         if (this.isJsonMime(response.headers.get('content-type'))) {
             return new runtime.JSONApiResponse<string>(response);
@@ -1171,44 +1980,61 @@ export class DefaultApi extends runtime.BaseAPI implements DefaultApiInterface {
     }
 
     /**
-     * 音声合成用のクエリの初期値を得ます。ここで得られたクエリはそのまま音声合成に利用できます。各値の意味は`Schemas`を参照してください。
-     * 音声合成用のクエリを作成する
+     * Creates request options for audioQuery without sending the request
      */
-    async audioQueryRaw(requestParameters: AudioQueryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AudioQuery>> {
-        if (requestParameters.text === null || requestParameters.text === undefined) {
-            throw new runtime.RequiredError('text','Required parameter requestParameters.text was null or undefined when calling audioQuery.');
+    async audioQueryRequestOpts(requestParameters: AudioQueryRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['text'] == null) {
+            throw new runtime.RequiredError(
+                'text',
+                'Required parameter "text" was null or undefined when calling audioQuery().'
+            );
         }
 
-        if (requestParameters.speaker === null || requestParameters.speaker === undefined) {
-            throw new runtime.RequiredError('speaker','Required parameter requestParameters.speaker was null or undefined when calling audioQuery.');
+        if (requestParameters['speaker'] == null) {
+            throw new runtime.RequiredError(
+                'speaker',
+                'Required parameter "speaker" was null or undefined when calling audioQuery().'
+            );
         }
 
         const queryParameters: any = {};
 
-        if (requestParameters.text !== undefined) {
-            queryParameters['text'] = requestParameters.text;
+        if (requestParameters['text'] != null) {
+            queryParameters['text'] = requestParameters['text'];
         }
 
-        if (requestParameters.speaker !== undefined) {
-            queryParameters['speaker'] = requestParameters.speaker;
+        if (requestParameters['speaker'] != null) {
+            queryParameters['speaker'] = requestParameters['speaker'];
         }
 
-        if (requestParameters.enableKatakanaEnglish !== undefined) {
-            queryParameters['enable_katakana_english'] = requestParameters.enableKatakanaEnglish;
+        if (requestParameters['enableKatakanaEnglish'] != null) {
+            queryParameters['enable_katakana_english'] = requestParameters['enableKatakanaEnglish'];
         }
 
-        if (requestParameters.coreVersion !== undefined) {
-            queryParameters['core_version'] = requestParameters.coreVersion;
+        if (requestParameters['coreVersion'] != null) {
+            queryParameters['core_version'] = requestParameters['coreVersion'];
         }
 
         const headerParameters: runtime.HTTPHeaders = {};
 
-        const response = await this.request({
-            path: `/audio_query`,
+
+        let urlPath = `/audio_query`;
+
+        return {
+            path: urlPath,
             method: 'POST',
             headers: headerParameters,
             query: queryParameters,
-        }, initOverrides);
+        };
+    }
+
+    /**
+     * 音声合成用のクエリの初期値を得ます。ここで得られたクエリはそのまま音声合成に利用できます。各値の意味は`Schemas`を参照してください。
+     * 音声合成用のクエリを作成する
+     */
+    async audioQueryRaw(requestParameters: AudioQueryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AudioQuery>> {
+        const requestOptions = await this.audioQueryRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
 
         return new runtime.JSONApiResponse(response, (jsonValue) => AudioQueryFromJSON(jsonValue));
     }
@@ -1223,44 +2049,61 @@ export class DefaultApi extends runtime.BaseAPI implements DefaultApiInterface {
     }
 
     /**
-     * 音声合成用のクエリの初期値を得ます。ここで得られたクエリはそのまま音声合成に利用できます。各値の意味は`Schemas`を参照してください。
-     * 音声合成用のクエリをプリセットを用いて作成する
+     * Creates request options for audioQueryFromPreset without sending the request
      */
-    async audioQueryFromPresetRaw(requestParameters: AudioQueryFromPresetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AudioQuery>> {
-        if (requestParameters.text === null || requestParameters.text === undefined) {
-            throw new runtime.RequiredError('text','Required parameter requestParameters.text was null or undefined when calling audioQueryFromPreset.');
+    async audioQueryFromPresetRequestOpts(requestParameters: AudioQueryFromPresetRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['text'] == null) {
+            throw new runtime.RequiredError(
+                'text',
+                'Required parameter "text" was null or undefined when calling audioQueryFromPreset().'
+            );
         }
 
-        if (requestParameters.presetId === null || requestParameters.presetId === undefined) {
-            throw new runtime.RequiredError('presetId','Required parameter requestParameters.presetId was null or undefined when calling audioQueryFromPreset.');
+        if (requestParameters['presetId'] == null) {
+            throw new runtime.RequiredError(
+                'presetId',
+                'Required parameter "presetId" was null or undefined when calling audioQueryFromPreset().'
+            );
         }
 
         const queryParameters: any = {};
 
-        if (requestParameters.text !== undefined) {
-            queryParameters['text'] = requestParameters.text;
+        if (requestParameters['text'] != null) {
+            queryParameters['text'] = requestParameters['text'];
         }
 
-        if (requestParameters.presetId !== undefined) {
-            queryParameters['preset_id'] = requestParameters.presetId;
+        if (requestParameters['presetId'] != null) {
+            queryParameters['preset_id'] = requestParameters['presetId'];
         }
 
-        if (requestParameters.enableKatakanaEnglish !== undefined) {
-            queryParameters['enable_katakana_english'] = requestParameters.enableKatakanaEnglish;
+        if (requestParameters['enableKatakanaEnglish'] != null) {
+            queryParameters['enable_katakana_english'] = requestParameters['enableKatakanaEnglish'];
         }
 
-        if (requestParameters.coreVersion !== undefined) {
-            queryParameters['core_version'] = requestParameters.coreVersion;
+        if (requestParameters['coreVersion'] != null) {
+            queryParameters['core_version'] = requestParameters['coreVersion'];
         }
 
         const headerParameters: runtime.HTTPHeaders = {};
 
-        const response = await this.request({
-            path: `/audio_query_from_preset`,
+
+        let urlPath = `/audio_query_from_preset`;
+
+        return {
+            path: urlPath,
             method: 'POST',
             headers: headerParameters,
             query: queryParameters,
-        }, initOverrides);
+        };
+    }
+
+    /**
+     * 音声合成用のクエリの初期値を得ます。ここで得られたクエリはそのまま音声合成に利用できます。各値の意味は`Schemas`を参照してください。
+     * 音声合成用のクエリをプリセットを用いて作成する
+     */
+    async audioQueryFromPresetRaw(requestParameters: AudioQueryFromPresetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AudioQuery>> {
+        const requestOptions = await this.audioQueryFromPresetRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
 
         return new runtime.JSONApiResponse(response, (jsonValue) => AudioQueryFromJSON(jsonValue));
     }
@@ -1275,42 +2118,59 @@ export class DefaultApi extends runtime.BaseAPI implements DefaultApiInterface {
     }
 
     /**
-     * 音声合成する（キャンセル可能）
+     * Creates request options for cancellableSynthesis without sending the request
      */
-    async cancellableSynthesisRaw(requestParameters: CancellableSynthesisRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Blob>> {
-        if (requestParameters.speaker === null || requestParameters.speaker === undefined) {
-            throw new runtime.RequiredError('speaker','Required parameter requestParameters.speaker was null or undefined when calling cancellableSynthesis.');
+    async cancellableSynthesisRequestOpts(requestParameters: CancellableSynthesisRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['speaker'] == null) {
+            throw new runtime.RequiredError(
+                'speaker',
+                'Required parameter "speaker" was null or undefined when calling cancellableSynthesis().'
+            );
         }
 
-        if (requestParameters.audioQuery === null || requestParameters.audioQuery === undefined) {
-            throw new runtime.RequiredError('audioQuery','Required parameter requestParameters.audioQuery was null or undefined when calling cancellableSynthesis.');
+        if (requestParameters['audioQuery'] == null) {
+            throw new runtime.RequiredError(
+                'audioQuery',
+                'Required parameter "audioQuery" was null or undefined when calling cancellableSynthesis().'
+            );
         }
 
         const queryParameters: any = {};
 
-        if (requestParameters.speaker !== undefined) {
-            queryParameters['speaker'] = requestParameters.speaker;
+        if (requestParameters['speaker'] != null) {
+            queryParameters['speaker'] = requestParameters['speaker'];
         }
 
-        if (requestParameters.enableInterrogativeUpspeak !== undefined) {
-            queryParameters['enable_interrogative_upspeak'] = requestParameters.enableInterrogativeUpspeak;
+        if (requestParameters['enableInterrogativeUpspeak'] != null) {
+            queryParameters['enable_interrogative_upspeak'] = requestParameters['enableInterrogativeUpspeak'];
         }
 
-        if (requestParameters.coreVersion !== undefined) {
-            queryParameters['core_version'] = requestParameters.coreVersion;
+        if (requestParameters['coreVersion'] != null) {
+            queryParameters['core_version'] = requestParameters['coreVersion'];
         }
 
         const headerParameters: runtime.HTTPHeaders = {};
 
         headerParameters['Content-Type'] = 'application/json';
 
-        const response = await this.request({
-            path: `/cancellable_synthesis`,
+
+        let urlPath = `/cancellable_synthesis`;
+
+        return {
+            path: urlPath,
             method: 'POST',
             headers: headerParameters,
             query: queryParameters,
-            body: AudioQueryToJSON(requestParameters.audioQuery),
-        }, initOverrides);
+            body: AudioQueryToJSON(requestParameters['audioQuery']),
+        };
+    }
+
+    /**
+     * 音声合成する（キャンセル可能）
+     */
+    async cancellableSynthesisRaw(requestParameters: CancellableSynthesisRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Blob>> {
+        const requestOptions = await this.cancellableSynthesisRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
 
         return new runtime.BlobApiResponse(response);
     }
@@ -1324,12 +2184,14 @@ export class DefaultApi extends runtime.BaseAPI implements DefaultApiInterface {
     }
 
     /**
-     * base64エンコードされたwavデータを一纏めにし、wavファイルで返します。
-     * base64エンコードされた複数のwavデータを一つに結合する
+     * Creates request options for connectWaves without sending the request
      */
-    async connectWavesRaw(requestParameters: ConnectWavesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Blob>> {
-        if (requestParameters.requestBody === null || requestParameters.requestBody === undefined) {
-            throw new runtime.RequiredError('requestBody','Required parameter requestParameters.requestBody was null or undefined when calling connectWaves.');
+    async connectWavesRequestOpts(requestParameters: ConnectWavesRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['requestBody'] == null) {
+            throw new runtime.RequiredError(
+                'requestBody',
+                'Required parameter "requestBody" was null or undefined when calling connectWaves().'
+            );
         }
 
         const queryParameters: any = {};
@@ -1338,13 +2200,25 @@ export class DefaultApi extends runtime.BaseAPI implements DefaultApiInterface {
 
         headerParameters['Content-Type'] = 'application/json';
 
-        const response = await this.request({
-            path: `/connect_waves`,
+
+        let urlPath = `/connect_waves`;
+
+        return {
+            path: urlPath,
             method: 'POST',
             headers: headerParameters,
             query: queryParameters,
-            body: requestParameters.requestBody,
-        }, initOverrides);
+            body: requestParameters['requestBody'],
+        };
+    }
+
+    /**
+     * base64エンコードされたwavデータを一纏めにし、wavファイルで返します。
+     * base64エンコードされた複数のwavデータを一つに結合する
+     */
+    async connectWavesRaw(requestParameters: ConnectWavesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Blob>> {
+        const requestOptions = await this.connectWavesRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
 
         return new runtime.BlobApiResponse(response);
     }
@@ -1359,20 +2233,31 @@ export class DefaultApi extends runtime.BaseAPI implements DefaultApiInterface {
     }
 
     /**
-     * 利用可能なコアのバージョン一覧を取得します。
-     * Core Versions
+     * Creates request options for coreVersions without sending the request
      */
-    async coreVersionsRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<string>>> {
+    async coreVersionsRequestOpts(): Promise<runtime.RequestOpts> {
         const queryParameters: any = {};
 
         const headerParameters: runtime.HTTPHeaders = {};
 
-        const response = await this.request({
-            path: `/core_versions`,
+
+        let urlPath = `/core_versions`;
+
+        return {
+            path: urlPath,
             method: 'GET',
             headers: headerParameters,
             query: queryParameters,
-        }, initOverrides);
+        };
+    }
+
+    /**
+     * 利用可能なコアのバージョン一覧を取得します。
+     * Core Versions
+     */
+    async coreVersionsRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<string>>> {
+        const requestOptions = await this.coreVersionsRequestOpts();
+        const response = await this.request(requestOptions, initOverrides);
 
         return new runtime.JSONApiResponse<any>(response);
     }
@@ -1387,28 +2272,42 @@ export class DefaultApi extends runtime.BaseAPI implements DefaultApiInterface {
     }
 
     /**
-     * 既存のプリセットを削除します。
-     * Delete Preset
+     * Creates request options for deletePreset without sending the request
      */
-    async deletePresetRaw(requestParameters: DeletePresetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
-        if (requestParameters.id === null || requestParameters.id === undefined) {
-            throw new runtime.RequiredError('id','Required parameter requestParameters.id was null or undefined when calling deletePreset.');
+    async deletePresetRequestOpts(requestParameters: DeletePresetRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling deletePreset().'
+            );
         }
 
         const queryParameters: any = {};
 
-        if (requestParameters.id !== undefined) {
-            queryParameters['id'] = requestParameters.id;
+        if (requestParameters['id'] != null) {
+            queryParameters['id'] = requestParameters['id'];
         }
 
         const headerParameters: runtime.HTTPHeaders = {};
 
-        const response = await this.request({
-            path: `/delete_preset`,
+
+        let urlPath = `/delete_preset`;
+
+        return {
+            path: urlPath,
             method: 'POST',
             headers: headerParameters,
             query: queryParameters,
-        }, initOverrides);
+        };
+    }
+
+    /**
+     * 既存のプリセットを削除します。
+     * Delete Preset
+     */
+    async deletePresetRaw(requestParameters: DeletePresetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        const requestOptions = await this.deletePresetRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
 
         return new runtime.VoidApiResponse(response);
     }
@@ -1422,24 +2321,39 @@ export class DefaultApi extends runtime.BaseAPI implements DefaultApiInterface {
     }
 
     /**
-     * ユーザー辞書に登録されている言葉を削除します。
-     * Delete User Dict Word
+     * Creates request options for deleteUserDictWord without sending the request
      */
-    async deleteUserDictWordRaw(requestParameters: DeleteUserDictWordRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
-        if (requestParameters.wordUuid === null || requestParameters.wordUuid === undefined) {
-            throw new runtime.RequiredError('wordUuid','Required parameter requestParameters.wordUuid was null or undefined when calling deleteUserDictWord.');
+    async deleteUserDictWordRequestOpts(requestParameters: DeleteUserDictWordRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['wordUuid'] == null) {
+            throw new runtime.RequiredError(
+                'wordUuid',
+                'Required parameter "wordUuid" was null or undefined when calling deleteUserDictWord().'
+            );
         }
 
         const queryParameters: any = {};
 
         const headerParameters: runtime.HTTPHeaders = {};
 
-        const response = await this.request({
-            path: `/user_dict_word/{word_uuid}`.replace(`{${"word_uuid"}}`, encodeURIComponent(String(requestParameters.wordUuid))),
+
+        let urlPath = `/user_dict_word/{word_uuid}`;
+        urlPath = urlPath.replace('{word_uuid}', encodeURIComponent(String(requestParameters['wordUuid'])));
+
+        return {
+            path: urlPath,
             method: 'DELETE',
             headers: headerParameters,
             query: queryParameters,
-        }, initOverrides);
+        };
+    }
+
+    /**
+     * ユーザー辞書に登録されている言葉を削除します。
+     * Delete User Dict Word
+     */
+    async deleteUserDictWordRaw(requestParameters: DeleteUserDictWordRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        const requestOptions = await this.deleteUserDictWordRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
 
         return new runtime.VoidApiResponse(response);
     }
@@ -1453,20 +2367,31 @@ export class DefaultApi extends runtime.BaseAPI implements DefaultApiInterface {
     }
 
     /**
-     * ダウンロード可能な音声ライブラリの情報を返します。
-     * Downloadable Libraries
+     * Creates request options for downloadableLibraries without sending the request
      */
-    async downloadableLibrariesRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<DownloadableLibraryInfo>>> {
+    async downloadableLibrariesRequestOpts(): Promise<runtime.RequestOpts> {
         const queryParameters: any = {};
 
         const headerParameters: runtime.HTTPHeaders = {};
 
-        const response = await this.request({
-            path: `/downloadable_libraries`,
+
+        let urlPath = `/downloadable_libraries`;
+
+        return {
+            path: urlPath,
             method: 'GET',
             headers: headerParameters,
             query: queryParameters,
-        }, initOverrides);
+        };
+    }
+
+    /**
+     * ダウンロード可能な音声ライブラリの情報を返します。
+     * Downloadable Libraries
+     */
+    async downloadableLibrariesRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<DownloadableLibraryInfo>>> {
+        const requestOptions = await this.downloadableLibrariesRequestOpts();
+        const response = await this.request(requestOptions, initOverrides);
 
         return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(DownloadableLibraryInfoFromJSON));
     }
@@ -1481,20 +2406,31 @@ export class DefaultApi extends runtime.BaseAPI implements DefaultApiInterface {
     }
 
     /**
-     * エンジンマニフェストを取得します。
-     * Engine Manifest
+     * Creates request options for engineManifest without sending the request
      */
-    async engineManifestRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<EngineManifest>> {
+    async engineManifestRequestOpts(): Promise<runtime.RequestOpts> {
         const queryParameters: any = {};
 
         const headerParameters: runtime.HTTPHeaders = {};
 
-        const response = await this.request({
-            path: `/engine_manifest`,
+
+        let urlPath = `/engine_manifest`;
+
+        return {
+            path: urlPath,
             method: 'GET',
             headers: headerParameters,
             query: queryParameters,
-        }, initOverrides);
+        };
+    }
+
+    /**
+     * エンジンマニフェストを取得します。
+     * Engine Manifest
+     */
+    async engineManifestRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<EngineManifest>> {
+        const requestOptions = await this.engineManifestRequestOpts();
+        const response = await this.request(requestOptions, initOverrides);
 
         return new runtime.JSONApiResponse(response, (jsonValue) => EngineManifestFromJSON(jsonValue));
     }
@@ -1509,39 +2445,56 @@ export class DefaultApi extends runtime.BaseAPI implements DefaultApiInterface {
     }
 
     /**
-     * 歌唱音声合成を行います。
-     * Frame Synthesis
+     * Creates request options for frameSynthesis without sending the request
      */
-    async frameSynthesisRaw(requestParameters: FrameSynthesisRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Blob>> {
-        if (requestParameters.speaker === null || requestParameters.speaker === undefined) {
-            throw new runtime.RequiredError('speaker','Required parameter requestParameters.speaker was null or undefined when calling frameSynthesis.');
+    async frameSynthesisRequestOpts(requestParameters: FrameSynthesisRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['speaker'] == null) {
+            throw new runtime.RequiredError(
+                'speaker',
+                'Required parameter "speaker" was null or undefined when calling frameSynthesis().'
+            );
         }
 
-        if (requestParameters.frameAudioQuery === null || requestParameters.frameAudioQuery === undefined) {
-            throw new runtime.RequiredError('frameAudioQuery','Required parameter requestParameters.frameAudioQuery was null or undefined when calling frameSynthesis.');
+        if (requestParameters['frameAudioQuery'] == null) {
+            throw new runtime.RequiredError(
+                'frameAudioQuery',
+                'Required parameter "frameAudioQuery" was null or undefined when calling frameSynthesis().'
+            );
         }
 
         const queryParameters: any = {};
 
-        if (requestParameters.speaker !== undefined) {
-            queryParameters['speaker'] = requestParameters.speaker;
+        if (requestParameters['speaker'] != null) {
+            queryParameters['speaker'] = requestParameters['speaker'];
         }
 
-        if (requestParameters.coreVersion !== undefined) {
-            queryParameters['core_version'] = requestParameters.coreVersion;
+        if (requestParameters['coreVersion'] != null) {
+            queryParameters['core_version'] = requestParameters['coreVersion'];
         }
 
         const headerParameters: runtime.HTTPHeaders = {};
 
         headerParameters['Content-Type'] = 'application/json';
 
-        const response = await this.request({
-            path: `/frame_synthesis`,
+
+        let urlPath = `/frame_synthesis`;
+
+        return {
+            path: urlPath,
             method: 'POST',
             headers: headerParameters,
             query: queryParameters,
-            body: FrameAudioQueryToJSON(requestParameters.frameAudioQuery),
-        }, initOverrides);
+            body: FrameAudioQueryToJSON(requestParameters['frameAudioQuery']),
+        };
+    }
+
+    /**
+     * 歌唱音声合成を行います。
+     * Frame Synthesis
+     */
+    async frameSynthesisRaw(requestParameters: FrameSynthesisRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Blob>> {
+        const requestOptions = await this.frameSynthesisRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
 
         return new runtime.BlobApiResponse(response);
     }
@@ -1556,20 +2509,31 @@ export class DefaultApi extends runtime.BaseAPI implements DefaultApiInterface {
     }
 
     /**
-     * ポータルページを返します。
-     * Get Portal Page
+     * Creates request options for getPortalPage without sending the request
      */
-    async getPortalPageRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<string>> {
+    async getPortalPageRequestOpts(): Promise<runtime.RequestOpts> {
         const queryParameters: any = {};
 
         const headerParameters: runtime.HTTPHeaders = {};
 
-        const response = await this.request({
-            path: `/`,
+
+        let urlPath = `/`;
+
+        return {
+            path: urlPath,
             method: 'GET',
             headers: headerParameters,
             query: queryParameters,
-        }, initOverrides);
+        };
+    }
+
+    /**
+     * ポータルページを返します。
+     * Get Portal Page
+     */
+    async getPortalPageRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<string>> {
+        const requestOptions = await this.getPortalPageRequestOpts();
+        const response = await this.request(requestOptions, initOverrides);
 
         if (this.isJsonMime(response.headers.get('content-type'))) {
             return new runtime.JSONApiResponse<string>(response);
@@ -1588,20 +2552,31 @@ export class DefaultApi extends runtime.BaseAPI implements DefaultApiInterface {
     }
 
     /**
-     * エンジンが保持しているプリセットの設定を返します。
-     * Get Presets
+     * Creates request options for getPresets without sending the request
      */
-    async getPresetsRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<Preset>>> {
+    async getPresetsRequestOpts(): Promise<runtime.RequestOpts> {
         const queryParameters: any = {};
 
         const headerParameters: runtime.HTTPHeaders = {};
 
-        const response = await this.request({
-            path: `/presets`,
+
+        let urlPath = `/presets`;
+
+        return {
+            path: urlPath,
             method: 'GET',
             headers: headerParameters,
             query: queryParameters,
-        }, initOverrides);
+        };
+    }
+
+    /**
+     * エンジンが保持しているプリセットの設定を返します。
+     * Get Presets
+     */
+    async getPresetsRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<Preset>>> {
+        const requestOptions = await this.getPresetsRequestOpts();
+        const response = await this.request(requestOptions, initOverrides);
 
         return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(PresetFromJSON));
     }
@@ -1616,20 +2591,31 @@ export class DefaultApi extends runtime.BaseAPI implements DefaultApiInterface {
     }
 
     /**
-     * ユーザー辞書に登録されている単語の一覧を返します。  単語の表層形(surface)は正規化済みの物を返します。
-     * Get User Dict Words
+     * Creates request options for getUserDictWords without sending the request
      */
-    async getUserDictWordsRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<{ [key: string]: UserDictWord; }>> {
+    async getUserDictWordsRequestOpts(): Promise<runtime.RequestOpts> {
         const queryParameters: any = {};
 
         const headerParameters: runtime.HTTPHeaders = {};
 
-        const response = await this.request({
-            path: `/user_dict`,
+
+        let urlPath = `/user_dict`;
+
+        return {
+            path: urlPath,
             method: 'GET',
             headers: headerParameters,
             query: queryParameters,
-        }, initOverrides);
+        };
+    }
+
+    /**
+     * ユーザー辞書に登録されている単語の一覧を返します。  単語の表層形(surface)は正規化済みの物を返します。
+     * Get User Dict Words
+     */
+    async getUserDictWordsRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<{ [key: string]: UserDictWord; }>> {
+        const requestOptions = await this.getUserDictWordsRequestOpts();
+        const response = await this.request(requestOptions, initOverrides);
 
         return new runtime.JSONApiResponse(response, (jsonValue) => runtime.mapValues(jsonValue, UserDictWordFromJSON));
     }
@@ -1644,35 +2630,52 @@ export class DefaultApi extends runtime.BaseAPI implements DefaultApiInterface {
     }
 
     /**
-     * 他のユーザー辞書をインポートします。
-     * Import User Dict Words
+     * Creates request options for importUserDictWords without sending the request
      */
-    async importUserDictWordsRaw(requestParameters: ImportUserDictWordsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
-        if (requestParameters.override === null || requestParameters.override === undefined) {
-            throw new runtime.RequiredError('override','Required parameter requestParameters.override was null or undefined when calling importUserDictWords.');
+    async importUserDictWordsRequestOpts(requestParameters: ImportUserDictWordsRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['override'] == null) {
+            throw new runtime.RequiredError(
+                'override',
+                'Required parameter "override" was null or undefined when calling importUserDictWords().'
+            );
         }
 
-        if (requestParameters.requestBody === null || requestParameters.requestBody === undefined) {
-            throw new runtime.RequiredError('requestBody','Required parameter requestParameters.requestBody was null or undefined when calling importUserDictWords.');
+        if (requestParameters['requestBody'] == null) {
+            throw new runtime.RequiredError(
+                'requestBody',
+                'Required parameter "requestBody" was null or undefined when calling importUserDictWords().'
+            );
         }
 
         const queryParameters: any = {};
 
-        if (requestParameters.override !== undefined) {
-            queryParameters['override'] = requestParameters.override;
+        if (requestParameters['override'] != null) {
+            queryParameters['override'] = requestParameters['override'];
         }
 
         const headerParameters: runtime.HTTPHeaders = {};
 
         headerParameters['Content-Type'] = 'application/json';
 
-        const response = await this.request({
-            path: `/import_user_dict`,
+
+        let urlPath = `/import_user_dict`;
+
+        return {
+            path: urlPath,
             method: 'POST',
             headers: headerParameters,
             query: queryParameters,
-            body: requestParameters.requestBody,
-        }, initOverrides);
+            body: requestParameters['requestBody'],
+        };
+    }
+
+    /**
+     * 他のユーザー辞書をインポートします。
+     * Import User Dict Words
+     */
+    async importUserDictWordsRaw(requestParameters: ImportUserDictWordsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        const requestOptions = await this.importUserDictWordsRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
 
         return new runtime.VoidApiResponse(response);
     }
@@ -1686,36 +2689,50 @@ export class DefaultApi extends runtime.BaseAPI implements DefaultApiInterface {
     }
 
     /**
-     * 指定されたスタイルを初期化します。  実行しなくても他のAPIは使用できますが、初回実行時に時間がかかることがあります。
-     * Initialize Speaker
+     * Creates request options for initializeSpeaker without sending the request
      */
-    async initializeSpeakerRaw(requestParameters: InitializeSpeakerRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
-        if (requestParameters.speaker === null || requestParameters.speaker === undefined) {
-            throw new runtime.RequiredError('speaker','Required parameter requestParameters.speaker was null or undefined when calling initializeSpeaker.');
+    async initializeSpeakerRequestOpts(requestParameters: InitializeSpeakerRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['speaker'] == null) {
+            throw new runtime.RequiredError(
+                'speaker',
+                'Required parameter "speaker" was null or undefined when calling initializeSpeaker().'
+            );
         }
 
         const queryParameters: any = {};
 
-        if (requestParameters.speaker !== undefined) {
-            queryParameters['speaker'] = requestParameters.speaker;
+        if (requestParameters['speaker'] != null) {
+            queryParameters['speaker'] = requestParameters['speaker'];
         }
 
-        if (requestParameters.skipReinit !== undefined) {
-            queryParameters['skip_reinit'] = requestParameters.skipReinit;
+        if (requestParameters['skipReinit'] != null) {
+            queryParameters['skip_reinit'] = requestParameters['skipReinit'];
         }
 
-        if (requestParameters.coreVersion !== undefined) {
-            queryParameters['core_version'] = requestParameters.coreVersion;
+        if (requestParameters['coreVersion'] != null) {
+            queryParameters['core_version'] = requestParameters['coreVersion'];
         }
 
         const headerParameters: runtime.HTTPHeaders = {};
 
-        const response = await this.request({
-            path: `/initialize_speaker`,
+
+        let urlPath = `/initialize_speaker`;
+
+        return {
+            path: urlPath,
             method: 'POST',
             headers: headerParameters,
             query: queryParameters,
-        }, initOverrides);
+        };
+    }
+
+    /**
+     * 指定されたスタイルを初期化します。  実行しなくても他のAPIは使用できますが、初回実行時に時間がかかることがあります。
+     * Initialize Speaker
+     */
+    async initializeSpeakerRaw(requestParameters: InitializeSpeakerRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        const requestOptions = await this.initializeSpeakerRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
 
         return new runtime.VoidApiResponse(response);
     }
@@ -1729,24 +2746,39 @@ export class DefaultApi extends runtime.BaseAPI implements DefaultApiInterface {
     }
 
     /**
-     * 音声ライブラリをインストールします。  音声ライブラリのZIPファイルをリクエストボディとして送信してください。
-     * Install Library
+     * Creates request options for installLibrary without sending the request
      */
-    async installLibraryRaw(requestParameters: InstallLibraryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
-        if (requestParameters.libraryUuid === null || requestParameters.libraryUuid === undefined) {
-            throw new runtime.RequiredError('libraryUuid','Required parameter requestParameters.libraryUuid was null or undefined when calling installLibrary.');
+    async installLibraryRequestOpts(requestParameters: InstallLibraryRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['libraryUuid'] == null) {
+            throw new runtime.RequiredError(
+                'libraryUuid',
+                'Required parameter "libraryUuid" was null or undefined when calling installLibrary().'
+            );
         }
 
         const queryParameters: any = {};
 
         const headerParameters: runtime.HTTPHeaders = {};
 
-        const response = await this.request({
-            path: `/install_library/{library_uuid}`.replace(`{${"library_uuid"}}`, encodeURIComponent(String(requestParameters.libraryUuid))),
+
+        let urlPath = `/install_library/{library_uuid}`;
+        urlPath = urlPath.replace('{library_uuid}', encodeURIComponent(String(requestParameters['libraryUuid'])));
+
+        return {
+            path: urlPath,
             method: 'POST',
             headers: headerParameters,
             query: queryParameters,
-        }, initOverrides);
+        };
+    }
+
+    /**
+     * 音声ライブラリをインストールします。  音声ライブラリのZIPファイルをリクエストボディとして送信してください。
+     * Install Library
+     */
+    async installLibraryRaw(requestParameters: InstallLibraryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        const requestOptions = await this.installLibraryRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
 
         return new runtime.VoidApiResponse(response);
     }
@@ -1760,20 +2792,31 @@ export class DefaultApi extends runtime.BaseAPI implements DefaultApiInterface {
     }
 
     /**
-     * インストールした音声ライブラリの情報を返します。
-     * Installed Libraries
+     * Creates request options for installedLibraries without sending the request
      */
-    async installedLibrariesRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<{ [key: string]: InstalledLibraryInfo; }>> {
+    async installedLibrariesRequestOpts(): Promise<runtime.RequestOpts> {
         const queryParameters: any = {};
 
         const headerParameters: runtime.HTTPHeaders = {};
 
-        const response = await this.request({
-            path: `/installed_libraries`,
+
+        let urlPath = `/installed_libraries`;
+
+        return {
+            path: urlPath,
             method: 'GET',
             headers: headerParameters,
             query: queryParameters,
-        }, initOverrides);
+        };
+    }
+
+    /**
+     * インストールした音声ライブラリの情報を返します。
+     * Installed Libraries
+     */
+    async installedLibrariesRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<{ [key: string]: InstalledLibraryInfo; }>> {
+        const requestOptions = await this.installedLibrariesRequestOpts();
+        const response = await this.request(requestOptions, initOverrides);
 
         return new runtime.JSONApiResponse(response, (jsonValue) => runtime.mapValues(jsonValue, InstalledLibraryInfoFromJSON));
     }
@@ -1788,32 +2831,46 @@ export class DefaultApi extends runtime.BaseAPI implements DefaultApiInterface {
     }
 
     /**
-     * 指定されたスタイルが初期化されているかどうかを返します。
-     * Is Initialized Speaker
+     * Creates request options for isInitializedSpeaker without sending the request
      */
-    async isInitializedSpeakerRaw(requestParameters: IsInitializedSpeakerRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<boolean>> {
-        if (requestParameters.speaker === null || requestParameters.speaker === undefined) {
-            throw new runtime.RequiredError('speaker','Required parameter requestParameters.speaker was null or undefined when calling isInitializedSpeaker.');
+    async isInitializedSpeakerRequestOpts(requestParameters: IsInitializedSpeakerRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['speaker'] == null) {
+            throw new runtime.RequiredError(
+                'speaker',
+                'Required parameter "speaker" was null or undefined when calling isInitializedSpeaker().'
+            );
         }
 
         const queryParameters: any = {};
 
-        if (requestParameters.speaker !== undefined) {
-            queryParameters['speaker'] = requestParameters.speaker;
+        if (requestParameters['speaker'] != null) {
+            queryParameters['speaker'] = requestParameters['speaker'];
         }
 
-        if (requestParameters.coreVersion !== undefined) {
-            queryParameters['core_version'] = requestParameters.coreVersion;
+        if (requestParameters['coreVersion'] != null) {
+            queryParameters['core_version'] = requestParameters['coreVersion'];
         }
 
         const headerParameters: runtime.HTTPHeaders = {};
 
-        const response = await this.request({
-            path: `/is_initialized_speaker`,
+
+        let urlPath = `/is_initialized_speaker`;
+
+        return {
+            path: urlPath,
             method: 'GET',
             headers: headerParameters,
             query: queryParameters,
-        }, initOverrides);
+        };
+    }
+
+    /**
+     * 指定されたスタイルが初期化されているかどうかを返します。
+     * Is Initialized Speaker
+     */
+    async isInitializedSpeakerRaw(requestParameters: IsInitializedSpeakerRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<boolean>> {
+        const requestOptions = await this.isInitializedSpeakerRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
 
         if (this.isJsonMime(response.headers.get('content-type'))) {
             return new runtime.JSONApiResponse<boolean>(response);
@@ -1832,38 +2889,55 @@ export class DefaultApi extends runtime.BaseAPI implements DefaultApiInterface {
     }
 
     /**
-     * アクセント句から音素の長さと音高を得る
+     * Creates request options for moraData without sending the request
      */
-    async moraDataRaw(requestParameters: MoraDataRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<AccentPhrase>>> {
-        if (requestParameters.speaker === null || requestParameters.speaker === undefined) {
-            throw new runtime.RequiredError('speaker','Required parameter requestParameters.speaker was null or undefined when calling moraData.');
+    async moraDataRequestOpts(requestParameters: MoraDataRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['speaker'] == null) {
+            throw new runtime.RequiredError(
+                'speaker',
+                'Required parameter "speaker" was null or undefined when calling moraData().'
+            );
         }
 
-        if (requestParameters.accentPhrase === null || requestParameters.accentPhrase === undefined) {
-            throw new runtime.RequiredError('accentPhrase','Required parameter requestParameters.accentPhrase was null or undefined when calling moraData.');
+        if (requestParameters['accentPhrase'] == null) {
+            throw new runtime.RequiredError(
+                'accentPhrase',
+                'Required parameter "accentPhrase" was null or undefined when calling moraData().'
+            );
         }
 
         const queryParameters: any = {};
 
-        if (requestParameters.speaker !== undefined) {
-            queryParameters['speaker'] = requestParameters.speaker;
+        if (requestParameters['speaker'] != null) {
+            queryParameters['speaker'] = requestParameters['speaker'];
         }
 
-        if (requestParameters.coreVersion !== undefined) {
-            queryParameters['core_version'] = requestParameters.coreVersion;
+        if (requestParameters['coreVersion'] != null) {
+            queryParameters['core_version'] = requestParameters['coreVersion'];
         }
 
         const headerParameters: runtime.HTTPHeaders = {};
 
         headerParameters['Content-Type'] = 'application/json';
 
-        const response = await this.request({
-            path: `/mora_data`,
+
+        let urlPath = `/mora_data`;
+
+        return {
+            path: urlPath,
             method: 'POST',
             headers: headerParameters,
             query: queryParameters,
-            body: requestParameters.accentPhrase.map(AccentPhraseToJSON),
-        }, initOverrides);
+            body: requestParameters['accentPhrase']!.map(AccentPhraseToJSON),
+        };
+    }
+
+    /**
+     * アクセント句から音素の長さと音高を得る
+     */
+    async moraDataRaw(requestParameters: MoraDataRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<AccentPhrase>>> {
+        const requestOptions = await this.moraDataRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
 
         return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(AccentPhraseFromJSON));
     }
@@ -1877,38 +2951,55 @@ export class DefaultApi extends runtime.BaseAPI implements DefaultApiInterface {
     }
 
     /**
-     * アクセント句から音素の長さを得る
+     * Creates request options for moraLength without sending the request
      */
-    async moraLengthRaw(requestParameters: MoraLengthRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<AccentPhrase>>> {
-        if (requestParameters.speaker === null || requestParameters.speaker === undefined) {
-            throw new runtime.RequiredError('speaker','Required parameter requestParameters.speaker was null or undefined when calling moraLength.');
+    async moraLengthRequestOpts(requestParameters: MoraLengthRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['speaker'] == null) {
+            throw new runtime.RequiredError(
+                'speaker',
+                'Required parameter "speaker" was null or undefined when calling moraLength().'
+            );
         }
 
-        if (requestParameters.accentPhrase === null || requestParameters.accentPhrase === undefined) {
-            throw new runtime.RequiredError('accentPhrase','Required parameter requestParameters.accentPhrase was null or undefined when calling moraLength.');
+        if (requestParameters['accentPhrase'] == null) {
+            throw new runtime.RequiredError(
+                'accentPhrase',
+                'Required parameter "accentPhrase" was null or undefined when calling moraLength().'
+            );
         }
 
         const queryParameters: any = {};
 
-        if (requestParameters.speaker !== undefined) {
-            queryParameters['speaker'] = requestParameters.speaker;
+        if (requestParameters['speaker'] != null) {
+            queryParameters['speaker'] = requestParameters['speaker'];
         }
 
-        if (requestParameters.coreVersion !== undefined) {
-            queryParameters['core_version'] = requestParameters.coreVersion;
+        if (requestParameters['coreVersion'] != null) {
+            queryParameters['core_version'] = requestParameters['coreVersion'];
         }
 
         const headerParameters: runtime.HTTPHeaders = {};
 
         headerParameters['Content-Type'] = 'application/json';
 
-        const response = await this.request({
-            path: `/mora_length`,
+
+        let urlPath = `/mora_length`;
+
+        return {
+            path: urlPath,
             method: 'POST',
             headers: headerParameters,
             query: queryParameters,
-            body: requestParameters.accentPhrase.map(AccentPhraseToJSON),
-        }, initOverrides);
+            body: requestParameters['accentPhrase']!.map(AccentPhraseToJSON),
+        };
+    }
+
+    /**
+     * アクセント句から音素の長さを得る
+     */
+    async moraLengthRaw(requestParameters: MoraLengthRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<AccentPhrase>>> {
+        const requestOptions = await this.moraLengthRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
 
         return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(AccentPhraseFromJSON));
     }
@@ -1922,38 +3013,55 @@ export class DefaultApi extends runtime.BaseAPI implements DefaultApiInterface {
     }
 
     /**
-     * アクセント句から音高を得る
+     * Creates request options for moraPitch without sending the request
      */
-    async moraPitchRaw(requestParameters: MoraPitchRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<AccentPhrase>>> {
-        if (requestParameters.speaker === null || requestParameters.speaker === undefined) {
-            throw new runtime.RequiredError('speaker','Required parameter requestParameters.speaker was null or undefined when calling moraPitch.');
+    async moraPitchRequestOpts(requestParameters: MoraPitchRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['speaker'] == null) {
+            throw new runtime.RequiredError(
+                'speaker',
+                'Required parameter "speaker" was null or undefined when calling moraPitch().'
+            );
         }
 
-        if (requestParameters.accentPhrase === null || requestParameters.accentPhrase === undefined) {
-            throw new runtime.RequiredError('accentPhrase','Required parameter requestParameters.accentPhrase was null or undefined when calling moraPitch.');
+        if (requestParameters['accentPhrase'] == null) {
+            throw new runtime.RequiredError(
+                'accentPhrase',
+                'Required parameter "accentPhrase" was null or undefined when calling moraPitch().'
+            );
         }
 
         const queryParameters: any = {};
 
-        if (requestParameters.speaker !== undefined) {
-            queryParameters['speaker'] = requestParameters.speaker;
+        if (requestParameters['speaker'] != null) {
+            queryParameters['speaker'] = requestParameters['speaker'];
         }
 
-        if (requestParameters.coreVersion !== undefined) {
-            queryParameters['core_version'] = requestParameters.coreVersion;
+        if (requestParameters['coreVersion'] != null) {
+            queryParameters['core_version'] = requestParameters['coreVersion'];
         }
 
         const headerParameters: runtime.HTTPHeaders = {};
 
         headerParameters['Content-Type'] = 'application/json';
 
-        const response = await this.request({
-            path: `/mora_pitch`,
+
+        let urlPath = `/mora_pitch`;
+
+        return {
+            path: urlPath,
             method: 'POST',
             headers: headerParameters,
             query: queryParameters,
-            body: requestParameters.accentPhrase.map(AccentPhraseToJSON),
-        }, initOverrides);
+            body: requestParameters['accentPhrase']!.map(AccentPhraseToJSON),
+        };
+    }
+
+    /**
+     * アクセント句から音高を得る
+     */
+    async moraPitchRaw(requestParameters: MoraPitchRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<AccentPhrase>>> {
+        const requestOptions = await this.moraPitchRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
 
         return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(AccentPhraseFromJSON));
     }
@@ -1967,31 +3075,45 @@ export class DefaultApi extends runtime.BaseAPI implements DefaultApiInterface {
     }
 
     /**
-     * 指定されたベーススタイルに対してエンジン内の各キャラクターがモーフィング機能を利用可能か返します。  モーフィングの許可/禁止は`/speakers`の`speaker.supported_features.synthesis_morphing`に記載されています。 プロパティが存在しない場合は、モーフィングが許可されているとみなします。 返り値のスタイルIDはstring型なので注意。
-     * 指定したスタイルに対してエンジン内のキャラクターがモーフィングが可能か判定する
+     * Creates request options for morphableTargets without sending the request
      */
-    async morphableTargetsRaw(requestParameters: MorphableTargetsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<{ [key: string]: MorphableTargetInfo; }>>> {
-        if (requestParameters.requestBody === null || requestParameters.requestBody === undefined) {
-            throw new runtime.RequiredError('requestBody','Required parameter requestParameters.requestBody was null or undefined when calling morphableTargets.');
+    async morphableTargetsRequestOpts(requestParameters: MorphableTargetsRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['requestBody'] == null) {
+            throw new runtime.RequiredError(
+                'requestBody',
+                'Required parameter "requestBody" was null or undefined when calling morphableTargets().'
+            );
         }
 
         const queryParameters: any = {};
 
-        if (requestParameters.coreVersion !== undefined) {
-            queryParameters['core_version'] = requestParameters.coreVersion;
+        if (requestParameters['coreVersion'] != null) {
+            queryParameters['core_version'] = requestParameters['coreVersion'];
         }
 
         const headerParameters: runtime.HTTPHeaders = {};
 
         headerParameters['Content-Type'] = 'application/json';
 
-        const response = await this.request({
-            path: `/morphable_targets`,
+
+        let urlPath = `/morphable_targets`;
+
+        return {
+            path: urlPath,
             method: 'POST',
             headers: headerParameters,
             query: queryParameters,
-            body: requestParameters.requestBody,
-        }, initOverrides);
+            body: requestParameters['requestBody'],
+        };
+    }
+
+    /**
+     * 指定されたベーススタイルに対してエンジン内の各キャラクターがモーフィング機能を利用可能か返します。  モーフィングの許可/禁止は`/speakers`の`speaker.supported_features.synthesis_morphing`に記載されています。 プロパティが存在しない場合は、モーフィングが許可されているとみなします。 返り値のスタイルIDはstring型なので注意。
+     * 指定したスタイルに対してエンジン内のキャラクターがモーフィングが可能か判定する
+     */
+    async morphableTargetsRaw(requestParameters: MorphableTargetsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<{ [key: string]: MorphableTargetInfo; }>>> {
+        const requestOptions = await this.morphableTargetsRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
 
         return new runtime.JSONApiResponse<any>(response);
     }
@@ -2006,42 +3128,59 @@ export class DefaultApi extends runtime.BaseAPI implements DefaultApiInterface {
     }
 
     /**
-     * 複数まとめて音声合成する
+     * Creates request options for multiSynthesis without sending the request
      */
-    async multiSynthesisRaw(requestParameters: MultiSynthesisRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Blob>> {
-        if (requestParameters.speaker === null || requestParameters.speaker === undefined) {
-            throw new runtime.RequiredError('speaker','Required parameter requestParameters.speaker was null or undefined when calling multiSynthesis.');
+    async multiSynthesisRequestOpts(requestParameters: MultiSynthesisRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['speaker'] == null) {
+            throw new runtime.RequiredError(
+                'speaker',
+                'Required parameter "speaker" was null or undefined when calling multiSynthesis().'
+            );
         }
 
-        if (requestParameters.audioQuery === null || requestParameters.audioQuery === undefined) {
-            throw new runtime.RequiredError('audioQuery','Required parameter requestParameters.audioQuery was null or undefined when calling multiSynthesis.');
+        if (requestParameters['audioQuery'] == null) {
+            throw new runtime.RequiredError(
+                'audioQuery',
+                'Required parameter "audioQuery" was null or undefined when calling multiSynthesis().'
+            );
         }
 
         const queryParameters: any = {};
 
-        if (requestParameters.speaker !== undefined) {
-            queryParameters['speaker'] = requestParameters.speaker;
+        if (requestParameters['speaker'] != null) {
+            queryParameters['speaker'] = requestParameters['speaker'];
         }
 
-        if (requestParameters.enableInterrogativeUpspeak !== undefined) {
-            queryParameters['enable_interrogative_upspeak'] = requestParameters.enableInterrogativeUpspeak;
+        if (requestParameters['enableInterrogativeUpspeak'] != null) {
+            queryParameters['enable_interrogative_upspeak'] = requestParameters['enableInterrogativeUpspeak'];
         }
 
-        if (requestParameters.coreVersion !== undefined) {
-            queryParameters['core_version'] = requestParameters.coreVersion;
+        if (requestParameters['coreVersion'] != null) {
+            queryParameters['core_version'] = requestParameters['coreVersion'];
         }
 
         const headerParameters: runtime.HTTPHeaders = {};
 
         headerParameters['Content-Type'] = 'application/json';
 
-        const response = await this.request({
-            path: `/multi_synthesis`,
+
+        let urlPath = `/multi_synthesis`;
+
+        return {
+            path: urlPath,
             method: 'POST',
             headers: headerParameters,
             query: queryParameters,
-            body: requestParameters.audioQuery.map(AudioQueryToJSON),
-        }, initOverrides);
+            body: requestParameters['audioQuery']!.map(AudioQueryToJSON),
+        };
+    }
+
+    /**
+     * 複数まとめて音声合成する
+     */
+    async multiSynthesisRaw(requestParameters: MultiSynthesisRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Blob>> {
+        const requestOptions = await this.multiSynthesisRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
 
         return new runtime.BlobApiResponse(response);
     }
@@ -2055,56 +3194,80 @@ export class DefaultApi extends runtime.BaseAPI implements DefaultApiInterface {
     }
 
     /**
-     * ユーザー辞書に登録されている言葉を更新します。
-     * Rewrite User Dict Word
+     * Creates request options for rewriteUserDictWord without sending the request
      */
-    async rewriteUserDictWordRaw(requestParameters: RewriteUserDictWordRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
-        if (requestParameters.wordUuid === null || requestParameters.wordUuid === undefined) {
-            throw new runtime.RequiredError('wordUuid','Required parameter requestParameters.wordUuid was null or undefined when calling rewriteUserDictWord.');
+    async rewriteUserDictWordRequestOpts(requestParameters: RewriteUserDictWordRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['wordUuid'] == null) {
+            throw new runtime.RequiredError(
+                'wordUuid',
+                'Required parameter "wordUuid" was null or undefined when calling rewriteUserDictWord().'
+            );
         }
 
-        if (requestParameters.surface === null || requestParameters.surface === undefined) {
-            throw new runtime.RequiredError('surface','Required parameter requestParameters.surface was null or undefined when calling rewriteUserDictWord.');
+        if (requestParameters['surface'] == null) {
+            throw new runtime.RequiredError(
+                'surface',
+                'Required parameter "surface" was null or undefined when calling rewriteUserDictWord().'
+            );
         }
 
-        if (requestParameters.pronunciation === null || requestParameters.pronunciation === undefined) {
-            throw new runtime.RequiredError('pronunciation','Required parameter requestParameters.pronunciation was null or undefined when calling rewriteUserDictWord.');
+        if (requestParameters['pronunciation'] == null) {
+            throw new runtime.RequiredError(
+                'pronunciation',
+                'Required parameter "pronunciation" was null or undefined when calling rewriteUserDictWord().'
+            );
         }
 
-        if (requestParameters.accentType === null || requestParameters.accentType === undefined) {
-            throw new runtime.RequiredError('accentType','Required parameter requestParameters.accentType was null or undefined when calling rewriteUserDictWord.');
+        if (requestParameters['accentType'] == null) {
+            throw new runtime.RequiredError(
+                'accentType',
+                'Required parameter "accentType" was null or undefined when calling rewriteUserDictWord().'
+            );
         }
 
         const queryParameters: any = {};
 
-        if (requestParameters.surface !== undefined) {
-            queryParameters['surface'] = requestParameters.surface;
+        if (requestParameters['surface'] != null) {
+            queryParameters['surface'] = requestParameters['surface'];
         }
 
-        if (requestParameters.pronunciation !== undefined) {
-            queryParameters['pronunciation'] = requestParameters.pronunciation;
+        if (requestParameters['pronunciation'] != null) {
+            queryParameters['pronunciation'] = requestParameters['pronunciation'];
         }
 
-        if (requestParameters.accentType !== undefined) {
-            queryParameters['accent_type'] = requestParameters.accentType;
+        if (requestParameters['accentType'] != null) {
+            queryParameters['accent_type'] = requestParameters['accentType'];
         }
 
-        if (requestParameters.wordType !== undefined) {
-            queryParameters['word_type'] = requestParameters.wordType;
+        if (requestParameters['wordType'] != null) {
+            queryParameters['word_type'] = requestParameters['wordType'];
         }
 
-        if (requestParameters.priority !== undefined) {
-            queryParameters['priority'] = requestParameters.priority;
+        if (requestParameters['priority'] != null) {
+            queryParameters['priority'] = requestParameters['priority'];
         }
 
         const headerParameters: runtime.HTTPHeaders = {};
 
-        const response = await this.request({
-            path: `/user_dict_word/{word_uuid}`.replace(`{${"word_uuid"}}`, encodeURIComponent(String(requestParameters.wordUuid))),
+
+        let urlPath = `/user_dict_word/{word_uuid}`;
+        urlPath = urlPath.replace('{word_uuid}', encodeURIComponent(String(requestParameters['wordUuid'])));
+
+        return {
+            path: urlPath,
             method: 'PUT',
             headers: headerParameters,
             query: queryParameters,
-        }, initOverrides);
+        };
+    }
+
+    /**
+     * ユーザー辞書に登録されている言葉を更新します。
+     * Rewrite User Dict Word
+     */
+    async rewriteUserDictWordRaw(requestParameters: RewriteUserDictWordRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        const requestOptions = await this.rewriteUserDictWordRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
 
         return new runtime.VoidApiResponse(response);
     }
@@ -2118,20 +3281,31 @@ export class DefaultApi extends runtime.BaseAPI implements DefaultApiInterface {
     }
 
     /**
-     * 設定ページを返します。
-     * Setting Get
+     * Creates request options for settingGet without sending the request
      */
-    async settingGetRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+    async settingGetRequestOpts(): Promise<runtime.RequestOpts> {
         const queryParameters: any = {};
 
         const headerParameters: runtime.HTTPHeaders = {};
 
-        const response = await this.request({
-            path: `/setting`,
+
+        let urlPath = `/setting`;
+
+        return {
+            path: urlPath,
             method: 'GET',
             headers: headerParameters,
             query: queryParameters,
-        }, initOverrides);
+        };
+    }
+
+    /**
+     * 設定ページを返します。
+     * Setting Get
+     */
+    async settingGetRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        const requestOptions = await this.settingGetRequestOpts();
+        const response = await this.request(requestOptions, initOverrides);
 
         return new runtime.VoidApiResponse(response);
     }
@@ -2145,12 +3319,14 @@ export class DefaultApi extends runtime.BaseAPI implements DefaultApiInterface {
     }
 
     /**
-     * 設定を更新します。
-     * Setting Post
+     * Creates request options for settingPost without sending the request
      */
-    async settingPostRaw(requestParameters: SettingPostRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
-        if (requestParameters.corsPolicyMode === null || requestParameters.corsPolicyMode === undefined) {
-            throw new runtime.RequiredError('corsPolicyMode','Required parameter requestParameters.corsPolicyMode was null or undefined when calling settingPost.');
+    async settingPostRequestOpts(requestParameters: SettingPostRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['corsPolicyMode'] == null) {
+            throw new runtime.RequiredError(
+                'corsPolicyMode',
+                'Required parameter "corsPolicyMode" was null or undefined when calling settingPost().'
+            );
         }
 
         const queryParameters: any = {};
@@ -2171,21 +3347,33 @@ export class DefaultApi extends runtime.BaseAPI implements DefaultApiInterface {
             formParams = new URLSearchParams();
         }
 
-        if (requestParameters.corsPolicyMode !== undefined) {
-            formParams.append('cors_policy_mode', new Blob([JSON.stringify(CorsPolicyModeToJSON(requestParameters.corsPolicyMode))], { type: "application/json", }));
-                    }
-
-        if (requestParameters.allowOrigin !== undefined) {
-            formParams.append('allow_origin', requestParameters.allowOrigin as any);
+        if (requestParameters['corsPolicyMode'] != null) {
+            formParams.append('cors_policy_mode', requestParameters['corsPolicyMode'] as any);
         }
 
-        const response = await this.request({
-            path: `/setting`,
+        if (requestParameters['allowOrigin'] != null) {
+            formParams.append('allow_origin', requestParameters['allowOrigin'] as any);
+        }
+
+
+        let urlPath = `/setting`;
+
+        return {
+            path: urlPath,
             method: 'POST',
             headers: headerParameters,
             query: queryParameters,
             body: formParams,
-        }, initOverrides);
+        };
+    }
+
+    /**
+     * 設定を更新します。
+     * Setting Post
+     */
+    async settingPostRaw(requestParameters: SettingPostRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        const requestOptions = await this.settingPostRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
 
         return new runtime.VoidApiResponse(response);
     }
@@ -2199,39 +3387,56 @@ export class DefaultApi extends runtime.BaseAPI implements DefaultApiInterface {
     }
 
     /**
-     * 歌唱音声合成用のクエリの初期値を得ます。ここで得られたクエリはそのまま歌唱音声合成に利用できます。各値の意味は`Schemas`を参照してください。
-     * 歌唱音声合成用のクエリを作成する
+     * Creates request options for singFrameAudioQuery without sending the request
      */
-    async singFrameAudioQueryRaw(requestParameters: SingFrameAudioQueryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<FrameAudioQuery>> {
-        if (requestParameters.speaker === null || requestParameters.speaker === undefined) {
-            throw new runtime.RequiredError('speaker','Required parameter requestParameters.speaker was null or undefined when calling singFrameAudioQuery.');
+    async singFrameAudioQueryRequestOpts(requestParameters: SingFrameAudioQueryRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['speaker'] == null) {
+            throw new runtime.RequiredError(
+                'speaker',
+                'Required parameter "speaker" was null or undefined when calling singFrameAudioQuery().'
+            );
         }
 
-        if (requestParameters.score === null || requestParameters.score === undefined) {
-            throw new runtime.RequiredError('score','Required parameter requestParameters.score was null or undefined when calling singFrameAudioQuery.');
+        if (requestParameters['score'] == null) {
+            throw new runtime.RequiredError(
+                'score',
+                'Required parameter "score" was null or undefined when calling singFrameAudioQuery().'
+            );
         }
 
         const queryParameters: any = {};
 
-        if (requestParameters.speaker !== undefined) {
-            queryParameters['speaker'] = requestParameters.speaker;
+        if (requestParameters['speaker'] != null) {
+            queryParameters['speaker'] = requestParameters['speaker'];
         }
 
-        if (requestParameters.coreVersion !== undefined) {
-            queryParameters['core_version'] = requestParameters.coreVersion;
+        if (requestParameters['coreVersion'] != null) {
+            queryParameters['core_version'] = requestParameters['coreVersion'];
         }
 
         const headerParameters: runtime.HTTPHeaders = {};
 
         headerParameters['Content-Type'] = 'application/json';
 
-        const response = await this.request({
-            path: `/sing_frame_audio_query`,
+
+        let urlPath = `/sing_frame_audio_query`;
+
+        return {
+            path: urlPath,
             method: 'POST',
             headers: headerParameters,
             query: queryParameters,
-            body: ScoreToJSON(requestParameters.score),
-        }, initOverrides);
+            body: ScoreToJSON(requestParameters['score']),
+        };
+    }
+
+    /**
+     * 歌唱音声合成用のクエリの初期値を得ます。ここで得られたクエリはそのまま歌唱音声合成に利用できます。各値の意味は`Schemas`を参照してください。
+     * 歌唱音声合成用のクエリを作成する
+     */
+    async singFrameAudioQueryRaw(requestParameters: SingFrameAudioQueryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<FrameAudioQuery>> {
+        const requestOptions = await this.singFrameAudioQueryRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
 
         return new runtime.JSONApiResponse(response, (jsonValue) => FrameAudioQueryFromJSON(jsonValue));
     }
@@ -2246,38 +3451,55 @@ export class DefaultApi extends runtime.BaseAPI implements DefaultApiInterface {
     }
 
     /**
-     * 楽譜・歌唱音声合成用のクエリからフレームごとの基本周波数を得る
+     * Creates request options for singFrameF0 without sending the request
      */
-    async singFrameF0Raw(requestParameters: SingFrameF0Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<number>>> {
-        if (requestParameters.speaker === null || requestParameters.speaker === undefined) {
-            throw new runtime.RequiredError('speaker','Required parameter requestParameters.speaker was null or undefined when calling singFrameF0.');
+    async singFrameF0RequestOpts(requestParameters: SingFrameF0Request): Promise<runtime.RequestOpts> {
+        if (requestParameters['speaker'] == null) {
+            throw new runtime.RequiredError(
+                'speaker',
+                'Required parameter "speaker" was null or undefined when calling singFrameF0().'
+            );
         }
 
-        if (requestParameters.bodySingFrameF0SingFrameF0Post === null || requestParameters.bodySingFrameF0SingFrameF0Post === undefined) {
-            throw new runtime.RequiredError('bodySingFrameF0SingFrameF0Post','Required parameter requestParameters.bodySingFrameF0SingFrameF0Post was null or undefined when calling singFrameF0.');
+        if (requestParameters['bodySingFrameF0'] == null) {
+            throw new runtime.RequiredError(
+                'bodySingFrameF0',
+                'Required parameter "bodySingFrameF0" was null or undefined when calling singFrameF0().'
+            );
         }
 
         const queryParameters: any = {};
 
-        if (requestParameters.speaker !== undefined) {
-            queryParameters['speaker'] = requestParameters.speaker;
+        if (requestParameters['speaker'] != null) {
+            queryParameters['speaker'] = requestParameters['speaker'];
         }
 
-        if (requestParameters.coreVersion !== undefined) {
-            queryParameters['core_version'] = requestParameters.coreVersion;
+        if (requestParameters['coreVersion'] != null) {
+            queryParameters['core_version'] = requestParameters['coreVersion'];
         }
 
         const headerParameters: runtime.HTTPHeaders = {};
 
         headerParameters['Content-Type'] = 'application/json';
 
-        const response = await this.request({
-            path: `/sing_frame_f0`,
+
+        let urlPath = `/sing_frame_f0`;
+
+        return {
+            path: urlPath,
             method: 'POST',
             headers: headerParameters,
             query: queryParameters,
-            body: BodySingFrameF0SingFrameF0PostToJSON(requestParameters.bodySingFrameF0SingFrameF0Post),
-        }, initOverrides);
+            body: BodySingFrameF0ToJSON(requestParameters['bodySingFrameF0']),
+        };
+    }
+
+    /**
+     * 楽譜・歌唱音声合成用のクエリからフレームごとの基本周波数を得る
+     */
+    async singFrameF0Raw(requestParameters: SingFrameF0Request, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<number>>> {
+        const requestOptions = await this.singFrameF0RequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
 
         return new runtime.JSONApiResponse<any>(response);
     }
@@ -2291,38 +3513,55 @@ export class DefaultApi extends runtime.BaseAPI implements DefaultApiInterface {
     }
 
     /**
-     * 楽譜・歌唱音声合成用のクエリからフレームごとの音量を得る
+     * Creates request options for singFrameVolume without sending the request
      */
-    async singFrameVolumeRaw(requestParameters: SingFrameVolumeRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<number>>> {
-        if (requestParameters.speaker === null || requestParameters.speaker === undefined) {
-            throw new runtime.RequiredError('speaker','Required parameter requestParameters.speaker was null or undefined when calling singFrameVolume.');
+    async singFrameVolumeRequestOpts(requestParameters: SingFrameVolumeRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['speaker'] == null) {
+            throw new runtime.RequiredError(
+                'speaker',
+                'Required parameter "speaker" was null or undefined when calling singFrameVolume().'
+            );
         }
 
-        if (requestParameters.bodySingFrameVolumeSingFrameVolumePost === null || requestParameters.bodySingFrameVolumeSingFrameVolumePost === undefined) {
-            throw new runtime.RequiredError('bodySingFrameVolumeSingFrameVolumePost','Required parameter requestParameters.bodySingFrameVolumeSingFrameVolumePost was null or undefined when calling singFrameVolume.');
+        if (requestParameters['bodySingFrameVolume'] == null) {
+            throw new runtime.RequiredError(
+                'bodySingFrameVolume',
+                'Required parameter "bodySingFrameVolume" was null or undefined when calling singFrameVolume().'
+            );
         }
 
         const queryParameters: any = {};
 
-        if (requestParameters.speaker !== undefined) {
-            queryParameters['speaker'] = requestParameters.speaker;
+        if (requestParameters['speaker'] != null) {
+            queryParameters['speaker'] = requestParameters['speaker'];
         }
 
-        if (requestParameters.coreVersion !== undefined) {
-            queryParameters['core_version'] = requestParameters.coreVersion;
+        if (requestParameters['coreVersion'] != null) {
+            queryParameters['core_version'] = requestParameters['coreVersion'];
         }
 
         const headerParameters: runtime.HTTPHeaders = {};
 
         headerParameters['Content-Type'] = 'application/json';
 
-        const response = await this.request({
-            path: `/sing_frame_volume`,
+
+        let urlPath = `/sing_frame_volume`;
+
+        return {
+            path: urlPath,
             method: 'POST',
             headers: headerParameters,
             query: queryParameters,
-            body: BodySingFrameVolumeSingFrameVolumePostToJSON(requestParameters.bodySingFrameVolumeSingFrameVolumePost),
-        }, initOverrides);
+            body: BodySingFrameVolumeToJSON(requestParameters['bodySingFrameVolume']),
+        };
+    }
+
+    /**
+     * 楽譜・歌唱音声合成用のクエリからフレームごとの音量を得る
+     */
+    async singFrameVolumeRaw(requestParameters: SingFrameVolumeRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<number>>> {
+        const requestOptions = await this.singFrameVolumeRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
 
         return new runtime.JSONApiResponse<any>(response);
     }
@@ -2336,36 +3575,50 @@ export class DefaultApi extends runtime.BaseAPI implements DefaultApiInterface {
     }
 
     /**
-     * UUID で指定された歌えるキャラクターの情報を返します。  画像や音声はresource_formatで指定した形式で返されます。
-     * Singer Info
+     * Creates request options for singerInfo without sending the request
      */
-    async singerInfoRaw(requestParameters: SingerInfoRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<SpeakerInfo>> {
-        if (requestParameters.speakerUuid === null || requestParameters.speakerUuid === undefined) {
-            throw new runtime.RequiredError('speakerUuid','Required parameter requestParameters.speakerUuid was null or undefined when calling singerInfo.');
+    async singerInfoRequestOpts(requestParameters: SingerInfoRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['speakerUuid'] == null) {
+            throw new runtime.RequiredError(
+                'speakerUuid',
+                'Required parameter "speakerUuid" was null or undefined when calling singerInfo().'
+            );
         }
 
         const queryParameters: any = {};
 
-        if (requestParameters.speakerUuid !== undefined) {
-            queryParameters['speaker_uuid'] = requestParameters.speakerUuid;
+        if (requestParameters['speakerUuid'] != null) {
+            queryParameters['speaker_uuid'] = requestParameters['speakerUuid'];
         }
 
-        if (requestParameters.resourceFormat !== undefined) {
-            queryParameters['resource_format'] = requestParameters.resourceFormat;
+        if (requestParameters['resourceFormat'] != null) {
+            queryParameters['resource_format'] = requestParameters['resourceFormat'];
         }
 
-        if (requestParameters.coreVersion !== undefined) {
-            queryParameters['core_version'] = requestParameters.coreVersion;
+        if (requestParameters['coreVersion'] != null) {
+            queryParameters['core_version'] = requestParameters['coreVersion'];
         }
 
         const headerParameters: runtime.HTTPHeaders = {};
 
-        const response = await this.request({
-            path: `/singer_info`,
+
+        let urlPath = `/singer_info`;
+
+        return {
+            path: urlPath,
             method: 'GET',
             headers: headerParameters,
             query: queryParameters,
-        }, initOverrides);
+        };
+    }
+
+    /**
+     * UUID で指定された歌えるキャラクターの情報を返します。  画像や音声はresource_formatで指定した形式で返されます。
+     * Singer Info
+     */
+    async singerInfoRaw(requestParameters: SingerInfoRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<SpeakerInfo>> {
+        const requestOptions = await this.singerInfoRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
 
         return new runtime.JSONApiResponse(response, (jsonValue) => SpeakerInfoFromJSON(jsonValue));
     }
@@ -2380,24 +3633,35 @@ export class DefaultApi extends runtime.BaseAPI implements DefaultApiInterface {
     }
 
     /**
-     * 歌えるキャラクターの情報の一覧を返します。
-     * Singers
+     * Creates request options for singers without sending the request
      */
-    async singersRaw(requestParameters: SingersRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<Speaker>>> {
+    async singersRequestOpts(requestParameters: SingersRequest): Promise<runtime.RequestOpts> {
         const queryParameters: any = {};
 
-        if (requestParameters.coreVersion !== undefined) {
-            queryParameters['core_version'] = requestParameters.coreVersion;
+        if (requestParameters['coreVersion'] != null) {
+            queryParameters['core_version'] = requestParameters['coreVersion'];
         }
 
         const headerParameters: runtime.HTTPHeaders = {};
 
-        const response = await this.request({
-            path: `/singers`,
+
+        let urlPath = `/singers`;
+
+        return {
+            path: urlPath,
             method: 'GET',
             headers: headerParameters,
             query: queryParameters,
-        }, initOverrides);
+        };
+    }
+
+    /**
+     * 歌えるキャラクターの情報の一覧を返します。
+     * Singers
+     */
+    async singersRaw(requestParameters: SingersRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<Speaker>>> {
+        const requestOptions = await this.singersRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
 
         return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(SpeakerFromJSON));
     }
@@ -2412,36 +3676,50 @@ export class DefaultApi extends runtime.BaseAPI implements DefaultApiInterface {
     }
 
     /**
-     * UUID で指定された喋れるキャラクターの情報を返します。  画像や音声はresource_formatで指定した形式で返されます。
-     * Speaker Info
+     * Creates request options for speakerInfo without sending the request
      */
-    async speakerInfoRaw(requestParameters: SpeakerInfoRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<SpeakerInfo>> {
-        if (requestParameters.speakerUuid === null || requestParameters.speakerUuid === undefined) {
-            throw new runtime.RequiredError('speakerUuid','Required parameter requestParameters.speakerUuid was null or undefined when calling speakerInfo.');
+    async speakerInfoRequestOpts(requestParameters: SpeakerInfoRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['speakerUuid'] == null) {
+            throw new runtime.RequiredError(
+                'speakerUuid',
+                'Required parameter "speakerUuid" was null or undefined when calling speakerInfo().'
+            );
         }
 
         const queryParameters: any = {};
 
-        if (requestParameters.speakerUuid !== undefined) {
-            queryParameters['speaker_uuid'] = requestParameters.speakerUuid;
+        if (requestParameters['speakerUuid'] != null) {
+            queryParameters['speaker_uuid'] = requestParameters['speakerUuid'];
         }
 
-        if (requestParameters.resourceFormat !== undefined) {
-            queryParameters['resource_format'] = requestParameters.resourceFormat;
+        if (requestParameters['resourceFormat'] != null) {
+            queryParameters['resource_format'] = requestParameters['resourceFormat'];
         }
 
-        if (requestParameters.coreVersion !== undefined) {
-            queryParameters['core_version'] = requestParameters.coreVersion;
+        if (requestParameters['coreVersion'] != null) {
+            queryParameters['core_version'] = requestParameters['coreVersion'];
         }
 
         const headerParameters: runtime.HTTPHeaders = {};
 
-        const response = await this.request({
-            path: `/speaker_info`,
+
+        let urlPath = `/speaker_info`;
+
+        return {
+            path: urlPath,
             method: 'GET',
             headers: headerParameters,
             query: queryParameters,
-        }, initOverrides);
+        };
+    }
+
+    /**
+     * UUID で指定された喋れるキャラクターの情報を返します。  画像や音声はresource_formatで指定した形式で返されます。
+     * Speaker Info
+     */
+    async speakerInfoRaw(requestParameters: SpeakerInfoRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<SpeakerInfo>> {
+        const requestOptions = await this.speakerInfoRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
 
         return new runtime.JSONApiResponse(response, (jsonValue) => SpeakerInfoFromJSON(jsonValue));
     }
@@ -2456,24 +3734,35 @@ export class DefaultApi extends runtime.BaseAPI implements DefaultApiInterface {
     }
 
     /**
-     * 喋れるキャラクターの情報の一覧を返します。
-     * Speakers
+     * Creates request options for speakers without sending the request
      */
-    async speakersRaw(requestParameters: SpeakersRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<Speaker>>> {
+    async speakersRequestOpts(requestParameters: SpeakersRequest): Promise<runtime.RequestOpts> {
         const queryParameters: any = {};
 
-        if (requestParameters.coreVersion !== undefined) {
-            queryParameters['core_version'] = requestParameters.coreVersion;
+        if (requestParameters['coreVersion'] != null) {
+            queryParameters['core_version'] = requestParameters['coreVersion'];
         }
 
         const headerParameters: runtime.HTTPHeaders = {};
 
-        const response = await this.request({
-            path: `/speakers`,
+
+        let urlPath = `/speakers`;
+
+        return {
+            path: urlPath,
             method: 'GET',
             headers: headerParameters,
             query: queryParameters,
-        }, initOverrides);
+        };
+    }
+
+    /**
+     * 喋れるキャラクターの情報の一覧を返します。
+     * Speakers
+     */
+    async speakersRaw(requestParameters: SpeakersRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<Speaker>>> {
+        const requestOptions = await this.speakersRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
 
         return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(SpeakerFromJSON));
     }
@@ -2488,24 +3777,109 @@ export class DefaultApi extends runtime.BaseAPI implements DefaultApiInterface {
     }
 
     /**
-     * 対応デバイスの一覧を取得します。
-     * Supported Devices
+     * Creates request options for streamingSynthesis without sending the request
      */
-    async supportedDevicesRaw(requestParameters: SupportedDevicesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<SupportedDevicesInfo>> {
+    async streamingSynthesisRequestOpts(requestParameters: StreamingSynthesisRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['speaker'] == null) {
+            throw new runtime.RequiredError(
+                'speaker',
+                'Required parameter "speaker" was null or undefined when calling streamingSynthesis().'
+            );
+        }
+
+        if (requestParameters['audioQuery'] == null) {
+            throw new runtime.RequiredError(
+                'audioQuery',
+                'Required parameter "audioQuery" was null or undefined when calling streamingSynthesis().'
+            );
+        }
+
         const queryParameters: any = {};
 
-        if (requestParameters.coreVersion !== undefined) {
-            queryParameters['core_version'] = requestParameters.coreVersion;
+        if (requestParameters['speaker'] != null) {
+            queryParameters['speaker'] = requestParameters['speaker'];
+        }
+
+        if (requestParameters['startOffset'] != null) {
+            queryParameters['start_offset'] = requestParameters['startOffset'];
+        }
+
+        if (requestParameters['segmentLength'] != null) {
+            queryParameters['segment_length'] = requestParameters['segmentLength'];
+        }
+
+        if (requestParameters['enableInterrogativeUpspeak'] != null) {
+            queryParameters['enable_interrogative_upspeak'] = requestParameters['enableInterrogativeUpspeak'];
+        }
+
+        if (requestParameters['coreVersion'] != null) {
+            queryParameters['core_version'] = requestParameters['coreVersion'];
         }
 
         const headerParameters: runtime.HTTPHeaders = {};
 
-        const response = await this.request({
-            path: `/supported_devices`,
+        headerParameters['Content-Type'] = 'application/json';
+
+
+        let urlPath = `/streaming_synthesis`;
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: AudioQueryToJSON(requestParameters['audioQuery']),
+        };
+    }
+
+    /**
+     * ストリーミングで音声合成する
+     */
+    async streamingSynthesisRaw(requestParameters: StreamingSynthesisRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Blob>> {
+        const requestOptions = await this.streamingSynthesisRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.BlobApiResponse(response);
+    }
+
+    /**
+     * ストリーミングで音声合成する
+     */
+    async streamingSynthesis(requestParameters: StreamingSynthesisRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Blob> {
+        const response = await this.streamingSynthesisRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for supportedDevices without sending the request
+     */
+    async supportedDevicesRequestOpts(requestParameters: SupportedDevicesRequest): Promise<runtime.RequestOpts> {
+        const queryParameters: any = {};
+
+        if (requestParameters['coreVersion'] != null) {
+            queryParameters['core_version'] = requestParameters['coreVersion'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+
+        let urlPath = `/supported_devices`;
+
+        return {
+            path: urlPath,
             method: 'GET',
             headers: headerParameters,
             query: queryParameters,
-        }, initOverrides);
+        };
+    }
+
+    /**
+     * 対応デバイスの一覧を取得します。
+     * Supported Devices
+     */
+    async supportedDevicesRaw(requestParameters: SupportedDevicesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<SupportedDevicesInfo>> {
+        const requestOptions = await this.supportedDevicesRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
 
         return new runtime.JSONApiResponse(response, (jsonValue) => SupportedDevicesInfoFromJSON(jsonValue));
     }
@@ -2520,42 +3894,59 @@ export class DefaultApi extends runtime.BaseAPI implements DefaultApiInterface {
     }
 
     /**
-     * 音声合成する
+     * Creates request options for synthesis without sending the request
      */
-    async synthesisRaw(requestParameters: SynthesisRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Blob>> {
-        if (requestParameters.speaker === null || requestParameters.speaker === undefined) {
-            throw new runtime.RequiredError('speaker','Required parameter requestParameters.speaker was null or undefined when calling synthesis.');
+    async synthesisRequestOpts(requestParameters: SynthesisRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['speaker'] == null) {
+            throw new runtime.RequiredError(
+                'speaker',
+                'Required parameter "speaker" was null or undefined when calling synthesis().'
+            );
         }
 
-        if (requestParameters.audioQuery === null || requestParameters.audioQuery === undefined) {
-            throw new runtime.RequiredError('audioQuery','Required parameter requestParameters.audioQuery was null or undefined when calling synthesis.');
+        if (requestParameters['audioQuery'] == null) {
+            throw new runtime.RequiredError(
+                'audioQuery',
+                'Required parameter "audioQuery" was null or undefined when calling synthesis().'
+            );
         }
 
         const queryParameters: any = {};
 
-        if (requestParameters.speaker !== undefined) {
-            queryParameters['speaker'] = requestParameters.speaker;
+        if (requestParameters['speaker'] != null) {
+            queryParameters['speaker'] = requestParameters['speaker'];
         }
 
-        if (requestParameters.enableInterrogativeUpspeak !== undefined) {
-            queryParameters['enable_interrogative_upspeak'] = requestParameters.enableInterrogativeUpspeak;
+        if (requestParameters['enableInterrogativeUpspeak'] != null) {
+            queryParameters['enable_interrogative_upspeak'] = requestParameters['enableInterrogativeUpspeak'];
         }
 
-        if (requestParameters.coreVersion !== undefined) {
-            queryParameters['core_version'] = requestParameters.coreVersion;
+        if (requestParameters['coreVersion'] != null) {
+            queryParameters['core_version'] = requestParameters['coreVersion'];
         }
 
         const headerParameters: runtime.HTTPHeaders = {};
 
         headerParameters['Content-Type'] = 'application/json';
 
-        const response = await this.request({
-            path: `/synthesis`,
+
+        let urlPath = `/synthesis`;
+
+        return {
+            path: urlPath,
             method: 'POST',
             headers: headerParameters,
             query: queryParameters,
-            body: AudioQueryToJSON(requestParameters.audioQuery),
-        }, initOverrides);
+            body: AudioQueryToJSON(requestParameters['audioQuery']),
+        };
+    }
+
+    /**
+     * 音声合成する
+     */
+    async synthesisRaw(requestParameters: SynthesisRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Blob>> {
+        const requestOptions = await this.synthesisRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
 
         return new runtime.BlobApiResponse(response);
     }
@@ -2569,59 +3960,82 @@ export class DefaultApi extends runtime.BaseAPI implements DefaultApiInterface {
     }
 
     /**
-     * 指定された2種類のスタイルで音声を合成、指定した割合でモーフィングした音声を得ます。  モーフィングの割合は`morph_rate`で指定でき、0.0でベースのスタイル、1.0でターゲットのスタイルに近づきます。
-     * 2種類のスタイルでモーフィングした音声を合成する
+     * Creates request options for synthesisMorphing without sending the request
      */
-    async synthesisMorphingRaw(requestParameters: SynthesisMorphingRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Blob>> {
-        if (requestParameters.baseSpeaker === null || requestParameters.baseSpeaker === undefined) {
-            throw new runtime.RequiredError('baseSpeaker','Required parameter requestParameters.baseSpeaker was null or undefined when calling synthesisMorphing.');
+    async synthesisMorphingRequestOpts(requestParameters: SynthesisMorphingRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['baseSpeaker'] == null) {
+            throw new runtime.RequiredError(
+                'baseSpeaker',
+                'Required parameter "baseSpeaker" was null or undefined when calling synthesisMorphing().'
+            );
         }
 
-        if (requestParameters.targetSpeaker === null || requestParameters.targetSpeaker === undefined) {
-            throw new runtime.RequiredError('targetSpeaker','Required parameter requestParameters.targetSpeaker was null or undefined when calling synthesisMorphing.');
+        if (requestParameters['targetSpeaker'] == null) {
+            throw new runtime.RequiredError(
+                'targetSpeaker',
+                'Required parameter "targetSpeaker" was null or undefined when calling synthesisMorphing().'
+            );
         }
 
-        if (requestParameters.morphRate === null || requestParameters.morphRate === undefined) {
-            throw new runtime.RequiredError('morphRate','Required parameter requestParameters.morphRate was null or undefined when calling synthesisMorphing.');
+        if (requestParameters['morphRate'] == null) {
+            throw new runtime.RequiredError(
+                'morphRate',
+                'Required parameter "morphRate" was null or undefined when calling synthesisMorphing().'
+            );
         }
 
-        if (requestParameters.audioQuery === null || requestParameters.audioQuery === undefined) {
-            throw new runtime.RequiredError('audioQuery','Required parameter requestParameters.audioQuery was null or undefined when calling synthesisMorphing.');
+        if (requestParameters['audioQuery'] == null) {
+            throw new runtime.RequiredError(
+                'audioQuery',
+                'Required parameter "audioQuery" was null or undefined when calling synthesisMorphing().'
+            );
         }
 
         const queryParameters: any = {};
 
-        if (requestParameters.baseSpeaker !== undefined) {
-            queryParameters['base_speaker'] = requestParameters.baseSpeaker;
+        if (requestParameters['baseSpeaker'] != null) {
+            queryParameters['base_speaker'] = requestParameters['baseSpeaker'];
         }
 
-        if (requestParameters.targetSpeaker !== undefined) {
-            queryParameters['target_speaker'] = requestParameters.targetSpeaker;
+        if (requestParameters['targetSpeaker'] != null) {
+            queryParameters['target_speaker'] = requestParameters['targetSpeaker'];
         }
 
-        if (requestParameters.morphRate !== undefined) {
-            queryParameters['morph_rate'] = requestParameters.morphRate;
+        if (requestParameters['morphRate'] != null) {
+            queryParameters['morph_rate'] = requestParameters['morphRate'];
         }
 
-        if (requestParameters.enableInterrogativeUpspeak !== undefined) {
-            queryParameters['enable_interrogative_upspeak'] = requestParameters.enableInterrogativeUpspeak;
+        if (requestParameters['enableInterrogativeUpspeak'] != null) {
+            queryParameters['enable_interrogative_upspeak'] = requestParameters['enableInterrogativeUpspeak'];
         }
 
-        if (requestParameters.coreVersion !== undefined) {
-            queryParameters['core_version'] = requestParameters.coreVersion;
+        if (requestParameters['coreVersion'] != null) {
+            queryParameters['core_version'] = requestParameters['coreVersion'];
         }
 
         const headerParameters: runtime.HTTPHeaders = {};
 
         headerParameters['Content-Type'] = 'application/json';
 
-        const response = await this.request({
-            path: `/synthesis_morphing`,
+
+        let urlPath = `/synthesis_morphing`;
+
+        return {
+            path: urlPath,
             method: 'POST',
             headers: headerParameters,
             query: queryParameters,
-            body: AudioQueryToJSON(requestParameters.audioQuery),
-        }, initOverrides);
+            body: AudioQueryToJSON(requestParameters['audioQuery']),
+        };
+    }
+
+    /**
+     * 指定された2種類のスタイルで音声を合成、指定した割合でモーフィングした音声を得ます。  モーフィングの割合は`morph_rate`で指定でき、0.0でベースのスタイル、1.0でターゲットのスタイルに近づきます。
+     * 2種類のスタイルでモーフィングした音声を合成する
+     */
+    async synthesisMorphingRaw(requestParameters: SynthesisMorphingRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Blob>> {
+        const requestOptions = await this.synthesisMorphingRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
 
         return new runtime.BlobApiResponse(response);
     }
@@ -2636,24 +4050,39 @@ export class DefaultApi extends runtime.BaseAPI implements DefaultApiInterface {
     }
 
     /**
-     * 音声ライブラリをアンインストールします。
-     * Uninstall Library
+     * Creates request options for uninstallLibrary without sending the request
      */
-    async uninstallLibraryRaw(requestParameters: UninstallLibraryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
-        if (requestParameters.libraryUuid === null || requestParameters.libraryUuid === undefined) {
-            throw new runtime.RequiredError('libraryUuid','Required parameter requestParameters.libraryUuid was null or undefined when calling uninstallLibrary.');
+    async uninstallLibraryRequestOpts(requestParameters: UninstallLibraryRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['libraryUuid'] == null) {
+            throw new runtime.RequiredError(
+                'libraryUuid',
+                'Required parameter "libraryUuid" was null or undefined when calling uninstallLibrary().'
+            );
         }
 
         const queryParameters: any = {};
 
         const headerParameters: runtime.HTTPHeaders = {};
 
-        const response = await this.request({
-            path: `/uninstall_library/{library_uuid}`.replace(`{${"library_uuid"}}`, encodeURIComponent(String(requestParameters.libraryUuid))),
+
+        let urlPath = `/uninstall_library/{library_uuid}`;
+        urlPath = urlPath.replace('{library_uuid}', encodeURIComponent(String(requestParameters['libraryUuid'])));
+
+        return {
+            path: urlPath,
             method: 'POST',
             headers: headerParameters,
             query: queryParameters,
-        }, initOverrides);
+        };
+    }
+
+    /**
+     * 音声ライブラリをアンインストールします。
+     * Uninstall Library
+     */
+    async uninstallLibraryRaw(requestParameters: UninstallLibraryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        const requestOptions = await this.uninstallLibraryRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
 
         return new runtime.VoidApiResponse(response);
     }
@@ -2667,12 +4096,14 @@ export class DefaultApi extends runtime.BaseAPI implements DefaultApiInterface {
     }
 
     /**
-     * 既存のプリセットを更新します。
-     * Update Preset
+     * Creates request options for updatePreset without sending the request
      */
-    async updatePresetRaw(requestParameters: UpdatePresetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<number>> {
-        if (requestParameters.preset === null || requestParameters.preset === undefined) {
-            throw new runtime.RequiredError('preset','Required parameter requestParameters.preset was null or undefined when calling updatePreset.');
+    async updatePresetRequestOpts(requestParameters: UpdatePresetRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['preset'] == null) {
+            throw new runtime.RequiredError(
+                'preset',
+                'Required parameter "preset" was null or undefined when calling updatePreset().'
+            );
         }
 
         const queryParameters: any = {};
@@ -2681,13 +4112,25 @@ export class DefaultApi extends runtime.BaseAPI implements DefaultApiInterface {
 
         headerParameters['Content-Type'] = 'application/json';
 
-        const response = await this.request({
-            path: `/update_preset`,
+
+        let urlPath = `/update_preset`;
+
+        return {
+            path: urlPath,
             method: 'POST',
             headers: headerParameters,
             query: queryParameters,
-            body: PresetToJSON(requestParameters.preset),
-        }, initOverrides);
+            body: PresetToJSON(requestParameters['preset']),
+        };
+    }
+
+    /**
+     * 既存のプリセットを更新します。
+     * Update Preset
+     */
+    async updatePresetRaw(requestParameters: UpdatePresetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<number>> {
+        const requestOptions = await this.updatePresetRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
 
         if (this.isJsonMime(response.headers.get('content-type'))) {
             return new runtime.JSONApiResponse<number>(response);
@@ -2706,28 +4149,42 @@ export class DefaultApi extends runtime.BaseAPI implements DefaultApiInterface {
     }
 
     /**
-     * テキストがAquesTalk 風記法に従っているかどうかを判定します。  従っていない場合はエラーが返ります。
-     * テキストがAquesTalk 風記法に従っているか判定する
+     * Creates request options for validateKana without sending the request
      */
-    async validateKanaRaw(requestParameters: ValidateKanaRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<boolean>> {
-        if (requestParameters.text === null || requestParameters.text === undefined) {
-            throw new runtime.RequiredError('text','Required parameter requestParameters.text was null or undefined when calling validateKana.');
+    async validateKanaRequestOpts(requestParameters: ValidateKanaRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['text'] == null) {
+            throw new runtime.RequiredError(
+                'text',
+                'Required parameter "text" was null or undefined when calling validateKana().'
+            );
         }
 
         const queryParameters: any = {};
 
-        if (requestParameters.text !== undefined) {
-            queryParameters['text'] = requestParameters.text;
+        if (requestParameters['text'] != null) {
+            queryParameters['text'] = requestParameters['text'];
         }
 
         const headerParameters: runtime.HTTPHeaders = {};
 
-        const response = await this.request({
-            path: `/validate_kana`,
+
+        let urlPath = `/validate_kana`;
+
+        return {
+            path: urlPath,
             method: 'POST',
             headers: headerParameters,
             query: queryParameters,
-        }, initOverrides);
+        };
+    }
+
+    /**
+     * テキストがAquesTalk 風記法に従っているかどうかを判定します。  従っていない場合はエラーが返ります。
+     * テキストがAquesTalk 風記法に従っているか判定する
+     */
+    async validateKanaRaw(requestParameters: ValidateKanaRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<boolean>> {
+        const requestOptions = await this.validateKanaRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
 
         if (this.isJsonMime(response.headers.get('content-type'))) {
             return new runtime.JSONApiResponse<boolean>(response);
@@ -2746,20 +4203,31 @@ export class DefaultApi extends runtime.BaseAPI implements DefaultApiInterface {
     }
 
     /**
-     * エンジンのバージョンを取得します。
-     * Version
+     * Creates request options for version without sending the request
      */
-    async versionRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<string>> {
+    async versionRequestOpts(): Promise<runtime.RequestOpts> {
         const queryParameters: any = {};
 
         const headerParameters: runtime.HTTPHeaders = {};
 
-        const response = await this.request({
-            path: `/version`,
+
+        let urlPath = `/version`;
+
+        return {
+            path: urlPath,
             method: 'GET',
             headers: headerParameters,
             query: queryParameters,
-        }, initOverrides);
+        };
+    }
+
+    /**
+     * エンジンのバージョンを取得します。
+     * Version
+     */
+    async versionRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<string>> {
+        const requestOptions = await this.versionRequestOpts();
+        const response = await this.request(requestOptions, initOverrides);
 
         if (this.isJsonMime(response.headers.get('content-type'))) {
             return new runtime.JSONApiResponse<string>(response);
@@ -2784,7 +4252,7 @@ export class DefaultApi extends runtime.BaseAPI implements DefaultApiInterface {
  */
 export const SingerInfoResourceFormatEnum = {
     Base64: 'base64',
-    Url: 'url'
+    Url: 'url',
 } as const;
 export type SingerInfoResourceFormatEnum = typeof SingerInfoResourceFormatEnum[keyof typeof SingerInfoResourceFormatEnum];
 /**
@@ -2792,6 +4260,6 @@ export type SingerInfoResourceFormatEnum = typeof SingerInfoResourceFormatEnum[k
  */
 export const SpeakerInfoResourceFormatEnum = {
     Base64: 'base64',
-    Url: 'url'
+    Url: 'url',
 } as const;
 export type SpeakerInfoResourceFormatEnum = typeof SpeakerInfoResourceFormatEnum[keyof typeof SpeakerInfoResourceFormatEnum];

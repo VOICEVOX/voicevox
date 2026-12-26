@@ -17,12 +17,8 @@ import {
   type EngineSettings,
   type Sandbox,
 } from "@/type/preload";
-import { AssetTextFileNames } from "@/type/staticResources";
 import type { HotkeySettingType } from "@/domain/hotkeyAction";
 import path from "@/helpers/path";
-
-const toStaticPath = (fileName: string) =>
-  `${import.meta.env.BASE_URL}/${fileName}`.replaceAll(/\/\/+/g, "/");
 
 /**
  * Browser版のSandBox実装
@@ -30,15 +26,6 @@ const toStaticPath = (fileName: string) =>
  * まだ開発中のため、Browser版の実装も同時に行えない場合は、メソッドを追加して throw new Error() する
  */
 export const api: Sandbox = {
-  async getTextAsset(textType) {
-    const fileName = AssetTextFileNames[textType];
-    const v = await fetch(toStaticPath(fileName));
-    if (textType === "OssLicenses" || textType === "UpdateInfos") {
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-      return v.json();
-    }
-    return v.text();
-  },
   getAltPortInfos() {
     // NOTE: ブラウザ版ではサポートされていません
     return Promise.resolve({});
@@ -222,10 +209,12 @@ export const api: Sandbox = {
   getPathForFile(/* file: File */) {
     throw new Error(`Not supported on Browser version: getPathForFile`);
   },
-  hasDownloadableDefaultEngine() {
-    return Promise.resolve(false);
-  },
   getDownloadableDefaultEnginePackageIds() {
     return Promise.resolve([]);
+  },
+  getEnginePackageUpdateInfosUrl(/* engineId: EngineId */) {
+    throw new Error(
+      `Not supported on Browser version: getEnginePackageUpdateInfosUrl`,
+    );
   },
 };

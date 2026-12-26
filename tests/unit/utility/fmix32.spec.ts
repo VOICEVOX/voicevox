@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { fmix32 } from "@/sing/utility";
+import { fmix32 } from "@/song/utility";
 
 describe("fmix32", () => {
   it("ハッシュ値は記録した値になる", () => {
