@@ -15,6 +15,7 @@ function writeCliProgress({ engineId, type, progress }: InstallProgress) {
   );
 }
 
+/** ダウンロード可能なデフォルトエンジンが1つだけであることを確認してインストールする。 */
 export async function installEngineFromCli({
   target,
 }: {
@@ -28,6 +29,8 @@ export async function installEngineFromCli({
   const [engineId] = engineIds;
   let lastProgress: InstallProgress | undefined;
   let lastLogTime = 0;
+  // 最新情報の取得とダウンロードにElectronのnet.fetchを使う。
+  await app.whenReady();
   await controller.downloadAndInstallVvppEngine(
     app.getPath("downloads"),
     engineId,
