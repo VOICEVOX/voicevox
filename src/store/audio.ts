@@ -41,6 +41,7 @@ import {
   convertLongVowel,
   createKanaRegex,
 } from "@/domain/japanese";
+import { getWavDuration } from "@/domain/wavStream";
 import {
   AudioKey,
   type CharacterInfo,
@@ -1401,12 +1402,14 @@ export const audioStore = createPartialStore<AudioStoreTypes>({
       const audioItem = state.audioItems[audioKey];
 
       let audio: Blob;
+      let audioDuration: number;
       try {
         const { stream } = await actions.PREPARE_AUDIO_FOR_PLAYBACK({
           audioItem,
           playbackStartPosition: 0,
         });
         audio = await new Response(stream).blob();
+        audioDuration = await getWavDuration(audio);
       } catch (e) {
         return failure("engine", normalizeError(e));
       }
@@ -1414,6 +1417,7 @@ export const audioStore = createPartialStore<AudioStoreTypes>({
       // 大して処理能力を要しないので、書き出し設定のon/offにかかわらず生成してしまう
       const lab = await generateLabFromAudioQuery(
         ensureNotNullish(audioItem.query),
+        audioDuration,
         labOffset,
       );
       const text = extractExportText(audioItem.text, {
