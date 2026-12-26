@@ -1,7 +1,7 @@
-import { writeFileSync } from "node:fs";
 import { app } from "electron";
 import { getEngineAndVvppController } from "./engineAndVvppController";
 import type { RuntimeTarget } from "@/domain/defaultEngine/latestDefaultEngine";
+import type { ProgressCallback } from "@/helpers/progressHelper";
 import type { EngineId } from "@/type/preload";
 
 type InstallProgress = {
@@ -16,50 +16,14 @@ function writeCliProgress({ engineId, type, progress }: InstallProgress) {
   );
 }
 
-export async function writeNsisEngineList({
-  engineId,
-  nsisListPath,
-}: {
-  engineId: EngineId;
-  nsisListPath: string;
-}) {
-  const controller = getEngineAndVvppController();
-  const { availableRuntimeTargets } =
-    await controller.fetchEnginePackageLatestInfo(engineId);
-  const selected = availableRuntimeTargets.findIndex(
-    ({ packageInfo }) => packageInfo.displayInfo.default,
-  );
-  if (selected === -1) throw new Error("No default engine target");
-
-  const sections = availableRuntimeTargets.map(({ target, packageInfo }, i) => {
-    const { label, hint } = packageInfo.displayInfo;
-    const downloadSize = packageInfo.files.reduce(
-      (total, file) => total + file.size,
-      0,
-    );
-    return [
-      `[${i}]`,
-      `target=${target}`,
-      `label=${label.replace(/[\r\n\0]/g, " ")}（容量：${(downloadSize / 1_000_000).toFixed(1)} MB）`,
-      `hint=${hint.replace(/[\r\n\0]/g, " ")}`,
-    ].join("\r\n");
-  });
-  // ReadINIStr 用に UTF-16LE (BOM付き) で書く。
-  writeFileSync(
-    nsisListPath,
-    [`\uFEFF[engines]`, `default=${selected}`, ...sections].join("\r\n"),
-    { encoding: "utf16le", flag: "wx" },
-  );
-}
-
 export async function installEngineFromCli({
   engineId,
   target,
-  nsisStatusPath,
+  onProgress,
 }: {
   engineId: EngineId;
   target: RuntimeTarget;
-  nsisStatusPath?: string;
+  onProgress?: ProgressCallback<"download" | "install">;
 }) {
   const controller = getEngineAndVvppController();
   let lastProgress: InstallProgress | undefined;
@@ -75,14 +39,9 @@ export async function installEngineFromCli({
           if (lastProgress.progress === 100) return;
           if (progress !== 100 && now - lastLogTime < 1000) return;
         }
-        if (nsisStatusPath != undefined) {
-          const phase = type === "download" ? "D" : "I";
-          writeFileSync(nsisStatusPath, `${phase}${Math.floor(progress)}`, {
-            flag: lastProgress == undefined ? "wx" : "w",
-          });
-        }
         lastLogTime = now;
         lastProgress = { engineId, type, progress };
+        onProgress?.(lastProgress);
         writeCliProgress(lastProgress);
       },
     },

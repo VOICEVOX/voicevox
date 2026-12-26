@@ -7,14 +7,21 @@ import dayjs from "dayjs";
 import { initializeEngineInfoManager } from "./manager/engineInfoManager";
 import { initializeEngineProcessManager } from "./manager/engineProcessManager";
 import { initializeVvppManager, isVvppFile } from "./manager/vvppManager";
-import { getMainWindowManager, initializeMainWindowManager } from "./manager/windowManager/main";
-import { installEngineFromCli, writeNsisEngineList } from "./cliInstaller";
+import {
+  getMainWindowManager,
+  initializeMainWindowManager,
+} from "./manager/windowManager/main";
+import { installEngineFromCli } from "./cliInstaller";
+import { createNsisProgressWriter, writeNsisEngineList } from "./nsisInstaller";
 import { resolveLaunchMode, type LaunchMode } from "./cliArgs";
 import configMigration014 from "./configMigration014";
 import { initializeRuntimeInfoManager } from "./manager/RuntimeInfoManager";
 import { getConfigManager } from "./electronConfig";
 import { getEngineAndVvppController } from "./engineAndVvppController";
-import { getAppStateController, initializeAppStateController } from "./appStateController";
+import {
+  getAppStateController,
+  initializeAppStateController,
+} from "./appStateController";
 import { initializeWelcomeWindowManager } from "./manager/windowManager/welcome";
 import { initializeIpcMainHandleManager } from "./manager/ipcMainHandleManager";
 import { initializeWelcomeIpcMainHandleManager } from "./manager/welcomeIpcMainHandleManager";
@@ -55,7 +62,9 @@ async function runCli(mode: Exclude<LaunchMode, { type: "start" }>) {
   app.on("before-quit", () => app.exit(1));
 
   initializeCommon();
-  if (!requestSingleInstanceLock({ filePath: undefined, engineInstall: true })) {
+  if (
+    !requestSingleInstanceLock({ filePath: undefined, engineInstall: true })
+  ) {
     app.exit(1);
     return;
   }
@@ -79,14 +88,21 @@ async function runCli(mode: Exclude<LaunchMode, { type: "start" }>) {
   const [engineId] = engineIds;
   if (mode.type === "nsis-fetch-engine-infos") {
     await writeNsisEngineList({ engineId, nsisListPath: mode.nsisListPath });
+  } else if (mode.type === "nsis-install-engine") {
+    await installEngineFromCli({
+      engineId,
+      target: mode.target,
+      onProgress: createNsisProgressWriter(mode.nsisStatusPath),
+    });
   } else {
-    await installEngineFromCli({ engineId, ...mode });
+    await installEngineFromCli({ engineId, target: mode.target });
   }
   app.exit(0);
 }
 
 function requestSingleInstanceLock(data: SingleInstanceLockData) {
-  if (isDevelopment || isTest || app.requestSingleInstanceLock(data)) return true;
+  if (isDevelopment || isTest || app.requestSingleInstanceLock(data))
+    return true;
   log.info("VOICEVOX already running. Cancelling launch.");
   return false;
 }
@@ -150,7 +166,9 @@ function initializeCommon() {
   const appDirPath = isDevelopment
     ? path.join(import.meta.dirname, "..")
     : path.dirname(app.getPath("exe"));
-  const staticDir = isDevelopment ? path.join(appDirPath, "public") : import.meta.dirname;
+  const staticDir = isDevelopment
+    ? path.join(appDirPath, "public")
+    : import.meta.dirname;
   // 製品版はカレントディレクトリを.exeのパスにする
   // TODO: ディレクトリを移動しないようにしたい
   if (!isDevelopment) process.chdir(appDirPath);
@@ -209,7 +227,9 @@ function startEditor(argv: Extract<LaunchMode, { type: "start" }>) {
       const pathToServe = path.join(import.meta.dirname, pathname);
       const relativePath = path.relative(import.meta.dirname, pathToServe);
       const isUnsafe =
-        path.isAbsolute(relativePath) || relativePath.startsWith("..") || relativePath === "";
+        path.isAbsolute(relativePath) ||
+        relativePath.startsWith("..") ||
+        relativePath === "";
       if (isUnsafe) {
         log.error(`Bad Request URL: ${request.url}`);
         return new Response("bad", {
@@ -231,10 +251,13 @@ function startEditor(argv: Extract<LaunchMode, { type: "start" }>) {
         if (isDevelopment) {
           assertNonNullable(import.meta.env.VITE_DEV_SERVER_URL);
           const { origin } = new URL(import.meta.env.VITE_DEV_SERVER_URL);
-          isAllowedResource = parsedUrl.origin === origin && parsedRequestingUrl.origin === origin;
+          isAllowedResource =
+            parsedUrl.origin === origin &&
+            parsedRequestingUrl.origin === origin;
         } else {
           isAllowedResource =
-            parsedUrl.protocol === "app:" && parsedRequestingUrl.protocol === "app:";
+            parsedUrl.protocol === "app:" &&
+            parsedRequestingUrl.protocol === "app:";
         }
         if (!isAllowedResource) {
           return callback(false);
@@ -258,20 +281,26 @@ function startEditor(argv: Extract<LaunchMode, { type: "start" }>) {
     let urls: string[];
     if (isDevelopment) {
       assertNonNullable(import.meta.env.VITE_DEV_SERVER_URL);
-      const { protocol, hostname } = new URL(import.meta.env.VITE_DEV_SERVER_URL);
+      const { protocol, hostname } = new URL(
+        import.meta.env.VITE_DEV_SERVER_URL,
+      );
       urls = [`${protocol}//${hostname}/*`];
     } else {
       urls = ["app://./*"];
     }
-    const cspHeaderValue = "script-src 'self' 'wasm-unsafe-eval' https://*.googletagmanager.com";
-    session.defaultSession.webRequest.onHeadersReceived({ urls }, (details, callback) => {
-      callback({
-        responseHeaders: {
-          ...details.responseHeaders,
-          "Content-Security-Policy": [cspHeaderValue],
-        },
-      });
-    });
+    const cspHeaderValue =
+      "script-src 'self' 'wasm-unsafe-eval' https://*.googletagmanager.com";
+    session.defaultSession.webRequest.onHeadersReceived(
+      { urls },
+      (details, callback) => {
+        callback({
+          responseHeaders: {
+            ...details.responseHeaders,
+            "Content-Security-Policy": [cspHeaderValue],
+          },
+        });
+      },
+    );
   });
 
   const onEngineProcessError = (engineInfo: EngineInfo, error: Error) => {
@@ -344,7 +373,12 @@ function startEditor(argv: Extract<LaunchMode, { type: "start" }>) {
     },
     {
       label: "Edit",
-      submenu: [{ role: "cut" }, { role: "copy" }, { role: "paste" }, { role: "selectAll" }],
+      submenu: [
+        { role: "cut" },
+        { role: "copy" },
+        { role: "paste" },
+        { role: "selectAll" },
+      ],
     },
   ];
 
