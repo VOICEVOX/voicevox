@@ -8,7 +8,7 @@ import {
 import type { VoicevoxScore } from "./common";
 import { NoteId } from "@/type/preload";
 import type { Note, Tempo, TimeSignature, Track } from "@/domain/project/type";
-import { uuid4 } from "@/helpers/random";
+import { randomInt32, uuid4 } from "@/helpers/random";
 
 /** 歌詞の前後の空白文字を取り除いたプロジェクトを作成する */
 const trimLyrics = async (project: UfProject): Promise<UfProject> => {
@@ -114,6 +114,7 @@ export const ufProjectToVoicevox = async (
         ),
         noteNumber: value.key,
         lyric: value.lyric || null,
+        phonemeSeedSource: randomInt32(),
       };
     });
 
