@@ -85,6 +85,7 @@ type QuerySource = Readonly<{
   engineId: EngineId;
   singingTeacher: SingingTeacher;
   engineFrameRate: number;
+  isTensionSupported: boolean;
   tpqn: number;
   tempos: Tempo[];
   firstRestDuration: number;
@@ -621,10 +622,15 @@ const generateQuerySource = (
     snapshot.engineFrameRates,
     track.singer.engineId,
   );
+  const isTensionSupported = getOrThrow(
+    snapshot.engineTensionSupports,
+    track.singer.engineId,
+  );
   return {
     engineId: track.singer.engineId,
     singingTeacher: track.singingTeacher,
     engineFrameRate,
+    isTensionSupported,
     tpqn: snapshot.tpqn,
     tempos: snapshot.tempos,
     firstRestDuration: phrase.firstRestDuration,
@@ -854,6 +860,13 @@ const generateQuery = async (
     engineFrameRate: querySource.engineFrameRate,
     notes: notesForRequestToEngine,
   });
+
+  // エンジンの対応機能とクエリの内容が矛盾していないかを確認する
+  if (querySource.isTensionSupported && query.tension == undefined) {
+    throw new Error(
+      `The engine declares tension support, but the query has no tension. Engine ID: ${querySource.engineId}`,
+    );
+  }
 
   shiftPitch(query.f0, querySource.keyRangeAdjustment);
 
