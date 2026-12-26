@@ -66,6 +66,15 @@ Function disableBack
   Pop $0
 FunctionEnd
 
+Function disableBackAndCancel
+  Call disableBack
+  GetDlgItem $0 $HWNDPARENT 2
+  EnableWindow $0 0
+  ; システムメニューの「閉じる」も無効化する（SC_CLOSE, MF_GRAYED）。
+  System::Call 'user32::GetSystemMenu(p $HWNDPARENT, i 0) p.r0'
+  System::Call 'user32::EnableMenuItem(p r0, i 0xF060, i 1)'
+FunctionEnd
+
 ; 全ユーザー向けのインストールでも、エンジンは昇格前のユーザーに導入する。
 Function fetchEngineList
   InitPluginsDir
@@ -119,7 +128,7 @@ Function enginePageShow
   ${NSD_OnChange} $engineList selectEngine
   Push $engineList
   Call selectEngine
-  Call disableBack
+  Call disableBackAndCancel
   ${NSD_SetFocus} $engineList
   nsDialogs::Show
 FunctionEnd
@@ -152,7 +161,7 @@ Function engineProgressShow
   ${NSD_CreateProgressBar} 0 18u 100% 12u ""
   Pop $engineProgress
   StrCpy $engineProcess ""
-  Call disableBack
+  Call disableBackAndCancel
   GetDlgItem $0 $HWNDPARENT 1
   EnableWindow $0 0
   ${NSD_CreateTimer} updateEngineProgress 250
