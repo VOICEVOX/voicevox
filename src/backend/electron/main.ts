@@ -76,36 +76,40 @@ async function runCli(mode: Exclude<LaunchMode, { type: "start" }>) {
   await app.whenReady();
   await getConfigManager().initialize();
   const controller = getEngineAndVvppController();
-  if (
-    mode.type === "nsis-fetch-engine-infos" &&
-    !controller.needsDefaultEngineInstall()
-  ) {
-    const ini = serializeEngineInfos({ type: "installed" });
-    writeNsisIni(mode.nsisListPath, ini);
-    app.exit(0);
-    return;
-  }
   const engineIds = controller.getDownloadableDefaultEnginePackageIds();
   if (engineIds.length !== 1) {
     throw new Error("Expected exactly one engine to be available");
   }
   const [engineId] = engineIds;
-  if (mode.type === "nsis-fetch-engine-infos") {
-    const { availableRuntimeTargets } =
-      await controller.fetchEnginePackageLatestInfo(engineId);
-    const ini = serializeEngineInfos({
-      type: "available",
-      availableRuntimeTargets,
-    });
-    writeNsisIni(mode.nsisListPath, ini);
-  } else if (mode.type === "nsis-install-engine") {
-    await installEngineFromCli({
-      engineId,
-      target: mode.target,
-      onProgress: createNsisProgressWriter(mode.nsisStatusPath),
-    });
-  } else {
-    await installEngineFromCli({ engineId, target: mode.target });
+  switch (mode.type) {
+    case "install-engine": {
+      await installEngineFromCli({ engineId, target: mode.target });
+      break;
+    }
+    case "nsis-install-engine":
+      await installEngineFromCli({
+        engineId,
+        target: mode.target,
+        onProgress: createNsisProgressWriter(mode.nsisStatusPath),
+      });
+      break;
+    case "nsis-fetch-engine-infos": {
+      if (controller.needsDefaultEngineInstall()) {
+        const { availableRuntimeTargets } =
+          await controller.fetchEnginePackageLatestInfo(engineId);
+        const ini = serializeEngineInfos({
+          type: "available",
+          availableRuntimeTargets,
+        });
+        writeNsisIni(mode.nsisListPath, ini);
+      } else {
+        const ini = serializeEngineInfos({ type: "installed" });
+        writeNsisIni(mode.nsisListPath, ini);
+      }
+      break;
+    }
+    default:
+      throw new ExhaustiveError(mode);
   }
   app.exit(0);
 }
