@@ -30,7 +30,14 @@
   />
   <EngineManageDialog v-model:dialogOpened="isEngineManageDialogOpenComputed" />
   <UpdateNotificationDialogContainer
-    :canOpenDialog="canOpenNotificationDialog"
+    v-model:dialogOpened="isUpdateNotificationDialogOpenComputed"
+    :canOpenDialog="isEnginesReady"
+  />
+  <EngineUpdateNotificationDialogContainer
+    v-if="downloadableDefaultEngineId != undefined"
+    v-model:dialogOpened="isEngineUpdateNotificationDialogOpenComputed"
+    :downloadableDefaultEngineId
+    :canOpenDialog="isEnginesReady"
   />
   <ExportSongAudioDialog v-model:dialogOpened="isExportSongAudioDialogOpen" />
   <ImportSongProjectDialog v-model="isImportSongProjectDialogOpenComputed" />
@@ -40,25 +47,26 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
-import SettingDialog from "@/components/Dialog/SettingDialog/SettingDialog.vue";
-import HotkeySettingDialog from "@/components/Dialog/HotkeySettingDialog.vue";
-import ToolBarCustomDialog from "@/components/Dialog/ToolBarCustomDialog.vue";
-import DefaultStyleListDialog from "@/components/Dialog/OldDefaultStyleListDialog.vue";
-import CharacterListDialog from "@/components/Dialog/CharacterListDialog.vue";
-import CharacterOrderDialog from "@/components/Dialog/OldCharacterOrderDialog.vue";
-import AcceptRetrieveTelemetryDialog from "@/components/Dialog/AcceptDialog/AcceptRetrieveTelemetryDialog.vue";
-import AcceptTermsDialog from "@/components/Dialog/AcceptDialog/AcceptTermsDialog.vue";
-import DictionaryManageDialog from "@/components/Dialog/DictionaryManageDialog/DictionaryManageDialog.vue";
-import EngineManageDialog from "@/components/Dialog/EngineManageDialog.vue";
-import UpdateNotificationDialogContainer from "@/components/Dialog/UpdateNotificationDialog/Container.vue";
-import ImportSongProjectDialog from "@/components/Dialog/ImportSongProjectDialog.vue";
-import ExportSongAudioDialog from "@/components/Dialog/ExportSongAudioDialog/Container.vue";
-import PresetManageDialog from "@/components/Dialog/PresetManageDialog.vue";
-import HelpDialog from "@/components/Dialog/HelpDialog/HelpDialog.vue";
+import SettingDialog from "./SettingDialog/SettingDialog.vue";
+import HotkeySettingDialog from "./HotkeySettingDialog.vue";
+import ToolBarCustomDialog from "./ToolBarCustomDialog.vue";
+import DefaultStyleListDialog from "./OldDefaultStyleListDialog.vue";
+import CharacterListDialog from "./CharacterListDialog.vue";
+import CharacterOrderDialog from "./OldCharacterOrderDialog.vue";
+import AcceptRetrieveTelemetryDialog from "./AcceptDialog/AcceptRetrieveTelemetryDialog.vue";
+import AcceptTermsDialog from "./AcceptDialog/AcceptTermsDialog.vue";
+import DictionaryManageDialog from "./DictionaryManageDialog/DictionaryManageDialog.vue";
+import EngineManageDialog from "./EngineManageDialog.vue";
+import UpdateNotificationDialogContainer from "./UpdateNotificationDialog/Container.vue";
+import EngineUpdateNotificationDialogContainer from "./UpdateNotificationDialog/EngineContainer.vue";
+import ImportSongProjectDialog from "./ImportSongProjectDialog.vue";
+import ExportSongAudioDialog from "./ExportSongAudioDialog/Container.vue";
+import PresetManageDialog from "./PresetManageDialog.vue";
+import HelpDialog from "./HelpDialog/HelpDialog.vue";
 import { useStore } from "@/store";
 import { filterCharacterInfosByStyleType } from "@/store/utility";
 
-const props = defineProps<{
+defineProps<{
   isEnginesReady: boolean;
 }>();
 const store = useStore();
@@ -168,14 +176,38 @@ const isAcceptRetrieveTelemetryDialogOpenComputed = computed({
 });
 
 // エディタのアップデート確認ダイアログ
-const canOpenNotificationDialog = computed(() => {
-  return (
+// NOTE: isEnginesReadyをここに入れると、エンジン起動中に開閉フラグが立ち、何も表示されないままLOCK_UIとLOCK_MENUBARされる。
+//       そのためisEnginesReadyはcanOpenDialogで渡している。
+// ref: https://github.com/VOICEVOX/voicevox/blob/933997fab22a9f25db89c0c055273dd639535d9f/src/store/ui.ts#L195-L197
+const isUpdateNotificationDialogOpenComputed = computed({
+  get: () =>
     !store.state.isAcceptTermsDialogOpen &&
     !store.state.isOldCharacterOrderDialogOpen &&
     !store.state.isOldDefaultStyleSelectDialogOpen &&
     !store.state.isAcceptRetrieveTelemetryDialogOpen &&
-    props.isEnginesReady
-  );
+    store.state.isUpdateNotificationDialogOpen,
+  set: (val) =>
+    store.actions.SET_DIALOG_OPEN({
+      isUpdateNotificationDialogOpen: val,
+    }),
+});
+
+// エンジンのアップデート確認ダイアログ
+const downloadableDefaultEngineId = computed(
+  () => store.state.downloadableDefaultEngineId,
+);
+const isEngineUpdateNotificationDialogOpenComputed = computed({
+  get: () =>
+    !store.state.isAcceptTermsDialogOpen &&
+    !store.state.isOldCharacterOrderDialogOpen &&
+    !store.state.isOldDefaultStyleSelectDialogOpen &&
+    !store.state.isAcceptRetrieveTelemetryDialogOpen &&
+    !store.state.isUpdateNotificationDialogOpen &&
+    store.state.isEngineUpdateNotificationDialogOpen,
+  set: (val) =>
+    store.actions.SET_DIALOG_OPEN({
+      isEngineUpdateNotificationDialogOpen: val,
+    }),
 });
 
 // ソングのオーディオエクスポート時の設定ダイアログ

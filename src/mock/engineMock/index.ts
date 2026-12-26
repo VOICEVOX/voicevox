@@ -20,6 +20,8 @@ import {
 
 import { DictMock } from "./dictMock";
 import { cloneWithUnwrapProxy } from "@/helpers/cloneWithUnwrapProxy";
+import { BlobApiResponse } from "@/openapi";
+import { ensureNotNullish } from "@/type/utility";
 import type {
   AccentPhrase,
   AccentPhrasesRequest,
@@ -149,6 +151,11 @@ export function createOpenAPIEngineMock(): DefaultApiInterface {
       return new Blob([new Uint8Array(buffer)], { type: "audio/wav" });
     },
 
+    async synthesisRaw(payload: SynthesisRequest) {
+      const blob = await ensureNotNullish(mockApi.synthesis)(payload);
+      return new BlobApiResponse(new Response(blob));
+    },
+
     // ソング系
     async singFrameAudioQuery(
       payload: SingFrameAudioQueryRequest,
@@ -167,10 +174,12 @@ export function createOpenAPIEngineMock(): DefaultApiInterface {
         f0,
         styleId,
       );
+      const tension = f0.map(() => 0.0);
 
       return {
         f0,
         volume,
+        tension,
         phonemes,
         volumeScale: 1.0,
         outputSamplingRate: getEngineManifestMock().defaultSamplingRate,
@@ -181,7 +190,7 @@ export function createOpenAPIEngineMock(): DefaultApiInterface {
     async singFrameF0(payload: SingFrameF0Request): Promise<Array<number>> {
       const {
         speaker: styleId,
-        bodySingFrameF0SingFrameF0Post: { score, frameAudioQuery },
+        bodySingFrameF0: { score, frameAudioQuery },
       } = cloneWithUnwrapProxy(payload);
 
       const f0 = notesAndFramePhonemesToPitchMock(
@@ -197,7 +206,7 @@ export function createOpenAPIEngineMock(): DefaultApiInterface {
     ): Promise<Array<number>> {
       const {
         speaker: styleId,
-        bodySingFrameVolumeSingFrameVolumePost: { score, frameAudioQuery },
+        bodySingFrameVolume: { score, frameAudioQuery },
       } = cloneWithUnwrapProxy(payload);
 
       const volume = notesAndFramePhonemesAndPitchToVolumeMock(

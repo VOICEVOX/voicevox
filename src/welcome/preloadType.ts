@@ -7,7 +7,8 @@ import type { EngineId } from "@/type/preload";
 import type { RuntimeTarget } from "@/domain/defaultEngine/latestDefaultEngine";
 
 export interface WelcomeSandbox {
-  installEngine(obj: {
+  installEngineFromLocalVvpp(engineId: EngineId): Promise<boolean>;
+  downloadAndInstallEngine(obj: {
     engineId: EngineId;
     target: RuntimeTarget;
   }): Promise<void>;
@@ -23,8 +24,9 @@ export interface WelcomeSandbox {
   ): Promise<EnginePackageLatestInfo>;
   launchMainWindow(): Promise<void>;
   getCurrentTheme(): Promise<string>;
+  displayReady(): Promise<void>;
   registerIpcHandler(listeners: {
-    updateEngineDownloadProgress?: (obj: {
+    updateEngineInstallProgress?: (obj: {
       engineId: EngineId;
       progress: number;
       type: "download" | "install";

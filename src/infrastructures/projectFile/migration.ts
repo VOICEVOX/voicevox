@@ -4,6 +4,9 @@
 import semver from "semver";
 import type { z } from "zod";
 
+import { projectFileSchema } from "./schema";
+import { ProjectFileFormatError } from "./type";
+import { validateTalkProject } from "./validation";
 import type { AccentPhrase } from "@/openapi";
 import {
   EngineId,
@@ -18,11 +21,8 @@ import {
   DEFAULT_BPM,
   DEFAULT_TPQN,
   DEFAULT_TRACK_NAME,
-} from "@/sing/domain";
+} from "@/song/domain";
 import { randomInt32, uuid4 } from "@/helpers/random";
-import { projectFileSchema } from "@/infrastructures/projectFile/schema";
-import { ProjectFileFormatError } from "@/infrastructures/projectFile/type";
-import { validateTalkProject } from "@/infrastructures/projectFile/validation";
 import { getAppInfos } from "@/domain/appInfo";
 
 const DEFAULT_SAMPLING_RATE = 24000;
@@ -48,9 +48,9 @@ export const migrateProjectFileObject = async (
   const { fetchMoraData, voices, showNewerVersionWarningDialog } = DI;
 
   // appVersion Validation check
-  if (
-    !("appVersion" in projectData && typeof projectData.appVersion === "string")
-  ) {
+  if (!(
+    "appVersion" in projectData && typeof projectData.appVersion === "string"
+  )) {
     throw new ProjectFileFormatError(
       "The appVersion of the project file should be string",
     );
@@ -219,7 +219,7 @@ export const migrateProjectFileObject = async (
     };
 
     // ソングの情報を初期化
-    // generateSingingStoreInitialScoreが今後変わることがあるかもしれないので、
+    // generateSongStoreInitialScoreが今後変わることがあるかもしれないので、
     // 0.17時点のスコア情報を直接書く
     projectData.song = {
       tpqn: DEFAULT_TPQN,
@@ -292,11 +292,34 @@ export const migrateProjectFileObject = async (
     }
   }
 
-  if (semver.satisfies(projectAppVersion, "<0.25.0", semverSatisfiesOptions)) {
+  // TODO: 仮で0.26.0としているが、ボリューム編集を導入するバージョンが確定したら条件を更新する。
+  if (semver.satisfies(projectAppVersion, "<0.26.0", semverSatisfiesOptions)) {
     // ボリューム編集値の追加
     for (const trackId in projectData.song.tracks) {
       if (projectData.song.tracks[trackId].volumeEditData == undefined) {
         projectData.song.tracks[trackId].volumeEditData = [];
+      }
+    }
+  }
+
+  // TODO: 歌い方変更のバージョンは未定で、仮で0.26.0以下に指定しているため、バージョンが決まったら修正
+  if (semver.satisfies(projectAppVersion, "<0.26.0", semverSatisfiesOptions)) {
+    // 歌い方設定がない場合、歌い方変更実装前のデフォルトである波音リツ(id:6000)に設定する
+    for (const trackId in projectData.song.tracks) {
+      const track = projectData.song.tracks[trackId];
+      if (track.singer != undefined && track.singingTeacher == undefined) {
+        track.singingTeacher = {
+          styleId: 6000,
+        };
+      }
+    }
+  }
+
+  if (semver.satisfies(projectAppVersion, "<0.27.0", semverSatisfiesOptions)) {
+    // テンション編集値の追加
+    for (const trackId in projectData.song.tracks) {
+      if (projectData.song.tracks[trackId].tensionEditData == undefined) {
+        projectData.song.tracks[trackId].tensionEditData = [];
       }
     }
   }

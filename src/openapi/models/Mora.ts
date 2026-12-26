@@ -12,7 +12,7 @@
  * Do not edit the class manually.
  */
 
-import { exists, mapValues } from '../runtime';
+import { mapValues } from '../runtime';
 /**
  * モーラ（子音＋母音）ごとの情報。
  * @export
@@ -21,38 +21,26 @@ import { exists, mapValues } from '../runtime';
 export interface Mora {
     /**
      * 文字
-     * @type {string}
-     * @memberof Mora
      */
     text: string;
     /**
      * 子音の音素
-     * @type {string}
-     * @memberof Mora
      */
     consonant?: string;
     /**
      * 子音の長さ
-     * @type {number}
-     * @memberof Mora
      */
     consonantLength?: number;
     /**
      * 母音の音素
-     * @type {string}
-     * @memberof Mora
      */
     vowel: string;
     /**
      * 母音の長さ
-     * @type {number}
-     * @memberof Mora
      */
     vowelLength: number;
     /**
      * 音高
-     * @type {number}
-     * @memberof Mora
      */
     pitch: number;
 }
@@ -60,14 +48,12 @@ export interface Mora {
 /**
  * Check if a given object implements the Mora interface.
  */
-export function instanceOfMora(value: object): boolean {
-    let isInstance = true;
-    isInstance = isInstance && "text" in value;
-    isInstance = isInstance && "vowel" in value;
-    isInstance = isInstance && "vowelLength" in value;
-    isInstance = isInstance && "pitch" in value;
-
-    return isInstance;
+export function instanceOfMora(value: object): value is Mora {
+    if (!('text' in value) || value['text'] === undefined) return false;
+    if (!('vowel' in value) || value['vowel'] === undefined) return false;
+    if ((!('vowelLength' in (value as Record<string, any>)) && !('vowel_length' in (value as Record<string, any>))) || ((value as Record<string, any>)['vowelLength'] === undefined && (value as Record<string, any>)['vowel_length'] === undefined)) return false;
+    if (!('pitch' in value) || value['pitch'] === undefined) return false;
+    return true;
 }
 
 export function MoraFromJSON(json: any): Mora {
@@ -75,35 +61,37 @@ export function MoraFromJSON(json: any): Mora {
 }
 
 export function MoraFromJSONTyped(json: any, ignoreDiscriminator: boolean): Mora {
-    if ((json === undefined) || (json === null)) {
+    if (json == null) {
         return json;
     }
     return {
         
         'text': json['text'],
-        'consonant': !exists(json, 'consonant') ? undefined : json['consonant'],
-        'consonantLength': !exists(json, 'consonant_length') ? undefined : json['consonant_length'],
+        'consonant': json['consonant'] == null ? undefined : json['consonant'],
+        'consonantLength': json['consonant_length'] == null ? undefined : json['consonant_length'],
         'vowel': json['vowel'],
         'vowelLength': json['vowel_length'],
         'pitch': json['pitch'],
     };
 }
 
-export function MoraToJSON(value?: Mora | null): any {
-    if (value === undefined) {
-        return undefined;
+export function MoraToJSON(json: any): Mora {
+    return MoraToJSONTyped(json, false);
+}
+
+export function MoraToJSONTyped(value?: Mora | null, ignoreDiscriminator: boolean = false): any {
+    if (value == null) {
+        return value;
     }
-    if (value === null) {
-        return null;
-    }
+
     return {
         
-        'text': value.text,
-        'consonant': value.consonant,
-        'consonant_length': value.consonantLength,
-        'vowel': value.vowel,
-        'vowel_length': value.vowelLength,
-        'pitch': value.pitch,
+        'text': value['text'],
+        'consonant': value['consonant'],
+        'consonant_length': value['consonantLength'],
+        'vowel': value['vowel'],
+        'vowel_length': value['vowelLength'],
+        'pitch': value['pitch'],
     };
 }
 

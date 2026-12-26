@@ -12,7 +12,7 @@
  * Do not edit the class manually.
  */
 
-import { exists, mapValues } from '../runtime';
+import { mapValues } from '../runtime';
 /**
  * 読み仮名のパースに失敗した。
  * @export
@@ -21,8 +21,6 @@ import { exists, mapValues } from '../runtime';
 export interface ParseKanaBadRequest {
     /**
      * エラーメッセージ
-     * @type {string}
-     * @memberof ParseKanaBadRequest
      */
     text: string;
     /**
@@ -37,28 +35,22 @@ export interface ParseKanaBadRequest {
      * | EMPTY_PHRASE | {position}番目のアクセント句が空白です |
      * | INTERROGATION_MARK_NOT_AT_END | アクセント句末以外に「？」は置けません: {text} |
      * | INFINITE_LOOP | 処理時に無限ループになってしまいました...バグ報告をお願いします。 |
-     * @type {string}
-     * @memberof ParseKanaBadRequest
      */
     errorName: string;
     /**
      * エラーを起こした箇所
-     * @type {{ [key: string]: string; }}
-     * @memberof ParseKanaBadRequest
      */
-    errorArgs: { [key: string]: string; } | null;
+    errorArgs: { [key: string]: string; };
 }
 
 /**
  * Check if a given object implements the ParseKanaBadRequest interface.
  */
-export function instanceOfParseKanaBadRequest(value: object): boolean {
-    let isInstance = true;
-    isInstance = isInstance && "text" in value;
-    isInstance = isInstance && "errorName" in value;
-    isInstance = isInstance && "errorArgs" in value;
-
-    return isInstance;
+export function instanceOfParseKanaBadRequest(value: object): value is ParseKanaBadRequest {
+    if (!('text' in value) || value['text'] === undefined) return false;
+    if ((!('errorName' in (value as Record<string, any>)) && !('error_name' in (value as Record<string, any>))) || ((value as Record<string, any>)['errorName'] === undefined && (value as Record<string, any>)['error_name'] === undefined)) return false;
+    if ((!('errorArgs' in (value as Record<string, any>)) && !('error_args' in (value as Record<string, any>))) || ((value as Record<string, any>)['errorArgs'] === undefined && (value as Record<string, any>)['error_args'] === undefined)) return false;
+    return true;
 }
 
 export function ParseKanaBadRequestFromJSON(json: any): ParseKanaBadRequest {
@@ -66,7 +58,7 @@ export function ParseKanaBadRequestFromJSON(json: any): ParseKanaBadRequest {
 }
 
 export function ParseKanaBadRequestFromJSONTyped(json: any, ignoreDiscriminator: boolean): ParseKanaBadRequest {
-    if ((json === undefined) || (json === null)) {
+    if (json == null) {
         return json;
     }
     return {
@@ -77,18 +69,20 @@ export function ParseKanaBadRequestFromJSONTyped(json: any, ignoreDiscriminator:
     };
 }
 
-export function ParseKanaBadRequestToJSON(value?: ParseKanaBadRequest | null): any {
-    if (value === undefined) {
-        return undefined;
+export function ParseKanaBadRequestToJSON(json: any): ParseKanaBadRequest {
+    return ParseKanaBadRequestToJSONTyped(json, false);
+}
+
+export function ParseKanaBadRequestToJSONTyped(value?: ParseKanaBadRequest | null, ignoreDiscriminator: boolean = false): any {
+    if (value == null) {
+        return value;
     }
-    if (value === null) {
-        return null;
-    }
+
     return {
         
-        'text': value.text,
-        'error_name': value.errorName,
-        'error_args': value.errorArgs,
+        'text': value['text'],
+        'error_name': value['errorName'],
+        'error_args': value['errorArgs'],
     };
 }
 

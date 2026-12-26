@@ -13,9 +13,9 @@ import {
   SongTrackRenderer,
   type SongTrackRenderingEvent,
   type SongTrackRenderingResult,
-} from "@/sing/songTrackRendering";
-import { getOverlappingNoteIds } from "@/sing/storeHelper";
-import { calculateHash, getLast } from "@/sing/utility";
+} from "@/song/songTrackRendering";
+import { getOverlappingNoteIds } from "@/song/storeHelper";
+import { calculateHash, getLast } from "@/song/utility";
 import type { PhraseKey, SingingVoice } from "@/store/type";
 import {
   type EngineId,
@@ -25,8 +25,21 @@ import {
 } from "@/type/preload";
 import { ExhaustiveError } from "@/type/utility";
 import { getOrThrow } from "@/helpers/mapHelper";
-import { createDefaultTrack } from "@/sing/domain";
-import type { Note, Singer, Tempo, Track } from "@/domain/project/type";
+import { createDefaultTrack } from "@/song/domain";
+import type {
+  Note,
+  Singer,
+  SingingTeacher,
+  Tempo,
+  Track,
+} from "@/domain/project/type";
+
+export type EngineSongApiCall = {
+  operation: keyof ConstructorParameters<
+    typeof SongTrackRenderer
+  >[0]["engineSongApi"];
+  styleId: StyleId;
+};
 
 /**
  * SongTrackRenderer のテスト用のユーティリティー。
@@ -35,21 +48,21 @@ export class SongTrackRendererTestUtility {
   private readonly tpqn: number;
   private readonly tempos: Tempo[];
   private readonly engineId: EngineId;
-  private readonly singingTeacherStyleId: StyleId;
   private readonly frameRate: number;
+  private readonly isTensionSupported: boolean;
 
   constructor(constants: {
     tpqn: number;
     tempos: Tempo[];
     engineId: EngineId;
-    singingTeacherStyleId: StyleId;
     frameRate: number;
+    isTensionSupported: boolean;
   }) {
     this.tpqn = constants.tpqn;
     this.tempos = constants.tempos;
     this.engineId = constants.engineId;
-    this.singingTeacherStyleId = constants.singingTeacherStyleId;
     this.frameRate = constants.frameRate;
+    this.isTensionSupported = constants.isTensionSupported;
   }
 
   /**
@@ -60,45 +73,67 @@ export class SongTrackRendererTestUtility {
    */
   createSongTrackRendererUsingMock({
     playheadPositionGetter,
+    onEngineSongApiCall,
   }: {
     playheadPositionGetter: () => number;
+    onEngineSongApiCall?: (call: EngineSongApiCall) => void;
   }) {
     const mock = createOpenAPIEngineMock();
 
     const songTrackRenderer = new SongTrackRenderer({
       config: {
-        singingTeacherStyleId: this.singingTeacherStyleId,
         lastRestDurationSeconds: 0.5,
         fadeOutDurationSeconds: 0.15,
         firstRestMinDurationSeconds: 0.12,
       },
       engineSongApi: {
         fetchFrameAudioQuery: async (args) => {
+          onEngineSongApiCall?.({
+            operation: "fetchFrameAudioQuery",
+            styleId: args.styleId,
+          });
           const query = await mock.singFrameAudioQuery({
             speaker: 0,
             score: { notes: args.notes },
           });
-          return { ...query, frameRate: this.frameRate };
+          return {
+            ...query,
+            // テンションに対応していないエンジンは、tensionの無いクエリを返す
+            tension: this.isTensionSupported ? query.tension : undefined,
+            frameRate: this.frameRate,
+          };
         },
         fetchSingFrameF0: async (args) => {
+          onEngineSongApiCall?.({
+            operation: "fetchSingFrameF0",
+            styleId: args.styleId,
+          });
           return await mock.singFrameF0({
             speaker: 0,
-            bodySingFrameF0SingFrameF0Post: {
+            bodySingFrameF0: {
               score: { notes: args.notes },
               frameAudioQuery: args.query,
             },
           });
         },
         fetchSingFrameVolume: async (args) => {
+          onEngineSongApiCall?.({
+            operation: "fetchSingFrameVolume",
+            styleId: args.styleId,
+          });
           return await mock.singFrameVolume({
             speaker: 0,
-            bodySingFrameVolumeSingFrameVolumePost: {
+            bodySingFrameVolume: {
               score: { notes: args.notes },
               frameAudioQuery: args.query,
             },
           });
         },
         frameSynthesis: async (args) => {
+          onEngineSongApiCall?.({
+            operation: "frameSynthesis",
+            styleId: args.styleId,
+          });
           return await mock.frameSynthesis({
             speaker: 0,
             frameAudioQuery: args.query,
@@ -118,7 +153,14 @@ export class SongTrackRendererTestUtility {
    * @returns スナップショットオブジェクト。
    */
   createSnapshotObject(
-    trackEntries: [TrackId, { singer?: Singer; notes: Note[] }][],
+    trackEntries: [
+      TrackId,
+      {
+        singer?: Singer;
+        singingTeacher?: SingingTeacher;
+        notes: Note[];
+      },
+    ][],
   ): SnapshotForRender {
     const tracks = new Map<TrackId, Track>();
     for (const trackEntry of trackEntries) {
@@ -141,6 +183,9 @@ export class SongTrackRendererTestUtility {
       tracks,
       trackOverlappingNoteIds,
       engineFrameRates: new Map([[this.engineId, this.frameRate]]),
+      engineTensionSupports: new Map([
+        [this.engineId, this.isTensionSupported],
+      ]),
       editorFrameRate: this.frameRate,
       defaultLyricMode: "doremi",
     };

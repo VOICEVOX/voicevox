@@ -6,8 +6,8 @@ import type {
   EngineSettingType,
   MessageBoxReturnValue,
   NativeThemeType,
-  TextAsset,
   ToolbarSettingType,
+  UrlString,
 } from "@/type/preload";
 import type { AltPortInfos } from "@/store/type";
 import type { Result } from "@/type/result";
@@ -17,11 +17,6 @@ import type { HotkeySettingType } from "@/domain/hotkeyAction";
  * invoke, handle
  */
 export type IpcIHData = {
-  GET_TEXT_ASSET: {
-    args: [textType: keyof TextAsset];
-    return: TextAsset[keyof TextAsset];
-  };
-
   GET_ALT_PORT_INFOS: {
     args: [];
     return: AltPortInfos;
@@ -231,14 +226,14 @@ export type IpcIHData = {
     return: Result<Uint8Array>;
   };
 
-  HAS_DOWNLOADABLE_DEFAULT_ENGINE: {
-    args: [];
-    return: boolean;
-  };
-
   GET_DOWNLOADABLE_DEFAULT_ENGINE_PACKAGE_IDS: {
     args: [];
     return: EngineId[];
+  };
+
+  GET_ENGINE_PACKAGE_UPDATE_INFOS_URL: {
+    args: [obj: { engineId: EngineId }];
+    return: UrlString;
   };
 };
 

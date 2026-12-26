@@ -8,7 +8,7 @@
       />
       <KeepAlive>
         <Component
-          :is="openedEditor == 'talk' ? TalkEditor : SingEditor"
+          :is="openedEditor == 'talk' ? TalkEditor : SongEditor"
           v-if="openedEditor != undefined"
           :key="openedEditor"
           :isEnginesReady
@@ -25,28 +25,28 @@ import { watch, onMounted, ref, computed, toRaw, watchEffect } from "vue";
 import { useGtm } from "@gtm-support/vue-gtm";
 import { TooltipProvider } from "reka-ui";
 import { useCommonMenuBarData } from "./Menu/MenuBar/useCommonMenuBarData";
-import TalkEditor from "@/components/Talk/TalkEditor.vue";
-import SingEditor from "@/components/Sing/SingEditor.vue";
-import type { EngineId } from "@/type/preload";
-import ErrorBoundary from "@/components/ErrorBoundary.vue";
-import { useStore } from "@/store";
-import { useHotkeyManager } from "@/plugins/hotkeyPlugin";
-import AllDialog from "@/components/Dialog/AllDialog.vue";
-import MenuBar from "@/components/Menu/MenuBar/MenuBar.vue";
-import { useMenuBarData as useTalkMenuBarData } from "@/components/Talk/menuBarData";
-import { useMenuBarData as useSingMenuBarData } from "@/components/Sing/menuBarData";
-import { setFontToCss, setThemeToCss } from "@/domain/dom";
-import { concatMenuBarData } from "@/components/Menu/MenuBar/menuBarData";
-import { isElectron } from "@/helpers/platform";
-import { useElectronMenuBarData } from "@/backend/electron/renderer/menuBarData";
+import TalkEditor from "./Talk/TalkEditor.vue";
+import SongEditor from "./Song/SongEditor.vue";
+import ErrorBoundary from "./ErrorBoundary.vue";
+import AllDialog from "./Dialog/AllDialog.vue";
+import MenuBar from "./Menu/MenuBar/MenuBar.vue";
+import { useMenuBarData as useTalkMenuBarData } from "./Talk/menuBarData";
+import { useMenuBarData as useSongMenuBarData } from "./Song/menuBarData";
+import { concatMenuBarData } from "./Menu/MenuBar/menuBarData";
 import { removeNullableAndBoolean } from "@/helpers/arrayHelper";
+import { useElectronMenuBarData } from "@/backend/electron/renderer/menuBarData";
+import { isElectron } from "@/helpers/platform";
+import { setFontToCss, setThemeToCss } from "@/domain/dom";
+import { useHotkeyManager } from "@/plugins/hotkeyPlugin";
+import { useStore } from "@/store";
+import type { EngineId } from "@/type/preload";
 
 const store = useStore();
 
 // TODO: useMenuBarData系の関数をcomposableじゃなくする
 const commonMenuBarData = useCommonMenuBarData(store);
 const talkMenuBarData = useTalkMenuBarData(store);
-const singMenuBarData = useSingMenuBarData(store);
+const songMenuBarData = useSongMenuBarData(store);
 const electronMenuBarData = useElectronMenuBarData(store);
 
 const subMenuData = computed(() =>
@@ -54,7 +54,7 @@ const subMenuData = computed(() =>
     removeNullableAndBoolean([
       commonMenuBarData,
       store.state.openedEditor === "talk" && talkMenuBarData,
-      store.state.openedEditor === "song" && singMenuBarData,
+      store.state.openedEditor === "song" && songMenuBarData,
       isElectron && electronMenuBarData,
     ]),
   ),
@@ -101,13 +101,6 @@ watchEffect(() => {
     }
   }
   setThemeToCss(theme);
-});
-
-// ソングの再生デバイスを同期
-watchEffect(() => {
-  void store.actions.APPLY_DEVICE_ID_TO_AUDIO_CONTEXT({
-    device: store.state.savingSetting.audioOutputDevice,
-  });
 });
 
 // ソフトウェアを初期化

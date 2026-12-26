@@ -14,8 +14,12 @@ import { showErrorDialog } from "@/components/Dialog/Dialog";
 
 type LatestInfoState =
   | { type: "loading" }
-  | { type: "fetched"; info: EnginePackageLatestInfo }
-  | { type: "fetchError" };
+  | {
+      type: "fetched";
+      info: EnginePackageLatestInfo;
+      selectedRuntimeTarget: RuntimeTarget;
+    }
+  | { type: "fetchError"; error: unknown };
 
 type AllEngineState =
   | {
@@ -28,59 +32,20 @@ type AllEngineState =
       engineStates: Record<EngineId, EngineState>;
     };
 
-/**
- * TUnionの中のTTargetに当てはまるものにTAddedをマージした型を返す。
- *
- * これを他のファイルで使う場合は、この型を他のユーティリティ系のファイルに移動すること。
- *
- * @example
- * ```ts
- * type Hoge =
- *  | { type: "type1" }
- *  | { type: "type2"; field: string };
- *
- * type Result = MergeToTarget<
- *   Hoge,
- *   { type: "type2" },
- *   { newField: string }
- * >;
- *
- * // Resultは以下の型になる
- * type Result =
- *  | { type: "type1" }
- *  | { type: "type2"; field: string; newField: string }; // TAddedがマージされている
- * ```
- */
-type MergeToTarget<TUnion, TTarget, TAdded> = TUnion extends TTarget
-  ? TUnion & TAdded
-  : TUnion;
-
-export type EngineProgressInfo =
-  | {
-      type: "idle" | "unavailable";
-    }
-  | {
-      progress: number;
-      type: "download" | "install";
-    };
+type EngineInstallState =
+  | { type: "idle" }
+  | { type: "download"; progress: number }
+  | { type: "install"; progress: number };
 
 type EngineState = {
+  installState: EngineInstallState;
   embeddedInfo: EnginePackageEmbeddedInfo;
   currentInfo: EnginePackageCurrentInfo;
-
-  latestInfo: MergeToTarget<
-    LatestInfoState,
-    { type: "fetched" },
-    {
-      progress: EngineProgressInfo;
-      selectedRuntimeTarget: RuntimeTarget;
-    }
-  >;
+  latestInfo: LatestInfoState;
 };
 
 export type LaunchEditorState =
-  | { enabled: true }
-  | { enabled: false; reason: string };
+  { enabled: true } | { enabled: false; reason: string };
 
 function createWelcomeStore() {
   const allEngineState = ref<AllEngineState>({
@@ -88,21 +53,16 @@ function createWelcomeStore() {
   });
 
   const launchEditorState = computed<LaunchEditorState>(() => {
-    if (
-      allEngineState.value.type === "uninitialized" ||
-      allEngineState.value.type === "loading"
-    ) {
+    const allEngineStateLoaded = allEngineState.value;
+    if (allEngineStateLoaded.type !== "loaded") {
       return { enabled: false, reason: "エンジンの情報を読み込み中です。" };
     }
-    const allEngineStateLoaded = allEngineState.value;
     if (
-      allEngineState.value.engineIds.some((engineId) => {
-        const latestInfo =
-          allEngineStateLoaded.engineStates[engineId].latestInfo;
-        return (
-          latestInfo.type === "fetched" && latestInfo.progress.type !== "idle"
-        );
-      })
+      allEngineStateLoaded.engineIds.some(
+        (engineId) =>
+          allEngineStateLoaded.engineStates[engineId].installState.type !==
+          "idle",
+      )
     ) {
       return { enabled: false, reason: "エンジンをインストール中です。" };
     }
@@ -167,32 +127,14 @@ function createWelcomeStore() {
     return allEngineState.value.engineStates[engineId];
   };
 
-  const getEngineProgress = (engineId: EngineId): EngineProgressInfo => {
-    if (allEngineState.value.type !== "loaded") {
-      return { type: "unavailable" };
-    }
-    const engineState = allEngineState.value.engineStates[engineId];
-    if (engineState.latestInfo.type !== "fetched") {
-      return { type: "unavailable" };
-    }
-    return engineState.latestInfo.progress;
-  };
-
-  const setEngineProgress = (
+  const setEngineInstallState = (
     engineId: EngineId,
-    progressInfo: EngineProgressInfo,
+    installState: EngineInstallState,
   ) => {
-    if (allEngineState.value.type !== "loaded") {
-      throw new UnreachableError();
-    }
-    const engineState = allEngineState.value.engineStates[engineId];
-    if (engineState.latestInfo.type !== "fetched") {
-      throw new UnreachableError();
-    }
-    engineState.latestInfo.progress = progressInfo;
+    getEngineState(engineId).installState = installState;
   };
 
-  const loadEngineEmbeddedInfos = async () => {
+  const fetchEngineInfos = async () => {
     allEngineState.value = { type: "loading" };
 
     const engineIds =
@@ -203,6 +145,7 @@ function createWelcomeStore() {
         const info =
           await window.welcomeBackend.getEnginePackageEmbeddedInfo(engineId);
         engineStates[engineId] = {
+          installState: { type: "idle" },
           embeddedInfo: info,
           currentInfo: { status: "notInstalled" },
           latestInfo: { type: "loading" },
@@ -215,9 +158,12 @@ function createWelcomeStore() {
       engineStates,
     };
 
-    for (const engineId of engineIds) {
-      void fetchCurrentEngineInfo(engineId);
-    }
+    await Promise.all(
+      engineIds.map(async (engineId) => {
+        await fetchCurrentEngineInfo(engineId);
+        await fetchEngineLatestInfo(engineId);
+      }),
+    );
   };
 
   const fetchCurrentEngineInfo = async (engineId: EngineId) => {
@@ -228,7 +174,6 @@ function createWelcomeStore() {
       await window.welcomeBackend.getEnginePackageCurrentInfo(engineId);
     const engineState = allEngineState.value.engineStates[engineId];
     engineState.currentInfo = currentInfo;
-    void fetchEngineLatestInfo(engineId);
   };
 
   const fetchEngineLatestInfo = async (engineId: EngineId) => {
@@ -243,7 +188,6 @@ function createWelcomeStore() {
       engineState.latestInfo = {
         type: "fetched",
         info,
-        progress: { type: "idle" },
         selectedRuntimeTarget: getDefaultRuntimeTarget(engineId, info),
       };
     } catch (error) {
@@ -251,7 +195,10 @@ function createWelcomeStore() {
         `Engine package ${engineId} remote info fetch failed`,
         error,
       );
-      engineState.latestInfo = { type: "fetchError" };
+      engineState.latestInfo = {
+        type: "fetchError",
+        error,
+      };
     }
   };
 
@@ -262,14 +209,19 @@ function createWelcomeStore() {
     setThemeToCss(theme);
   };
 
-  const installEngine = async (engineId: EngineId) => {
+  const downloadAndInstallEngine = async (
+    engineId: EngineId,
+  ): Promise<"succeeded" | "failed"> => {
     const target = getSelectedRuntimeTarget(engineId);
-    setEngineProgress(engineId, { type: "download", progress: 0 });
+    setEngineInstallState(engineId, { type: "download", progress: 0 });
     try {
       window.welcomeBackend.logInfo(
         `Engine package ${engineId} installation started.`,
       );
-      await window.welcomeBackend.installEngine({ engineId, target });
+      await window.welcomeBackend.downloadAndInstallEngine({
+        engineId,
+        target,
+      });
       window.welcomeBackend.logInfo(
         `Engine package ${engineId} installation completed.`,
       );
@@ -279,8 +231,29 @@ function createWelcomeStore() {
         error,
       );
       await showErrorDialog("エンジンのインストールに失敗しました", error);
+      return "failed";
     } finally {
-      setEngineProgress(engineId, { type: "idle" });
+      setEngineInstallState(engineId, { type: "idle" });
+      void fetchCurrentEngineInfo(engineId);
+    }
+
+    return "succeeded";
+  };
+
+  const installEngineFromLocalVvpp = async (
+    engineId: EngineId,
+  ): Promise<"succeeded" | "canceled" | "failed"> => {
+    setEngineInstallState(engineId, { type: "install", progress: 0 });
+    try {
+      const installed =
+        await window.welcomeBackend.installEngineFromLocalVvpp(engineId);
+      return installed ? "succeeded" : "canceled";
+    } catch (error) {
+      window.welcomeBackend.logError("Local engine installation failed", error);
+      await showErrorDialog("エンジンのインストールに失敗しました", error);
+      return "failed";
+    } finally {
+      setEngineInstallState(engineId, { type: "idle" });
       void fetchCurrentEngineInfo(engineId);
     }
   };
@@ -292,27 +265,29 @@ function createWelcomeStore() {
     void window.welcomeBackend.launchMainWindow();
   };
 
-  const initialize = () => {
+  const startup = async () => {
     window.welcomeBackend.registerIpcHandler({
-      updateEngineDownloadProgress: ({ engineId, progress, type }) => {
-        setEngineProgress(engineId, { progress, type });
+      updateEngineInstallProgress: ({ engineId, progress, type }) => {
+        setEngineInstallState(engineId, { progress, type });
       },
     });
-    void loadEngineEmbeddedInfos();
-    void applyThemeFromConfig();
+    void applyThemeFromConfig().then(() => {
+      void window.welcomeBackend.displayReady();
+    });
+
+    await fetchEngineInfos();
   };
 
   return {
+    installEngineFromLocalVvpp,
     allEngineState,
     launchEditorState,
-    getSelectedRuntimeTarget,
     setSelectedRuntimeTarget,
     getEngineState,
-    getEngineProgress,
     fetchEngineLatestInfo,
-    installEngine,
+    downloadAndInstallEngine,
     switchToMainWindow,
-    initialize,
+    startup,
   };
 }
 

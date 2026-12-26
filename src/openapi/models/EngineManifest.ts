@@ -12,24 +12,27 @@
  * Do not edit the class manually.
  */
 
-import { exists, mapValues } from '../runtime';
+import { mapValues } from '../runtime';
 import type { LicenseInfo } from './LicenseInfo';
 import {
     LicenseInfoFromJSON,
     LicenseInfoFromJSONTyped,
     LicenseInfoToJSON,
+    LicenseInfoToJSONTyped,
 } from './LicenseInfo';
 import type { SupportedFeatures } from './SupportedFeatures';
 import {
     SupportedFeaturesFromJSON,
     SupportedFeaturesFromJSONTyped,
     SupportedFeaturesToJSON,
+    SupportedFeaturesToJSONTyped,
 } from './SupportedFeatures';
 import type { UpdateInfo } from './UpdateInfo';
 import {
     UpdateInfoFromJSON,
     UpdateInfoFromJSONTyped,
     UpdateInfoToJSON,
+    UpdateInfoToJSONTyped,
 } from './UpdateInfo';
 
 /**
@@ -40,80 +43,54 @@ import {
 export interface EngineManifest {
     /**
      * マニフェストのバージョン
-     * @type {string}
-     * @memberof EngineManifest
      */
     manifestVersion: string;
     /**
      * エンジン名
-     * @type {string}
-     * @memberof EngineManifest
      */
     name: string;
     /**
      * ブランド名
-     * @type {string}
-     * @memberof EngineManifest
      */
     brandName: string;
     /**
      * エンジンのUUID
-     * @type {string}
-     * @memberof EngineManifest
      */
     uuid: string;
     /**
      * エンジンのURL
-     * @type {string}
-     * @memberof EngineManifest
      */
     url: string;
     /**
      * エンジンのアイコンをBASE64エンコードしたもの
-     * @type {string}
-     * @memberof EngineManifest
      */
     icon: string;
     /**
      * デフォルトのサンプリング周波数
-     * @type {number}
-     * @memberof EngineManifest
      */
     defaultSamplingRate: number;
     /**
      * エンジンのフレームレート
-     * @type {number}
-     * @memberof EngineManifest
      */
     frameRate: number;
     /**
      * エンジンの利用規約
-     * @type {string}
-     * @memberof EngineManifest
      */
     termsOfService: string;
     /**
      * エンジンのアップデート情報
-     * @type {Array<UpdateInfo>}
-     * @memberof EngineManifest
      */
     updateInfos: Array<UpdateInfo>;
     /**
      * 依存関係のライセンス情報
-     * @type {Array<LicenseInfo>}
-     * @memberof EngineManifest
      */
     dependencyLicenses: Array<LicenseInfo>;
     /**
      * エンジンが対応するvvlibのバージョン
-     * @type {string}
-     * @memberof EngineManifest
      */
     supportedVvlibManifestVersion?: string;
     /**
      * エンジンが持つ機能
-     * @type {SupportedFeatures}
-     * @memberof EngineManifest
      */
     supportedFeatures: SupportedFeatures;
 }
@@ -121,22 +98,20 @@ export interface EngineManifest {
 /**
  * Check if a given object implements the EngineManifest interface.
  */
-export function instanceOfEngineManifest(value: object): boolean {
-    let isInstance = true;
-    isInstance = isInstance && "manifestVersion" in value;
-    isInstance = isInstance && "name" in value;
-    isInstance = isInstance && "brandName" in value;
-    isInstance = isInstance && "uuid" in value;
-    isInstance = isInstance && "url" in value;
-    isInstance = isInstance && "icon" in value;
-    isInstance = isInstance && "defaultSamplingRate" in value;
-    isInstance = isInstance && "frameRate" in value;
-    isInstance = isInstance && "termsOfService" in value;
-    isInstance = isInstance && "updateInfos" in value;
-    isInstance = isInstance && "dependencyLicenses" in value;
-    isInstance = isInstance && "supportedFeatures" in value;
-
-    return isInstance;
+export function instanceOfEngineManifest(value: object): value is EngineManifest {
+    if ((!('manifestVersion' in (value as Record<string, any>)) && !('manifest_version' in (value as Record<string, any>))) || ((value as Record<string, any>)['manifestVersion'] === undefined && (value as Record<string, any>)['manifest_version'] === undefined)) return false;
+    if (!('name' in value) || value['name'] === undefined) return false;
+    if ((!('brandName' in (value as Record<string, any>)) && !('brand_name' in (value as Record<string, any>))) || ((value as Record<string, any>)['brandName'] === undefined && (value as Record<string, any>)['brand_name'] === undefined)) return false;
+    if (!('uuid' in value) || value['uuid'] === undefined) return false;
+    if (!('url' in value) || value['url'] === undefined) return false;
+    if (!('icon' in value) || value['icon'] === undefined) return false;
+    if ((!('defaultSamplingRate' in (value as Record<string, any>)) && !('default_sampling_rate' in (value as Record<string, any>))) || ((value as Record<string, any>)['defaultSamplingRate'] === undefined && (value as Record<string, any>)['default_sampling_rate'] === undefined)) return false;
+    if ((!('frameRate' in (value as Record<string, any>)) && !('frame_rate' in (value as Record<string, any>))) || ((value as Record<string, any>)['frameRate'] === undefined && (value as Record<string, any>)['frame_rate'] === undefined)) return false;
+    if ((!('termsOfService' in (value as Record<string, any>)) && !('terms_of_service' in (value as Record<string, any>))) || ((value as Record<string, any>)['termsOfService'] === undefined && (value as Record<string, any>)['terms_of_service'] === undefined)) return false;
+    if ((!('updateInfos' in (value as Record<string, any>)) && !('update_infos' in (value as Record<string, any>))) || ((value as Record<string, any>)['updateInfos'] === undefined && (value as Record<string, any>)['update_infos'] === undefined)) return false;
+    if ((!('dependencyLicenses' in (value as Record<string, any>)) && !('dependency_licenses' in (value as Record<string, any>))) || ((value as Record<string, any>)['dependencyLicenses'] === undefined && (value as Record<string, any>)['dependency_licenses'] === undefined)) return false;
+    if ((!('supportedFeatures' in (value as Record<string, any>)) && !('supported_features' in (value as Record<string, any>))) || ((value as Record<string, any>)['supportedFeatures'] === undefined && (value as Record<string, any>)['supported_features'] === undefined)) return false;
+    return true;
 }
 
 export function EngineManifestFromJSON(json: any): EngineManifest {
@@ -144,7 +119,7 @@ export function EngineManifestFromJSON(json: any): EngineManifest {
 }
 
 export function EngineManifestFromJSONTyped(json: any, ignoreDiscriminator: boolean): EngineManifest {
-    if ((json === undefined) || (json === null)) {
+    if (json == null) {
         return json;
     }
     return {
@@ -160,33 +135,35 @@ export function EngineManifestFromJSONTyped(json: any, ignoreDiscriminator: bool
         'termsOfService': json['terms_of_service'],
         'updateInfos': ((json['update_infos'] as Array<any>).map(UpdateInfoFromJSON)),
         'dependencyLicenses': ((json['dependency_licenses'] as Array<any>).map(LicenseInfoFromJSON)),
-        'supportedVvlibManifestVersion': !exists(json, 'supported_vvlib_manifest_version') ? undefined : json['supported_vvlib_manifest_version'],
+        'supportedVvlibManifestVersion': json['supported_vvlib_manifest_version'] == null ? undefined : json['supported_vvlib_manifest_version'],
         'supportedFeatures': SupportedFeaturesFromJSON(json['supported_features']),
     };
 }
 
-export function EngineManifestToJSON(value?: EngineManifest | null): any {
-    if (value === undefined) {
-        return undefined;
+export function EngineManifestToJSON(json: any): EngineManifest {
+    return EngineManifestToJSONTyped(json, false);
+}
+
+export function EngineManifestToJSONTyped(value?: EngineManifest | null, ignoreDiscriminator: boolean = false): any {
+    if (value == null) {
+        return value;
     }
-    if (value === null) {
-        return null;
-    }
+
     return {
         
-        'manifest_version': value.manifestVersion,
-        'name': value.name,
-        'brand_name': value.brandName,
-        'uuid': value.uuid,
-        'url': value.url,
-        'icon': value.icon,
-        'default_sampling_rate': value.defaultSamplingRate,
-        'frame_rate': value.frameRate,
-        'terms_of_service': value.termsOfService,
-        'update_infos': ((value.updateInfos as Array<any>).map(UpdateInfoToJSON)),
-        'dependency_licenses': ((value.dependencyLicenses as Array<any>).map(LicenseInfoToJSON)),
-        'supported_vvlib_manifest_version': value.supportedVvlibManifestVersion,
-        'supported_features': SupportedFeaturesToJSON(value.supportedFeatures),
+        'manifest_version': value['manifestVersion'],
+        'name': value['name'],
+        'brand_name': value['brandName'],
+        'uuid': value['uuid'],
+        'url': value['url'],
+        'icon': value['icon'],
+        'default_sampling_rate': value['defaultSamplingRate'],
+        'frame_rate': value['frameRate'],
+        'terms_of_service': value['termsOfService'],
+        'update_infos': ((value['updateInfos'] as Array<any>).map(UpdateInfoToJSON)),
+        'dependency_licenses': ((value['dependencyLicenses'] as Array<any>).map(LicenseInfoToJSON)),
+        'supported_vvlib_manifest_version': value['supportedVvlibManifestVersion'],
+        'supported_features': SupportedFeaturesToJSON(value['supportedFeatures']),
     };
 }
 

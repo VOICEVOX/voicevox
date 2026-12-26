@@ -6,11 +6,11 @@ import {
 } from "./backend/apiLoader";
 import type { WelcomeIpcIHData } from "./backend/ipcType";
 import type { WelcomeSandbox } from "./preloadType";
+import type { EngineId } from "@/type/preload";
 import {
   getOrThrowTransferableResult,
   wrapToTransferableResult,
 } from "@/backend/electron/transferableResultHelper";
-import type { EngineId } from "@/type/preload";
 
 type WelcomeIpcRendererInvoke = {
   [K in keyof WelcomeIpcIHData]: (
@@ -33,8 +33,11 @@ const ipcRendererInvokeProxy = new Proxy(
 ) as WelcomeIpcRendererInvoke;
 
 const api: WelcomeSandbox = {
-  installEngine: (obj) => {
-    return ipcRendererInvokeProxy.INSTALL_ENGINE(obj);
+  installEngineFromLocalVvpp: (engineId) => {
+    return ipcRendererInvokeProxy.INSTALL_ENGINE_FROM_LOCAL_VVPP({ engineId });
+  },
+  downloadAndInstallEngine: (obj) => {
+    return ipcRendererInvokeProxy.DOWNLOAD_AND_INSTALL_ENGINE(obj);
   },
   getDownloadableDefaultEnginePackageIds: () => {
     return ipcRendererInvokeProxy.GET_DOWNLOADABLE_DEFAULT_ENGINE_PACKAGE_IDS();
@@ -56,17 +59,20 @@ const api: WelcomeSandbox = {
   getCurrentTheme: () => {
     return ipcRendererInvokeProxy.GET_CURRENT_THEME();
   },
+  displayReady: () => {
+    return ipcRendererInvokeProxy.ON_DISPLAY_READY();
+  },
   registerIpcHandler: (listeners) => {
     const {
-      updateEngineDownloadProgress,
+      updateEngineInstallProgress,
       detectMaximized,
       detectUnmaximized,
       detectEnterFullscreen,
       detectLeaveFullscreen,
     } = listeners;
-    if (updateEngineDownloadProgress) {
-      ipcRenderer.on("UPDATE_ENGINE_DOWNLOAD_PROGRESS", (_, args) => {
-        updateEngineDownloadProgress(
+    if (updateEngineInstallProgress) {
+      ipcRenderer.on("UPDATE_ENGINE_INSTALL_PROGRESS", (_, args) => {
+        updateEngineInstallProgress(
           args as {
             engineId: EngineId;
             progress: number;

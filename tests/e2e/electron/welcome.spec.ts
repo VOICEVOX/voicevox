@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { _electron as electron, expect, test } from "@playwright/test";
 import dotenv from "dotenv";
+import { expect, test } from "./fixtures";
 import { getUserTestDir } from "./helper";
 
 const defaultEngineId = "208cf94d-43d2-4cf5-abc0-9783cac36d29";
@@ -34,38 +34,34 @@ test.beforeEach(async () => {
   });
 });
 
-test("エディタウィンドウを起動できる", async () => {
-  const app = await electron.launch({
-    args: ["--no-sandbox", "."], // NOTE: --no-sandbox はUbuntu 24.04で動かすのに必要
-    timeout: process.env.CI ? 0 : 60000,
+test("エディタウィンドウを起動できる", async ({ launchElectronApp }) => {
+  const app = await launchElectronApp();
+
+  const welcomePage = await app.firstWindow({
+    timeout: process.env.CI ? 90000 : 60000,
+  });
+  const editorPagePromise = app.waitForEvent("window", {
+    timeout: 0,
   });
 
-  const welcomePage =
-    await test.step("デフォルトエンジンをインストールする", async () => {
-      app.on("console", (msg) => {
-        console.log(msg.text());
-      });
-
-      const welcomePage = await app.firstWindow({
-        timeout: process.env.CI ? 90000 : 60000,
-      });
-      await welcomePage.waitForSelector("text=エンジンのセットアップ", {
-        timeout: 60000,
-      });
-
-      const install = welcomePage.getByText(/インストール（.+?）/);
-      await install.waitFor({
-        timeout: 60000,
-      });
-      await install.click();
-
-      const reinstall = welcomePage.getByText(/再インストール（.+?）/);
-      await reinstall.waitFor({
-        timeout: 60000,
-      });
-
-      return welcomePage;
+  await test.step("デフォルトエンジンをインストールする", async () => {
+    await welcomePage.waitForSelector("text=エンジンのセットアップ", {
+      timeout: 60000,
     });
+
+    const install = welcomePage.getByText(/インストール（.+?）/);
+    await install.waitFor({
+      timeout: 60000,
+    });
+    await install.click();
+
+    const installed = welcomePage.getByRole("button", {
+      name: "インストール済み",
+    });
+    await installed.waitFor({
+      timeout: 60000,
+    });
+  });
 
   await test.step("エディタを起動する", async () => {
     const launchEditor = welcomePage.getByText(/エディタを起動/);
@@ -76,26 +72,21 @@ test("エディタウィンドウを起動できる", async () => {
   });
 
   await test.step("エディタウィンドウが開く", async () => {
-    const editorPage = await app.waitForEvent("window", {
-      timeout: process.env.CI ? 90000 : 60000,
-    });
+    const editorPage = await editorPagePromise;
     await editorPage.waitForSelector("text=利用規約に関するお知らせ", {
       timeout: 60000,
     });
   });
-
-  await app.close();
 });
 
-test("Welcome画面でエンジンをアップデートできる", async () => {
+test("Welcome画面でエンジンをアップデートできる", async ({
+  launchElectronApp,
+}) => {
   await test.step("古いエンジンを配置する", async () => {
     await installOldEngine();
   });
 
-  const app = await electron.launch({
-    args: ["--no-sandbox", "."], // NOTE: --no-sandbox はUbuntu 24.04で動かすのに必要
-    timeout: process.env.CI ? 0 : 60000,
-  });
+  const app = await launchElectronApp();
 
   // ダミーエンジンは起動できずに異常終了するため、エラーダイアログが表示される。
   // これをモックしてテストが失敗しないようにする。
@@ -112,10 +103,6 @@ test("Welcome画面でエンジンをアップデートできる", async () => {
     };
   });
 
-  app.on("console", (msg) => {
-    console.log(msg.text());
-  });
-
   const welcomePage = await test.step("Welcome画面に移動する", async () => {
     const mainPage = await app.firstWindow({
       timeout: process.env.CI ? 90000 : 60000,
@@ -127,7 +114,9 @@ test("Welcome画面でエンジンをアップデートできる", async () => {
     });
     await engineMenu.click();
 
-    const moveToWelcomePage = mainPage.getByText(/エンジンのセットアップ/);
+    const moveToWelcomePage = mainPage.getByText("エンジンの管理", {
+      exact: true,
+    });
     await moveToWelcomePage.waitFor({
       timeout: 60000,
     });
@@ -151,8 +140,10 @@ test("Welcome画面でエンジンをアップデートできる", async () => {
   });
 
   await test.step("アップデート後の状態に切り替わる", async () => {
-    const reinstallButton = welcomePage.getByText(/再インストール（.+?）/);
-    await reinstallButton.waitFor({
+    const installedButton = welcomePage.getByRole("button", {
+      name: "インストール済み",
+    });
+    await installedButton.waitFor({
       timeout: 60000,
     });
   });
@@ -171,6 +162,4 @@ test("Welcome画面でエンジンをアップデートできる", async () => {
       timeout: 60000,
     });
   });
-
-  await app.close();
 });

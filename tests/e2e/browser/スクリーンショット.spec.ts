@@ -24,7 +24,8 @@ test("メイン画面の表示", async ({ page }) => {
   await expect(page).toHaveScreenshot("トーク画面.png");
 
   // ソング画面の表示
-  await page.getByText("ソング").click();
-  await expect(page.getByText("ソング")).toBeEnabled(); // 無効化が解除されるまで待つ
+  const songButton = page.getByRole("button", { name: "ソング", exact: true });
+  await songButton.click();
+  await expect(songButton).toBeEnabled(); // 無効化が解除されるまで待つ
   await expect(page).toHaveScreenshot("ソング画面.png");
 });

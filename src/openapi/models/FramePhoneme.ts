@@ -12,12 +12,13 @@
  * Do not edit the class manually.
  */
 
-import { exists, mapValues } from '../runtime';
+import { mapValues } from '../runtime';
 import type { Seeding } from './Seeding';
 import {
     SeedingFromJSON,
     SeedingFromJSONTyped,
     SeedingToJSON,
+    SeedingToJSONTyped,
 } from './Seeding';
 
 /**
@@ -28,26 +29,18 @@ import {
 export interface FramePhoneme {
     /**
      * 音素
-     * @type {string}
-     * @memberof FramePhoneme
      */
     phoneme: string;
     /**
      * 音素のフレーム長
-     * @type {number}
-     * @memberof FramePhoneme
      */
     frameLength: number;
     /**
-     * 
-     * @type {string}
-     * @memberof FramePhoneme
+     * 音符のID
      */
     noteId?: string | null;
     /**
-     * 
-     * @type {Seeding}
-     * @memberof FramePhoneme
+     * 乱数のシード設定。null の場合は同じ入力でも結果が変わる。
      */
     seeding?: Seeding | null;
 }
@@ -55,12 +48,10 @@ export interface FramePhoneme {
 /**
  * Check if a given object implements the FramePhoneme interface.
  */
-export function instanceOfFramePhoneme(value: object): boolean {
-    let isInstance = true;
-    isInstance = isInstance && "phoneme" in value;
-    isInstance = isInstance && "frameLength" in value;
-
-    return isInstance;
+export function instanceOfFramePhoneme(value: object): value is FramePhoneme {
+    if (!('phoneme' in value) || value['phoneme'] === undefined) return false;
+    if ((!('frameLength' in (value as Record<string, any>)) && !('frame_length' in (value as Record<string, any>))) || ((value as Record<string, any>)['frameLength'] === undefined && (value as Record<string, any>)['frame_length'] === undefined)) return false;
+    return true;
 }
 
 export function FramePhonemeFromJSON(json: any): FramePhoneme {
@@ -68,31 +59,33 @@ export function FramePhonemeFromJSON(json: any): FramePhoneme {
 }
 
 export function FramePhonemeFromJSONTyped(json: any, ignoreDiscriminator: boolean): FramePhoneme {
-    if ((json === undefined) || (json === null)) {
+    if (json == null) {
         return json;
     }
     return {
         
         'phoneme': json['phoneme'],
         'frameLength': json['frame_length'],
-        'noteId': !exists(json, 'note_id') ? undefined : json['note_id'],
-        'seeding': !exists(json, 'seeding') ? undefined : SeedingFromJSON(json['seeding']),
+        'noteId': json['note_id'] === undefined ? undefined : json['note_id'] === null ? null : json['note_id'],
+        'seeding': json['seeding'] === undefined ? undefined : json['seeding'] === null ? null : SeedingFromJSON(json['seeding']),
     };
 }
 
-export function FramePhonemeToJSON(value?: FramePhoneme | null): any {
-    if (value === undefined) {
-        return undefined;
+export function FramePhonemeToJSON(json: any): FramePhoneme {
+    return FramePhonemeToJSONTyped(json, false);
+}
+
+export function FramePhonemeToJSONTyped(value?: FramePhoneme | null, ignoreDiscriminator: boolean = false): any {
+    if (value == null) {
+        return value;
     }
-    if (value === null) {
-        return null;
-    }
+
     return {
         
-        'phoneme': value.phoneme,
-        'frame_length': value.frameLength,
-        'note_id': value.noteId,
-        'seeding': SeedingToJSON(value.seeding),
+        'phoneme': value['phoneme'],
+        'frame_length': value['frameLength'],
+        'note_id': value['noteId'],
+        'seeding': SeedingToJSON(value['seeding']),
     };
 }
 

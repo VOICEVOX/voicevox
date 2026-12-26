@@ -23,8 +23,8 @@ on:
         default: false
 
 env:
-  VOICEVOX_ENGINE_VERSION: 0.25.2
-  VOICEVOX_RESOURCE_VERSION: 0.25.2
+  VOICEVOX_ENGINE_VERSION: 0.26.2
+  VOICEVOX_RESOURCE_VERSION: 0.26.1
   VOICEVOX_EDITOR_VERSION:
     |- # workflow_dispatchのバージョン名か、999.999.999-developが入る
     ${{ github.event.inputs.version || '999.999.999-develop' }}
@@ -48,96 +48,146 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # Linux NVIDIA GPU
-          - artifact_name: linux-nvidia-prepackage
+          # Linux (x64)
+          - artifact_name: linux-prepackage
             artifact_path: dist_electron/linux-unpacked
-            voicevox_engine_asset_name: linux-nvidia
             package_name: voicevox
-            compressed_artifact_name: voicevox-linux-nvidia
-            app_asar_dir: prepackage/resources
-            installer_artifact_name: linux-nvidia-appimage
+            compressed_artifact_name: voicevox-linux
+            installer_artifact_name: linux-appimage
             linux_artifact_name: "VOICEVOX.${ext}"
             linux_executable_name: voicevox
             linux_appimage_7z_name: VOICEVOX.AppImage
             os: ubuntu-22.04
+            env_file: .env.download-vvpp
+          # Linux (arm64)
+          - artifact_name: linux-arm64-prepackage
+            artifact_path: dist_electron/linux-arm64-unpacked
+            package_name: voicevox
+            compressed_artifact_name: voicevox-linux-arm64
+            installer_artifact_name: linux-arm64-appimage
+            linux_artifact_name: "VOICEVOX.${version}-arm64.${ext}"
+            linux_executable_name: voicevox
+            linux_appimage_7z_name: VOICEVOX-ARM64.AppImage
+            os: ubuntu-22.04-arm
+            env_file: .env.download-vvpp
+          # Windows
+          - artifact_name: windows-prepackage
+            artifact_path: dist_electron/win-unpacked
+            package_name: voicevox
+            compressed_artifact_name: voicevox-windows
+            installer_artifact_name: windows-nsis-web
+            nsis_web_artifact_name: "VOICEVOX.Web.Setup.${version}.${ext}"
+            os: windows-2022
+            env_file: .env.download-vvpp
+          # macOS (x64)
+          - artifact_name: macos-x64-prepackage
+            artifact_path: dist_electron/mac
+            package_name: voicevox
+            compressed_artifact_name: voicevox-macos-x64
+            installer_artifact_name: macos-x64-dmg
+            macos_artifact_name: "VOICEVOX.${version}-x64.${ext}"
+            os: macos-15-intel
+            env_file: .env.download-vvpp
+          # macOS (arm64)
+          - artifact_name: macos-arm64-prepackage
+            artifact_path: dist_electron/mac-arm64
+            package_name: voicevox
+            compressed_artifact_name: voicevox-macos-arm64
+            installer_artifact_name: macos-arm64-dmg
+            macos_artifact_name: "VOICEVOX.${version}-arm64.${ext}"
+            os: macos-15
+            env_file: .env.download-vvpp
+
+          # Linux NVIDIA GPU
+          - artifact_name: linux-nvidia-prepackage
+            artifact_path: dist_electron/linux-unpacked
+            voicevox_engine_asset_name: linux-nvidia
+            package_name: voicevox-cuda
+            compressed_artifact_name: voicevox-linux-nvidia
+            installer_artifact_name: linux-nvidia-appimage
+            linux_artifact_name: "VOICEVOX-CUDA.${ext}"
+            linux_executable_name: voicevox
+            linux_appimage_7z_name: VOICEVOX-CUDA.AppImage
+            os: ubuntu-22.04
+            env_file: .env.embed-engine.linux
           # Linux CPU (x64)
           - artifact_name: linux-cpu-x64-prepackage
             artifact_path: dist_electron/linux-unpacked
             voicevox_engine_asset_name: linux-cpu-x64
             package_name: voicevox-cpu
             compressed_artifact_name: voicevox-linux-cpu-x64
-            app_asar_dir: prepackage/resources
             installer_artifact_name: linux-cpu-x64-appimage
-            linux_artifact_name: "VOICEVOX.${version}-x64.${ext}"
+            linux_artifact_name: "VOICEVOX-CPU.${version}-x64.${ext}"
             linux_executable_name: voicevox
             linux_appimage_7z_name: VOICEVOX-CPU-X64.AppImage
             os: ubuntu-22.04
+            env_file: .env.embed-engine.linux
           # Linux CPU (arm64)
           - artifact_name: linux-cpu-arm64-prepackage
             artifact_path: dist_electron/linux-arm64-unpacked
             voicevox_engine_asset_name: linux-cpu-arm64
             package_name: voicevox-cpu
             compressed_artifact_name: voicevox-linux-cpu-arm64
-            app_asar_dir: prepackage/resources
             installer_artifact_name: linux-cpu-arm64-appimage
-            linux_artifact_name: "VOICEVOX.${version}-arm64.${ext}"
+            linux_artifact_name: "VOICEVOX-CPU.${version}-arm64.${ext}"
             linux_executable_name: voicevox
             linux_appimage_7z_name: VOICEVOX-CPU-ARM64.AppImage
             os: ubuntu-22.04-arm
+            env_file: .env.embed-engine.linux
           # Windows CUDA
           - artifact_name: windows-nvidia-prepackage
             artifact_path: dist_electron/win-unpacked
             voicevox_engine_asset_name: windows-nvidia
             package_name: voicevox-cuda
             compressed_artifact_name: voicevox-windows-nvidia
-            app_asar_dir: prepackage/resources
             installer_artifact_name: windows-nvidia-nsis-web
             nsis_web_artifact_name: "VOICEVOX-CUDA.Web.Setup.${version}.${ext}"
             os: windows-2022
+            env_file: .env.embed-engine.windows
           # Windows CPU
           - artifact_name: windows-cpu-prepackage
             artifact_path: dist_electron/win-unpacked
             voicevox_engine_asset_name: windows-cpu
             package_name: voicevox-cpu
             compressed_artifact_name: voicevox-windows-cpu
-            app_asar_dir: prepackage/resources
             installer_artifact_name: windows-cpu-nsis-web
             nsis_web_artifact_name: "VOICEVOX-CPU.Web.Setup.${version}.${ext}"
             os: windows-2022
+            env_file: .env.embed-engine.windows
           # Windows DirectML
           - artifact_name: windows-directml-prepackage
             artifact_path: dist_electron/win-unpacked
             voicevox_engine_asset_name: windows-directml
-            package_name: voicevox
+            package_name: voicevox-directml
             compressed_artifact_name: voicevox-windows-directml
-            app_asar_dir: prepackage/resources
             installer_artifact_name: windows-directml-nsis-web
-            nsis_web_artifact_name: "VOICEVOX.Web.Setup.${version}.${ext}"
+            nsis_web_artifact_name: "VOICEVOX-DirectML.Web.Setup.${version}.${ext}"
             os: windows-2022
+            env_file: .env.embed-engine.windows
           # macOS CPU (x64)
           - artifact_name: macos-cpu-x64-prepackage
             artifact_path: dist_electron/mac
             voicevox_engine_asset_name: macos-x64
             package_name: voicevox-cpu
             compressed_artifact_name: voicevox-macos-cpu-x64
-            app_asar_dir: prepackage/VOICEVOX.app/Contents/Resources
             installer_artifact_name: macos-cpu-x64-dmg
-            macos_artifact_name: "VOICEVOX.${version}-x64.${ext}"
+            macos_artifact_name: "VOICEVOX-CPU.${version}-x64.${ext}"
             os: macos-15-intel
+            env_file: .env.embed-engine.macos
           # macOS CPU (arm64)
           - artifact_name: macos-cpu-arm64-prepackage
             artifact_path: dist_electron/mac-arm64
             voicevox_engine_asset_name: macos-arm64
             package_name: voicevox-cpu
             compressed_artifact_name: voicevox-macos-cpu-arm64
-            app_asar_dir: prepackage/VOICEVOX.app/Contents/Resources
             installer_artifact_name: macos-cpu-arm64-dmg
-            macos_artifact_name: "VOICEVOX.${version}-arm64.${ext}"
-            os: macos-14
+            macos_artifact_name: "VOICEVOX-CPU.${version}-arm64.${ext}"
+            os: macos-15
+            env_file: .env.embed-engine.macos
 
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Purge disk space
         if: startsWith(matrix.os, 'ubuntu-')
@@ -161,21 +211,20 @@ jobs:
       - name: Replace package name & version
         run: |
           $sed -i 's/"name": "voicevox"/"name": "${{ matrix.package_name }}"/' package.json
-          # $sed -i 's/productName: "VOICEVOX"/productName: "${{ matrix.product_name }}"/' vue.config.js
 
           $sed -i 's/"version": "999.999.999"/"version": "${{ env.VOICEVOX_EDITOR_VERSION }}"/' package.json
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+        uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
 
       - name: Setup Node
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: ".node-version"
           cache: "pnpm"
 
       - name: Cache Electron
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ env.ELECTRON_CACHE }}
           key: ${{ env.cache-version }}-${{ runner.os }}--electron-cache-${{ hashFiles('**/pnpm-lock.yaml') }}
@@ -183,7 +232,7 @@ jobs:
             ${{ env.cache-version }}-${{ runner.os }}--electron-cache-
 
       - name: Cache Electron-Builder
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ env.ELECTRON_BUILDER_CACHE }}
           key: ${{ env.cache-version }}-${{ runner.os }}--electron-builder-cache-${{ hashFiles('**/pnpm-lock.yaml') }}
@@ -194,11 +243,20 @@ jobs:
         run: pnpm i --frozen-lockfile
 
       - name: Checkout Product Version Resource
-        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: VOICEVOX/voicevox_resource
           ref: ${{ env.VOICEVOX_RESOURCE_VERSION }}
           path: resource
+
+      - name: Download VOICEVOX ENGINE
+        if: matrix.voicevox_engine_asset_name != null
+        id: download-engine
+        uses: ./.github/actions/download-engine
+        with:
+          version: ${{ env.VOICEVOX_ENGINE_VERSION }}
+          dest: ${{ github.workspace }}/voicevox_engine
+          target: ${{ matrix.voicevox_engine_asset_name }}
 
       - name: Create and replace software resources
         run: |
@@ -214,42 +272,59 @@ jobs:
 
           cp resource/editor/PRIVACYPOLICY.md public/privacyPolicy.md
 
-      - name: Overwrite .env.production for Linux
-        if: startsWith(matrix.os, 'ubuntu-')
+      - name: Generate public/licenses.json
         run: |
-          $sed -i 's|run.exe|./run|g' .env.production
+          pnpm run license:generate -o public/licenses.json
 
-      - name: Overwrite .env.production for macOS
-        if: startsWith(matrix.os, 'macos-')
+      - name: Overwrite .env.production for installer
         run: |
-          $sed -i 's|vv-engine/run.exe|../Resources/vv-engine/run|g' .env.production
+          cp ./build/${{ matrix.env_file }} .env.production
 
-      - name: Replace .env.production infomations
+      - name: Set GTM ID
         run: |
           # GTM ID
           gtm_id=$(jq -er '.gtm_container_id' resource/editor/metas.json)
-          $sed -i 's/VITE_GTM_CONTAINER_ID=.*/VITE_GTM_CONTAINER_ID='"$gtm_id"'/' .env.production
+          echo "VITE_GTM_CONTAINER_ID=$gtm_id" >> "$GITHUB_ENV"
 
-      - name: Generate public/licenses.json
-        run: pnpm run license:generate -o public/licenses.json
-
-      - name: Define Code Signing Envs
+      - name: Setup Windows Code Signing
         if: startsWith(matrix.os, 'windows-') && github.event.inputs.code_signing == 'true'
         run: |
-          bash tools/codesign_setup.bash
-          THUMBPRINT="$(head -n 1 $THUMBPRINT_PATH)"
-          SIGNTOOL_PATH="$(head -n 1 $SIGNTOOL_PATH_PATH)"
+          bash tools/codesign_setup_windows.bash
+          THUMBPRINT="$(head -n 1 "$THUMBPRINT_PATH")"
+          SIGNTOOL_PATH="$(head -n 1 "$SIGNTOOL_PATH_PATH")"
           echo "::add-mask::$THUMBPRINT"
 
-          echo "WIN_CERTIFICATE_SHA1=$THUMBPRINT" >> $GITHUB_ENV
-          echo 'WIN_SIGNING_HASH_ALGORITHMS=["sha256"]' >> $GITHUB_ENV
-          echo "SIGNTOOL_PATH=$SIGNTOOL_PATH" >> $GITHUB_ENV
+          {
+            echo "WIN_CERTIFICATE_SHA1=$THUMBPRINT"
+            echo 'WIN_SIGNING_HASH_ALGORITHMS=["sha256"]'
+            echo "SIGNTOOL_PATH=$SIGNTOOL_PATH"
+          } >> "$GITHUB_ENV"
         env:
           ESIGNERCKA_USERNAME: ${{ secrets.ESIGNERCKA_USERNAME }}
           ESIGNERCKA_PASSWORD: ${{ secrets.ESIGNERCKA_PASSWORD }}
           ESIGNERCKA_TOTP_SECRET: ${{ secrets.ESIGNERCKA_TOTP_SECRET }}
           THUMBPRINT_PATH: /tmp/esignercka_thumbprint.txt
           SIGNTOOL_PATH_PATH: /tmp/signtool_path.txt
+
+      - name: Setup macOS Code Signing
+        if: startsWith(matrix.os, 'macos-') && github.event.inputs.code_signing == 'true'
+        run: |
+          bash tools/codesign_setup_macos.bash
+
+          {
+            echo "CSC_LINK=$CSC_LINK"
+            echo "CSC_KEY_PASSWORD=$CSC_KEY_PASSWORD"
+            echo "APPLE_API_KEY_ID=$APPLE_API_KEY_ID"
+            echo "APPLE_API_ISSUER=$APPLE_API_ISSUER"
+            echo "APPLE_API_KEY=$APPLE_API_KEY_PATH"
+          } >> "$GITHUB_ENV"
+        env:
+          CSC_LINK: ${{ secrets.APPLE_P12_BASE64 }}
+          CSC_KEY_PASSWORD: ${{ secrets.APPLE_P12_PASSWORD }}
+          APPLE_API_KEY_BASE64: ${{ secrets.APPLE_API_KEY_BASE64 }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          APPLE_API_KEY_PATH: /tmp/voicevox-apple-api-key.p8
 
       # Build result will be exported to ${{ matrix.artifact_path }}
       - name: Build Electron
@@ -258,82 +333,44 @@ jobs:
           LINUX_ARTIFACT_NAME: ${{ matrix.linux_artifact_name }}
           LINUX_EXECUTABLE_NAME: ${{ matrix.linux_executable_name }}
           MACOS_ARTIFACT_NAME: ${{ matrix.macos_artifact_name }}
+          MACOS_AD_HOC_CODE_SIGNING: ${{ startsWith(matrix.os, 'macos-') && github.event.inputs.code_signing != 'true' && 'true' || 'false' }}
+          VOICEVOX_ENGINE_DIR: ${{ matrix.voicevox_engine_asset_name != null && format('{0}/voicevox_engine', github.workspace) || '' }}
+          VOICEVOX_ENGINE_PLACEMENT_MODE: ${{ matrix.voicevox_engine_asset_name != null && 'move' || 'none' }}
+          VOICEVOX_ENGINE_MODE: ${{ matrix.voicevox_engine_asset_name != null && 'embed' || 'download' }}
 
           # https://github.com/electron-userland/electron-builder/issues/3179
           USE_HARD_LINKS: false
         run: pnpm run electron:build --dir
 
-      - name: Reset Code Signing Envs
+      - name: Cleanup Windows Code Signing
         if: startsWith(matrix.os, 'windows-') && github.event.inputs.code_signing == 'true'
         run: |
-          bash tools/codesign_cleanup.bash
-          echo 'WIN_CERTIFICATE_SHA1=' >> $GITHUB_ENV
-          echo 'WIN_SIGNING_HASH_ALGORITHMS=' >> $GITHUB_ENV
-          echo 'SIGNTOOL_PATH=' >> $GITHUB_ENV
+          bash tools/codesign_cleanup_windows.bash
+          {
+            echo 'WIN_CERTIFICATE_SHA1='
+            echo 'WIN_SIGNING_HASH_ALGORITHMS='
+            echo 'SIGNTOOL_PATH='
+          } >> "$GITHUB_ENV"
         env:
           THUMBPRINT_PATH: /tmp/esignercka_thumbprint.txt
 
-      - name: Rename NoEngine Prepackage
+      - name: Cleanup macOS Code Signing
+        if: startsWith(matrix.os, 'macos-') && github.event.inputs.code_signing == 'true'
+        run: |
+          bash tools/codesign_cleanup_macos.bash
+          {
+            echo 'CSC_LINK='
+            echo 'CSC_KEY_PASSWORD='
+            echo 'APPLE_API_KEY_ID='
+            echo 'APPLE_API_ISSUER='
+            echo 'APPLE_API_KEY='
+          } >> "$GITHUB_ENV"
+        env:
+          APPLE_API_KEY_PATH: /tmp/voicevox-apple-api-key.p8
+
+      - name: Rename Prepackage
         run: |
           mv ${{ matrix.artifact_path }} ./prepackage
-
-      # Download VOICEVOX ENGINE
-      - name: Download VOICEVOX ENGINE
-        id: download-engine
-        uses: ./.github/actions/download-engine
-        with:
-          version: ${{ env.VOICEVOX_ENGINE_VERSION }}
-          dest: ${{ github.workspace }}/voicevox_engine
-          target: ${{ matrix.voicevox_engine_asset_name }}
-
-      # FIXME: asarをextract/packせず、ビルド前にengine_licenses.jsonとlicenses.jsonを結合する
-      - name: Merge licenses.json (ENGINE, VOICEVOX)
-        run: |
-          # Unpack asar
-          npx asar extract "${{ matrix.app_asar_dir }}/app.asar" "${{ matrix.app_asar_dir }}/app"
-          rm "${{ matrix.app_asar_dir }}/app.asar"
-
-          mv voicevox_engine/licenses.json engine_licenses.json
-          pnpm run license:merge -o "${{ matrix.app_asar_dir }}/app/dist/licenses.json" -i engine_licenses.json -i "${{ matrix.app_asar_dir }}/app/dist/licenses.json"
-
-          # Repack asar
-          npx asar pack "${{ matrix.app_asar_dir }}/app" "${{ matrix.app_asar_dir }}/app.asar"
-          rm -rf "${{ matrix.app_asar_dir }}/app"
-
-      - name: Merge VOICEVOX ENGINE into prepackage/
-        if: startsWith(matrix.artifact_name, 'windows-') || startsWith(matrix.artifact_name, 'linux-')
-        run: |
-          mv voicevox_engine/ prepackage/vv-engine/
-
-      - name: Merge VOICEVOX ENGINE into prepackage/VOICEVOX.app/Contents/Resources/
-        if: startsWith(matrix.artifact_name, 'macos-')
-        run: |
-          mv voicevox_engine/ prepackage/VOICEVOX.app/Contents/Resources/vv-engine/
-
-      - name: Recover file permissions
-        if: startsWith(matrix.artifact_name, 'linux-') # linux
-        run: |
-          chmod +x "prepackage/${{ matrix.linux_executable_name }}"
-          chmod +x "prepackage/vv-engine/run"
-
-      - name: Recover file permissions for macOS build
-        if: startsWith(matrix.artifact_name, 'macos-') # macOS
-        run: |
-          chmod +x "prepackage/VOICEVOX.app/Contents/Resources/vv-engine/run"
-          chmod +x "prepackage/VOICEVOX.app/Contents/Frameworks/VOICEVOX Helper (GPU).app/Contents/MacOS/VOICEVOX Helper (GPU)"
-          chmod +x "prepackage/VOICEVOX.app/Contents/Frameworks/VOICEVOX Helper (Plugin).app/Contents/MacOS/VOICEVOX Helper (Plugin)"
-          chmod +x "prepackage/VOICEVOX.app/Contents/Frameworks/VOICEVOX Helper (Renderer).app/Contents/MacOS/VOICEVOX Helper (Renderer)"
-          chmod +x "prepackage/VOICEVOX.app/Contents/Frameworks/VOICEVOX Helper.app/Contents/MacOS/VOICEVOX Helper"
-
-      # NOTE: actions/upload-artifact@v4 does not upload `**.lproj` directories, which are an empty directory.
-      #       Make `ja.lproj` directory because it is necessary for Japanese localization on macOS.
-      - name: Make .lproj directories in Resources directory of VOICEVOX.app
-        if: startsWith(matrix.artifact_name, 'macos-')
-        run: mkdir -p prepackage/VOICEVOX.app/Contents/Resources/ja.lproj prepackage/VOICEVOX.app/Contents/Resources/en.lproj
-
-      - name: Ad hoc code signing
-        if: endsWith(matrix.installer_artifact_name, '-dmg') # macOS
-        run: codesign --force --deep -s - prepackage/VOICEVOX.app
 
       - name: Create Linux tar.gz (without nvidia)
         if: startsWith(matrix.artifact_name, 'linux-') && !contains(matrix.artifact_name, 'nvidia')
@@ -346,7 +383,7 @@ jobs:
 
       - name: Upload Linux tar.gz (without nvidia) to Artifacts
         if: startsWith(matrix.artifact_name, 'linux-') && !contains(matrix.artifact_name, 'nvidia') && github.event.inputs.upload_artifact == 'true'
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ matrix.artifact_name }}-targz
           path: |-
@@ -354,7 +391,7 @@ jobs:
 
       - name: Upload Linux tar.gz (without nvidia) to Release Assets
         if: startsWith(matrix.artifact_name, 'linux-') && !contains(matrix.artifact_name, 'nvidia') && github.event.inputs.version != ''
-        uses: softprops/action-gh-release@153bb8e04406b158c6c84fc1615b65b24149a1fe # v2.6.1
+        uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3.0.3
         with:
           prerelease: ${{ github.event.inputs.prerelease }}
           tag_name: ${{ env.VOICEVOX_EDITOR_VERSION }}
@@ -376,7 +413,7 @@ jobs:
 
       - name: Upload Windows & Mac zip (without nvidia) to Artifacts
         if: (startsWith(matrix.artifact_name, 'windows-') || startsWith(matrix.artifact_name, 'macos-')) && !contains(matrix.artifact_name, 'nvidia') && github.event.inputs.upload_artifact == 'true'
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ matrix.artifact_name }}-zip
           path: |-
@@ -384,7 +421,7 @@ jobs:
 
       - name: Upload Windows & Mac zip (without nvidia) to Release Assets
         if: (startsWith(matrix.artifact_name, 'windows-') || startsWith(matrix.artifact_name, 'macos-')) && !contains(matrix.artifact_name, 'nvidia') && github.event.inputs.version != ''
-        uses: softprops/action-gh-release@153bb8e04406b158c6c84fc1615b65b24149a1fe # v2.6.1
+        uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3.0.3
         with:
           prerelease: ${{ github.event.inputs.prerelease }}
           tag_name: ${{ env.VOICEVOX_EDITOR_VERSION }}
@@ -397,17 +434,19 @@ jobs:
         run: |
           rm ${{ matrix.compressed_artifact_name }}-${{ env.VOICEVOX_EDITOR_VERSION }}.zip
 
-      - name: Define Code Signing Envs
+      - name: Setup Windows Code Signing
         if: startsWith(matrix.os, 'windows-') && github.event.inputs.code_signing == 'true'
         run: |
-          bash tools/codesign_setup.bash
-          THUMBPRINT="$(head -n 1 $THUMBPRINT_PATH)"
-          SIGNTOOL_PATH="$(head -n 1 $SIGNTOOL_PATH_PATH)"
+          bash tools/codesign_setup_windows.bash
+          THUMBPRINT="$(head -n 1 "$THUMBPRINT_PATH")"
+          SIGNTOOL_PATH="$(head -n 1 "$SIGNTOOL_PATH_PATH")"
           echo "::add-mask::$THUMBPRINT"
 
-          echo "WIN_CERTIFICATE_SHA1=$THUMBPRINT" >> $GITHUB_ENV
-          echo 'WIN_SIGNING_HASH_ALGORITHMS=["sha256"]' >> $GITHUB_ENV
-          echo "SIGNTOOL_PATH=$SIGNTOOL_PATH" >> $GITHUB_ENV
+          {
+            echo "WIN_CERTIFICATE_SHA1=$THUMBPRINT"
+            echo 'WIN_SIGNING_HASH_ALGORITHMS=["sha256"]'
+            echo "SIGNTOOL_PATH=$SIGNTOOL_PATH"
+          } >> "$GITHUB_ENV"
         env:
           ESIGNERCKA_USERNAME: ${{ secrets.ESIGNERCKA_USERNAME }}
           ESIGNERCKA_PASSWORD: ${{ secrets.ESIGNERCKA_PASSWORD }}
@@ -422,6 +461,7 @@ jobs:
           NSIS_WEB_ARTIFACT_NAME: ${{ matrix.nsis_web_artifact_name }}
           LINUX_ARTIFACT_NAME: ${{ matrix.linux_artifact_name }}
           LINUX_EXECUTABLE_NAME: ${{ matrix.linux_executable_name }}
+          VOICEVOX_ENGINE_MODE: ${{ matrix.voicevox_engine_asset_name != null && 'embed' || 'download' }}
         run: |
           pnpm run electron:build:pack --prepackaged prepackage/
 
@@ -429,16 +469,19 @@ jobs:
         if: endsWith(matrix.installer_artifact_name, '-dmg') # macOS
         env:
           MACOS_ARTIFACT_NAME: ${{ matrix.macos_artifact_name }}
+          VOICEVOX_ENGINE_MODE: ${{ matrix.voicevox_engine_asset_name != null && 'embed' || 'download' }}
         run: |
           pnpm run electron:build:pack --prepackaged prepackage/VOICEVOX.app
 
-      - name: Reset Code Signing Envs
+      - name: Cleanup Windows Code Signing
         if: startsWith(matrix.os, 'windows-') && github.event.inputs.code_signing == 'true'
         run: |
-          bash tools/codesign_cleanup.bash
-          echo 'WIN_CERTIFICATE_SHA1=' >> $GITHUB_ENV
-          echo 'WIN_SIGNING_HASH_ALGORITHMS=' >> $GITHUB_ENV
-          echo 'SIGNTOOL_PATH=' >> $GITHUB_ENV
+          bash tools/codesign_cleanup_windows.bash
+          {
+            echo 'WIN_CERTIFICATE_SHA1='
+            echo 'WIN_SIGNING_HASH_ALGORITHMS='
+            echo 'SIGNTOOL_PATH='
+          } >> "$GITHUB_ENV"
         env:
           THUMBPRINT_PATH: /tmp/esignercka_thumbprint.txt
 
@@ -472,7 +515,7 @@ jobs:
 
       - name: Upload Linux AppImage split and installer to Artifacts
         if: endsWith(matrix.installer_artifact_name, '-appimage') && github.event.inputs.upload_artifact == 'true'
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ matrix.installer_artifact_name }}-release
           path: |-
@@ -481,7 +524,7 @@ jobs:
 
       - name: Upload Linux AppImage split and installer to Release Assets
         if: endsWith(matrix.installer_artifact_name, '-appimage') && github.event.inputs.version != ''
-        uses: softprops/action-gh-release@153bb8e04406b158c6c84fc1615b65b24149a1fe # v2.6.1
+        uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3.0.3
         with:
           prerelease: ${{ github.event.inputs.prerelease }}
           tag_name: ${{ env.VOICEVOX_EDITOR_VERSION }}
@@ -492,7 +535,7 @@ jobs:
 
       - name: Upload macOS dmg to Artifacts
         if: endsWith(matrix.installer_artifact_name, '-dmg') && github.event.inputs.upload_artifact == 'true'
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ matrix.installer_artifact_name }}-release
           path: |-
@@ -500,7 +543,7 @@ jobs:
 
       - name: Upload macOS dmg to Release Assets
         if: endsWith(matrix.installer_artifact_name, '-dmg') && github.event.inputs.version != ''
-        uses: softprops/action-gh-release@153bb8e04406b158c6c84fc1615b65b24149a1fe # v2.6.1
+        uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3.0.3
         with:
           prerelease: ${{ github.event.inputs.prerelease }}
           tag_name: ${{ env.VOICEVOX_EDITOR_VERSION }}
@@ -510,20 +553,20 @@ jobs:
 
       - name: Upload Windows NSIS Web to Artifacts
         if: endsWith(matrix.installer_artifact_name, '-nsis-web') && github.event.inputs.upload_artifact == 'true'
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ matrix.installer_artifact_name }}-release
           path: |-
-            dist_electron/nsis-web/out/*.7z.*
+            dist_electron/nsis-web/${{ matrix.voicevox_engine_asset_name != null && 'out/*.7z.*' || '*.nsis.7z' }}
             dist_electron/nsis-web/*.exe
 
       - name: Upload Windows NSIS Web to Release Assets
         if: endsWith(matrix.installer_artifact_name, '-nsis-web') && github.event.inputs.version != ''
-        uses: softprops/action-gh-release@153bb8e04406b158c6c84fc1615b65b24149a1fe # v2.6.1
+        uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3.0.3
         with:
           prerelease: ${{ github.event.inputs.prerelease }}
           tag_name: ${{ env.VOICEVOX_EDITOR_VERSION }}
           files: |-
-            dist_electron/nsis-web/out/*.7z.*
+            dist_electron/nsis-web/${{ matrix.voicevox_engine_asset_name != null && 'out/*.7z.*' || '*.nsis.7z' }}
             dist_electron/nsis-web/*.exe
           target_commitish: ${{ github.sha }}

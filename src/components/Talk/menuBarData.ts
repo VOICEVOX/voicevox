@@ -1,10 +1,10 @@
 import { computed } from "vue";
-import type { Store } from "@/store";
-import { useRootMiscSetting } from "@/composables/useRootMiscSetting";
 import type {
   MaybeComputedMenuBarContent,
   MenuBarContent,
 } from "@/components/Menu/MenuBar/menuBarData";
+import type { Store } from "@/store";
+import { useRootMiscSetting } from "@/composables/useRootMiscSetting";
 
 export const useMenuBarData = (store: Store): MaybeComputedMenuBarContent => {
   // 「ファイル」メニュー
@@ -14,7 +14,7 @@ export const useMenuBarData = (store: Store): MaybeComputedMenuBarContent => {
         type: "button",
         label: "音声書き出し",
         onClick: () => {
-          void store.actions.SHOW_GENERATE_AND_SAVE_ALL_AUDIO_DIALOG();
+          void store.actions.SHOW_GENERATE_AND_SAVE_ALL_AUDIO_FILE_DIALOG();
         },
         disableWhenUiLocked: true,
       },
@@ -22,7 +22,7 @@ export const useMenuBarData = (store: Store): MaybeComputedMenuBarContent => {
         type: "button",
         label: "選択音声を書き出し",
         onClick: () => {
-          void store.actions.SHOW_GENERATE_AND_SAVE_SELECTED_AUDIO_DIALOG();
+          void store.actions.SHOW_GENERATE_AND_SAVE_SELECTED_AUDIO_FILE_DIALOG();
         },
         disableWhenUiLocked: true,
       },
@@ -30,7 +30,7 @@ export const useMenuBarData = (store: Store): MaybeComputedMenuBarContent => {
         type: "button",
         label: "音声を繋げて書き出し",
         onClick: () => {
-          void store.actions.SHOW_GENERATE_AND_CONNECT_ALL_AUDIO_DIALOG();
+          void store.actions.SHOW_GENERATE_AND_CONNECT_ALL_AUDIO_FILE_DIALOG();
         },
         disableWhenUiLocked: true,
       },
