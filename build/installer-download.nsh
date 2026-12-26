@@ -141,17 +141,7 @@ Function engineProgressShow
   Pop $engineStatus
   ${NSD_CreateProgressBar} 0 18u 100% 12u ""
   Pop $engineProgress
-  StrCpy $0 "$appExe"
-  StrCpy $7 $engineTarget
-  ${If} ${UAC_IsInnerInstance}
-    !insertmacro UAC_AsUser_Call Function startEngineInstall ${UAC_SYNCREGISTERS}
-  ${Else}
-    Call startEngineInstall
-  ${EndIf}
-  ${If} $1 != "ok"
-    Abort
-  ${EndIf}
-  StrCpy $engineProcess $2
+  StrCpy $engineProcess ""
   GetDlgItem $0 $HWNDPARENT 1
   EnableWindow $0 0
   ${NSD_CreateTimer} updateEngineProgress 250
@@ -159,19 +149,49 @@ Function engineProgressShow
 FunctionEnd
 
 Function updateEngineProgress
-  StrCpy $2 $engineProcess
-  ${If} ${UAC_IsInnerInstance}
-    !insertmacro UAC_AsUser_Call Function pollEngineInstall ${UAC_SYNCREGISTERS}
-  ${Else}
-    Call pollEngineInstall
-  ${EndIf}
-  ${If} $1 == "done"
+  ${If} $engineProcess != ""
+    StrCpy $2 $engineProcess
+    ${If} ${UAC_IsInnerInstance}
+      !insertmacro UAC_AsUser_Call Function pollEngineInstall ${UAC_SYNCREGISTERS}
+    ${Else}
+      Call pollEngineInstall
+    ${EndIf}
+    StrCmp $1 "running" showProgress
     ${NSD_KillTimer} updateEngineProgress
-    GetDlgItem $0 $HWNDPARENT 1
-    EnableWindow $0 1
-    SendMessage $HWNDPARENT ${WM_COMMAND} 1 $0
+    StrCmp $1 "0" advancePage
+    StrCpy $3 "VOICEVOX の終了コード: $1"
+    Goto promptRetry
+  ${EndIf}
+
+  ${NSD_KillTimer} updateEngineProgress
+  retryInstall:
+  StrCpy $0 "$appExe"
+  StrCpy $7 $engineTarget
+  ${If} ${UAC_IsInnerInstance}
+    !insertmacro UAC_AsUser_Call Function startEngineInstall ${UAC_SYNCREGISTERS}
+  ${Else}
+    Call startEngineInstall
+  ${EndIf}
+  ${If} $1 == "ok"
+    StrCpy $engineProcess $2
+    ${NSD_CreateTimer} updateEngineProgress 250
     Return
   ${EndIf}
+  StrCpy $3 "VOICEVOX の起動結果: $1 ($2)"
+
+  promptRetry:
+  MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "音声合成エンジンのインストールに失敗しました。$\r$\n$3$\r$\n再試行しますか？「キャンセル」でエンジンのインストールをスキップします。" IDCANCEL advancePage
+  ${NSD_SetText} $engineStatus "音声合成エンジンを準備しています..."
+  SendMessage $engineProgress ${PBM_SETPOS} 0 0
+  Goto retryInstall
+
+  advancePage:
+  GetDlgItem $0 $HWNDPARENT 1
+  EnableWindow $0 1
+  SendMessage $HWNDPARENT ${WM_COMMAND} 1 $0
+  Return
+
+  showProgress:
   StrCpy $4 $3 1
   StrCpy $5 $3 "" 1
   ${If} $4 == "D"
@@ -187,6 +207,8 @@ FunctionEnd
 ; プロセスハンドルと $PLUGINSDIR は起動した側のプロセスでのみ使う。
 Function startEngineInstall
   InitPluginsDir
+  Delete "$PLUGINSDIR\engine-status"
+  ClearErrors
   ${StdUtils.ExecShellWaitEx} $1 $2 "$0" "open" '--nsis-install-engine --target $7 --nsis-status-path "$PLUGINSDIR\engine-status"'
 FunctionEnd
 
@@ -196,10 +218,10 @@ Function pollEngineInstall
   System::Call 'kernel32::WaitForSingleObject(p 0x$3, i 0) i.r4'
   ${If} $4 != 258 ; WAIT_TIMEOUT
     ${StdUtils.WaitForProcEx} $1 $2
-    StrCpy $1 "done"
     Return
   ${EndIf}
 
+  StrCpy $1 "running"
   StrCpy $3 ""
   ; FileOpen は書き込みを拒否するため、FILE_SHARE_READ | FILE_SHARE_WRITE で開く。
   System::Call 'kernel32::CreateFileW(w "$PLUGINSDIR\engine-status", i 0x80000000, i 3, p 0, i 3, i 0, p 0) p.r4'
