@@ -7,9 +7,10 @@ import {
 import { isMac, isProduction } from "@/helpers/platform";
 
 export type LaunchMode =
-  // VVPPを開いた場合も、インストール後にエディタを起動する。
+  // GUIでエディタを起動する、あるいは指定されたVVPPをインストールする。
+  // TODO: GUIでのVVPPインストールに関してLaunchModeを新設してもいいかも？
   | { type: "start"; path: string | undefined }
-  // デフォルトエンジンをインストールして終了する。
+  // CLIでデフォルトエンジンをインストールして終了する。
   | { type: "install-engine"; target: RuntimeTarget };
 
 function getArgv(): string[] {
