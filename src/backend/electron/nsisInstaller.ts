@@ -1,32 +1,37 @@
 import { writeFileSync } from "node:fs";
-import { getEngineAndVvppController } from "./engineAndVvppController";
+import type { EnginePackageLatestInfo } from "@/domain/enginePackage";
 import type { ProgressCallback } from "@/helpers/progressHelper";
-import type { EngineId } from "@/type/preload";
 
-/**
- * NSIS のインストーラで使用するエンジンリストを作成する。
- * @param nsisListPath 作成するファイルのパス
- * @param engineId エンジンID。undefined の場合はインストールページを表示しない。
- */
-export async function writeNsisEngineList(
-  nsisListPath: string,
-  engineId: EngineId | undefined,
+function serializeIniSection(
+  name: string,
+  values: Record<string, string | number>,
 ) {
-  const lines =
-    engineId == undefined
-      ? ["showInstallPage=0"]
-      : await getEngineListLines(engineId);
+  return [
+    `[${name}]`,
+    ...Object.entries(values).map(
+      ([key, value]) => `${key}=${String(value).replace(/[\r\n\0]/g, " ")}`,
+    ),
+  ].join("\r\n");
+}
+
+export function writeNsisIni(nsisListPath: string, ini: string) {
   // ReadINIStr 用に UTF-16LE (BOM付き) で書く。
-  writeFileSync(nsisListPath, [`\uFEFF[engines]`, ...lines].join("\r\n"), {
+  writeFileSync(nsisListPath, `\uFEFF${ini}`, {
     encoding: "utf16le",
     flag: "wx",
   });
 }
 
-async function getEngineListLines(engineId: EngineId) {
-  const controller = getEngineAndVvppController();
-  const { availableRuntimeTargets } =
-    await controller.fetchEnginePackageLatestInfo(engineId);
+/** NSIS のインストーラで使用するエンジン情報を INI 形式に変換する。 */
+export function serializeEngineInfos(
+  data:
+    { type: "installed" } | ({ type: "available" } & EnginePackageLatestInfo),
+) {
+  if (data.type === "installed") {
+    return serializeIniSection("engines", { showInstallPage: 0 });
+  }
+
+  const { availableRuntimeTargets } = data;
   const selected = availableRuntimeTargets.findIndex(
     ({ packageInfo }) => packageInfo.displayInfo.default,
   );
@@ -38,14 +43,16 @@ async function getEngineListLines(engineId: EngineId) {
       (total, file) => total + file.size,
       0,
     );
-    return [
-      `[${i}]`,
-      `target=${target}`,
-      `label=${label.replace(/[\r\n\0]/g, " ")}（容量：${(downloadSize / 1_000_000).toFixed(1)} MB）`,
-      `hint=${hint.replace(/[\r\n\0]/g, " ")}`,
-    ].join("\r\n");
+    return serializeIniSection(String(i), {
+      target,
+      label: `${label}（容量：${(downloadSize / 1_000_000).toFixed(1)} MB）`,
+      hint,
+    });
   });
-  return ["showInstallPage=1", `default=${selected}`, ...sections];
+  return [
+    serializeIniSection("engines", { showInstallPage: 1, default: selected }),
+    ...sections,
+  ].join("\r\n");
 }
 
 export function createNsisProgressWriter(

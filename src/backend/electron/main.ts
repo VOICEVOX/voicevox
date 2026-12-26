@@ -12,7 +12,11 @@ import {
   initializeMainWindowManager,
 } from "./manager/windowManager/main";
 import { installEngineFromCli } from "./cliInstaller";
-import { createNsisProgressWriter, writeNsisEngineList } from "./nsisInstaller";
+import {
+  createNsisProgressWriter,
+  serializeEngineInfos,
+  writeNsisEngineList,
+} from "./nsisInstaller";
 import { resolveLaunchMode, type LaunchMode } from "./cliArgs";
 import configMigration014 from "./configMigration014";
 import { initializeRuntimeInfoManager } from "./manager/RuntimeInfoManager";
@@ -76,7 +80,8 @@ async function runCli(mode: Exclude<LaunchMode, { type: "start" }>) {
     mode.type === "nsis-fetch-engine-infos" &&
     !controller.needsDefaultEngineInstall()
   ) {
-    await writeNsisEngineList(mode.nsisListPath, undefined);
+    const ini = serializeEngineInfos({ type: "installed" });
+    writeNsisEngineList(mode.nsisListPath, ini);
     app.exit(0);
     return;
   }
@@ -86,7 +91,13 @@ async function runCli(mode: Exclude<LaunchMode, { type: "start" }>) {
   }
   const [engineId] = engineIds;
   if (mode.type === "nsis-fetch-engine-infos") {
-    await writeNsisEngineList(mode.nsisListPath, engineId);
+    const { availableRuntimeTargets } =
+      await controller.fetchEnginePackageLatestInfo(engineId);
+    const ini = serializeEngineInfos({
+      type: "available",
+      availableRuntimeTargets,
+    });
+    writeNsisEngineList(mode.nsisListPath, ini);
   } else if (mode.type === "nsis-install-engine") {
     await installEngineFromCli({
       engineId,
