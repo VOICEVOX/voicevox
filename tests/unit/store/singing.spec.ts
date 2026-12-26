@@ -95,7 +95,7 @@ test("SET_SINGERで設定済みの歌い方を上書きしない", async () => {
   await nextTick();
 });
 
-describe("SET_SINGERで歌手を指定しない場合", () => {
+describe('SET_SINGERで歌手に"default"を指定した場合', () => {
   const engineId = EngineId("00000000-0000-0000-0000-000000000001");
 
   const createCharacterInfo = (
@@ -156,7 +156,11 @@ describe("SET_SINGERで歌手を指定しない場合", () => {
       ],
     });
 
-    await store.actions.SET_SINGER({ trackId, withRelated: true });
+    await store.actions.SET_SINGER({
+      trackId,
+      singer: "default",
+      withRelated: true,
+    });
 
     const track = getOrThrow(store.state.tracks, trackId);
     expect(track.singer).toEqual({ engineId, styleId: StyleId(2) });
@@ -172,7 +176,11 @@ describe("SET_SINGERで歌手を指定しない場合", () => {
       ],
     });
 
-    await store.actions.SET_SINGER({ trackId, withRelated: true });
+    await store.actions.SET_SINGER({
+      trackId,
+      singer: "default",
+      withRelated: true,
+    });
 
     const track = getOrThrow(store.state.tracks, trackId);
     expect(track.singer).toBeUndefined();
@@ -183,7 +191,11 @@ describe("SET_SINGERで歌手を指定しない場合", () => {
     const trackId = store.state.trackOrder[0];
 
     await expect(
-      store.actions.SET_SINGER({ trackId, withRelated: true }),
+      store.actions.SET_SINGER({
+        trackId,
+        singer: "default",
+        withRelated: true,
+      }),
     ).rejects.toThrow("userOrderedCharacterInfos == undefined");
   });
 });

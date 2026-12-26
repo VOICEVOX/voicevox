@@ -85,7 +85,11 @@ onetimeWatch(
       });
       const trackId = store.state.trackOrder[0];
       await store.actions.SET_NOTES({ notes: [], trackId });
-      await store.actions.SET_SINGER({ trackId, withRelated: true });
+      await store.actions.SET_SINGER({
+        trackId,
+        singer: "default",
+        withRelated: true,
+      });
     }
 
     await store.actions.SET_VOLUME({ volume: 0.6 });

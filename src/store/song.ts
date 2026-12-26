@@ -853,7 +853,7 @@ export const songStore = createPartialStore<SongStoreTypes>({
       }
     },
     // 歌手をセットし、エンジン側の初期化を行う。
-    // singerがundefinedの場合は、初期値の歌手をセットする。歌手が１人もいない場合は未設定にする。
+    // singerが"default"の場合は、初期値の歌手をセットする。歌手が１人もいない場合は未設定にする。
     // キャラクター情報の読み込みが終わってから呼ぶ必要がある。
     async action(
       { state, getters, actions, mutations },
@@ -867,7 +867,9 @@ export const songStore = createPartialStore<SongStoreTypes>({
         throw new Error("userOrderedCharacterInfos == undefined");
 
       const singerToSet =
-        singer ?? findInitialSinger(userOrderedCharacterInfos);
+        singer === "default"
+          ? findInitialSinger(userOrderedCharacterInfos)
+          : singer;
 
       if (singerToSet != undefined) {
         void actions.SETUP_SINGER({ singer: singerToSet });

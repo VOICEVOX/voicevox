@@ -167,7 +167,11 @@ export const projectStore = createPartialStore<ProjectStoreTypes>({
           tracks: new Map([[trackId, createDefaultTrack()]]),
         });
         await context.actions.SET_NOTES({ notes: [], trackId });
-        await context.actions.SET_SINGER({ withRelated: true, trackId });
+        await context.actions.SET_SINGER({
+          trackId,
+          singer: "default",
+          withRelated: true,
+        });
         await context.actions.CLEAR_PITCH_EDIT_DATA({ trackId });
 
         context.mutations.SET_PROJECT_FILEPATH({ filePath: undefined });
