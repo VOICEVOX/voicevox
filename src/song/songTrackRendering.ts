@@ -861,13 +861,6 @@ const generateQuery = async (
     notes: notesForRequestToEngine,
   });
 
-  // エンジンの対応機能とクエリの内容が矛盾していないかを確認する
-  if (querySource.isTensionSupported && query.tension == undefined) {
-    throw new Error(
-      `The engine declares tension support, but the query has no tension. Engine ID: ${querySource.engineId}`,
-    );
-  }
-
   shiftPitch(query.f0, querySource.keyRangeAdjustment);
 
   const phonemeTimings = toPhonemeTimings(query.phonemes);
