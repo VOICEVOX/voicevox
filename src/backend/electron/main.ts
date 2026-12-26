@@ -16,7 +16,7 @@ import {
   createNsisProgressWriter,
   serializeEngineInfos,
   writeNsisIni,
-} from "./nsisInstaller";
+} from "./nsisBridge";
 import { resolveLaunchMode, type LaunchMode } from "./cliArgs";
 import configMigration014 from "./configMigration014";
 import { initializeRuntimeInfoManager } from "./manager/RuntimeInfoManager";
