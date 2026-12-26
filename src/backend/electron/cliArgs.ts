@@ -1,10 +1,10 @@
 import { parseArgs } from "node:util";
 import { app } from "electron";
-import { isMac, isProduction } from "@/helpers/platform";
 import {
   runtimeTargetSchema,
   type RuntimeTarget,
 } from "@/domain/defaultEngine/latestDefaultEngine";
+import { isMac, isProduction } from "@/helpers/platform";
 
 export type LaunchMode =
   // GUIでエディタを起動する、あるいは指定されたVVPPをインストールする。
@@ -26,7 +26,16 @@ export type LaunchMode =
       nsisStatusPath: string;
     };
 
-export function parseArgv(argv: string[], ignorePath: boolean): LaunchMode {
+function getArgv(): string[] {
+  if (isProduction) return process.argv.slice(1);
+
+  // 開発版では `--` 以降だけをアプリの引数として扱う。
+  const index = process.argv.indexOf("--");
+  return index === -1 ? [] : process.argv.slice(index + 1);
+}
+
+export function resolveLaunchMode(): LaunchMode {
+  const argv = getArgv();
   const { values } = parseArgs({
     args: argv,
     // Electronのスイッチや未パッケージ版のエントリーパスも渡されるため、strictモードを無効化する
@@ -59,11 +68,8 @@ export function parseArgv(argv: string[], ignorePath: boolean): LaunchMode {
     };
   }
   if (values["nsis-install-engine"] != undefined) {
-    const usage = `${app.getName()} --nsis-install-engine --target <os-arch-runtime|default> --nsis-status-path <path> [--if-missing]`;
-    const target =
-      values.target === "default"
-        ? { success: true, data: "default" as const }
-        : runtimeTargetSchema.safeParse(values.target);
+    const usage = `${app.getName()} --nsis-install-engine --target <os-arch-runtime> --nsis-status-path <path> [--if-missing]`;
+    const target = runtimeTargetSchema.safeParse(values.target);
     if (
       values["nsis-install-engine"] !== true ||
       typeof values["nsis-status-path"] !== "string" ||
@@ -81,7 +87,8 @@ export function parseArgv(argv: string[], ignorePath: boolean): LaunchMode {
     };
   }
   if (values["install-engine"] == undefined) {
-    return { type: "start", path: ignorePath ? undefined : argv[0] };
+    // macOSの製品版ではopen-fileイベントからパスを受け取る。
+    return { type: "start", path: isProduction && isMac ? undefined : argv[0] };
   }
 
   const usage = `${app.getName()} --install-engine --target <os-arch-runtime>`;
@@ -99,14 +106,4 @@ export function parseArgv(argv: string[], ignorePath: boolean): LaunchMode {
     process.exit(1);
   }
   return { type: "install-engine", target: target.data };
-}
-
-export function resolveLaunchMode(): LaunchMode {
-  const index = process.argv.indexOf("--");
-  const argv = isProduction
-    ? process.argv.slice(1)
-    : index === -1
-      ? []
-      : process.argv.slice(index + 1);
-  return parseArgv(argv, isProduction && isMac);
 }
