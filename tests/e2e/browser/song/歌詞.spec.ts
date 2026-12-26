@@ -126,19 +126,21 @@ test("フレーズ生成エラー時、歌詞が正しくないノートにだ�
 
   const [validNote, invalidNote] = await getSortedNotes(page);
 
-  await test.step("歌詞が正しいノートには歌詞の案内を表示しない", async () => {
-    await validNote.hover();
-    await expect(
-      page.getByText("フレーズが生成できません。", { exact: true }),
-    ).toBeVisible();
-  });
-
+  // NOTE: 歌詞の入力直後はマウスが左のノートに乗っていて、ホバーしてもツールチップが出ないことがあるため、
+  //       右のノートから確認する
   await test.step("歌詞が正しくないノートには歌詞の案内を表示する", async () => {
     await invalidNote.hover();
     await expect(
       page.getByText("フレーズが生成できません。歌詞は日本語1文字までです。", {
         exact: true,
       }),
+    ).toBeVisible();
+  });
+
+  await test.step("歌詞が正しいノートには歌詞の案内を表示しない", async () => {
+    await validNote.hover();
+    await expect(
+      page.getByText("フレーズが生成できません。", { exact: true }),
     ).toBeVisible();
   });
 });
