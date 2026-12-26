@@ -5,7 +5,8 @@
   $hovered: var(--scheme-color-song-control-hovered),
   $pressed: var(--scheme-color-song-control-pressed)
 ) {
-  &:hover:not(:disabled, [data-disabled]) {
+  &:hover:not(:disabled, [data-disabled]),
+  &[aria-expanded="true"]:not(:disabled, [data-disabled]) {
     background-image: linear-gradient($hovered, $hovered);
   }
 

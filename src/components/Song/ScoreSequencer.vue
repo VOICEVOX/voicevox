@@ -1020,26 +1020,22 @@ onActivated(() => {
   if (!sequencerBodyElement) {
     throw new Error("sequencerBodyElement is null.");
   }
-  let xToScroll = 0;
-  let yToScroll = 0;
-  if (firstActivation) {
-    // 初期スクロール位置を設定（C4が上から2/3の位置になるようにする）
-    const clientHeight = sequencerBodyElement.clientHeight;
-    const c4BaseY = noteNumberToBaseY(60);
-    const clientBaseHeight = clientHeight / zoomY.value;
-    const scrollBaseY = c4BaseY - clientBaseHeight * (2 / 3);
-    xToScroll = 0;
-    yToScroll = scrollBaseY * zoomY.value;
 
-    firstActivation = false;
-  } else {
-    // スクロール位置を復帰
-    xToScroll = scrollX.value;
-    yToScroll = scrollY.value;
-  }
-  // 実際にスクロールする
+  // スプリッターのレイアウトが反映されてからシーケンサの高さを取得する。
   void nextTick(() => {
-    sequencerBodyElement.scrollTo(xToScroll, yToScroll);
+    if (firstActivation) {
+      // 初期スクロール位置を設定（C4が上から2/3の位置になるようにする）
+      const clientHeight = sequencerBodyElement.clientHeight;
+      const c4BaseY = noteNumberToBaseY(60);
+      const clientBaseHeight = clientHeight / zoomY.value;
+      const scrollBaseY = c4BaseY - clientBaseHeight * (2 / 3);
+      sequencerBodyElement.scrollTo(0, scrollBaseY * zoomY.value);
+
+      firstActivation = false;
+    } else {
+      // スクロール位置を復帰
+      sequencerBodyElement.scrollTo(scrollX.value, scrollY.value);
+    }
   });
 });
 

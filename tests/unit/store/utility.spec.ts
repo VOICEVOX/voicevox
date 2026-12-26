@@ -501,6 +501,38 @@ describe("findInitialSingingTeacher", () => {
     });
   });
 
+  describe("歌い方が設定済みの場合", () => {
+    const characterInfos = [
+      createCharacterInfo(engineIdA, uuid4(), [
+        { styleId: 3, styleType: "singing_teacher" },
+      ]),
+      createCharacterInfo(engineIdA, uuid4(), [
+        { styleId: 1, styleType: "sing" },
+        { styleId: 2, styleType: "frame_decode" },
+      ]),
+    ];
+    const current = { styleId: StyleId(3) };
+
+    test("ソングを選択した場合は現在の歌い方より本人の歌い方を優先する", () => {
+      expect(
+        findInitialSingingTeacher(StyleId(1), characterInfos, current),
+      ).toEqual({ styleId: StyleId(1) });
+    });
+
+    test("ハミングを選択した場合は現在の歌い方を維持する", () => {
+      expect(
+        findInitialSingingTeacher(StyleId(2), characterInfos, current),
+      ).toEqual(current);
+    });
+
+    test("現在の歌い方が利用できない場合は同じキャラクターの歌い方を選ぶ", () => {
+      const unavailable = { styleId: StyleId(99) };
+      expect(
+        findInitialSingingTeacher(StyleId(2), characterInfos, unavailable),
+      ).toEqual({ styleId: StyleId(1) });
+    });
+  });
+
   test("同じキャラクターの歌い方を他の候補より優先する", () => {
     const singer = { engineId: engineIdA, styleId: StyleId(1) };
     const characterInfos = [

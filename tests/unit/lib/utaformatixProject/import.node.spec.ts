@@ -79,36 +79,76 @@ const createMinimalUfProject = (
   });
 };
 
-it("先頭の小節に拍子記号がない場合、デフォルトの拍子記号を先頭に追加する", () => {
+it("先頭の小節に拍子記号がない場合、デフォルトの拍子記号を先頭に追加する", async () => {
   const project = createMinimalUfProject({
     timeSignatures: [{ measurePosition: 1, numerator: 3, denominator: 4 }],
   });
-  const score = ufProjectToVoicevox(project);
+  const score = await ufProjectToVoicevox(project);
   expect(score.timeSignatures).toEqual([
     { measureNumber: 1, beats: DEFAULT_BEATS, beatType: DEFAULT_BEAT_TYPE },
     { measureNumber: 2, beats: 3, beatType: 4 },
   ]);
 });
 
-it("拍子記号がない場合、デフォルトの拍子記号を追加する", () => {
+it("拍子記号がない場合、デフォルトの拍子記号を追加する", async () => {
   const project = createMinimalUfProject({ timeSignatures: [] });
-  const score = ufProjectToVoicevox(project);
+  const score = await ufProjectToVoicevox(project);
   expect(score.timeSignatures).toEqual([
     { measureNumber: 1, beats: DEFAULT_BEATS, beatType: DEFAULT_BEAT_TYPE },
   ]);
 });
 
-it("先頭にposition 0のテンポがない場合、デフォルトのテンポを先頭に追加する", () => {
+it("先頭にposition 0のテンポがない場合、デフォルトのテンポを先頭に追加する", async () => {
   const project = createMinimalUfProject({
     tempos: [{ tickPosition: 480, bpm: 150 }],
   });
-  const score = ufProjectToVoicevox(project);
+  const score = await ufProjectToVoicevox(project);
   expect(score.tempos[0]).toEqual({ position: 0, bpm: DEFAULT_BPM });
   expect(score.tempos[1]).toEqual({ position: 480, bpm: 150 });
 });
 
-it("テンポがない場合、デフォルトのテンポを追加する", () => {
+it("テンポがない場合、デフォルトのテンポを追加する", async () => {
   const project = createMinimalUfProject({ tempos: [] });
-  const score = ufProjectToVoicevox(project);
+  const score = await ufProjectToVoicevox(project);
   expect(score.tempos).toEqual([{ position: 0, bpm: DEFAULT_BPM }]);
+});
+
+it.each([
+  { name: "ひらがな", lyrics: ["か ", " き", "く\u3000", "け\n"] },
+  { name: "ローマ字", lyrics: ["ka ", " ki", "ku\u3000", "ke\n"] },
+  { name: "連続音", lyrics: ["- か ", " a き", "i く\u3000", "u け\n"] },
+])("歌詞の前後の空白文字を取り除いて変換できる：$name", async ({ lyrics }) => {
+  const project = createMinimalUfProject({
+    tracks: [
+      {
+        name: "test",
+        notes: lyrics.map((lyric, index) => ({
+          key: 60,
+          tickOn: index * 480,
+          tickOff: (index + 1) * 480,
+          lyric,
+        })),
+      },
+    ],
+  });
+  const score = await ufProjectToVoicevox(project);
+  expect(score.tracks[0].notes.map((note) => note.lyric)).toEqual([
+    "か",
+    "き",
+    "く",
+    "け",
+  ]);
+});
+
+it("空白文字だけの歌詞は未設定として扱う", async () => {
+  const project = createMinimalUfProject({
+    tracks: [
+      {
+        name: "test",
+        notes: [{ key: 60, tickOn: 0, tickOff: 480, lyric: " " }],
+      },
+    ],
+  });
+  const score = await ufProjectToVoicevox(project);
+  expect(score.tracks[0].notes[0].lyric).toBeNull();
 });

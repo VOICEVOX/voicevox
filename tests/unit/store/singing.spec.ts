@@ -1,5 +1,6 @@
 import { nextTick } from "vue";
 import { beforeEach, describe, expect, test } from "vitest";
+import { defaultEngine } from "@/backend/browser/contract";
 import { store } from "@/store";
 import {
   type CharacterInfo,
@@ -22,10 +23,11 @@ beforeEach(() => {
   resetMockMode();
 });
 
-test("SET_SINGERで未設定の歌い方を同じキャラクターから補完する", async () => {
+const setupSingers = () => {
   const trackId = store.state.trackOrder[0];
   const engineId = EngineId(uuid4());
   const singer = { engineId, styleId: StyleId(1) };
+  const songSinger = { engineId, styleId: StyleId(2) };
   const characterInfo: CharacterInfo = {
     portraitPath: "path/to/portrait",
     metas: {
@@ -51,6 +53,15 @@ test("SET_SINGERで未設定の歌い方を同じキャラクターから補完�
           portraitPath: "path/to/portrait",
           voiceSamplePaths: [],
         },
+        {
+          styleType: "sing",
+          styleName: "song",
+          engineId,
+          styleId: songSinger.styleId,
+          iconPath: "path/to/icon",
+          portraitPath: "path/to/portrait",
+          voiceSamplePaths: [],
+        },
       ],
     },
   };
@@ -62,6 +73,11 @@ test("SET_SINGERで未設定の歌い方を同じキャラクターから補完�
     engineManifests: { [engineId]: getEngineManifestMock() },
   });
 
+  return { trackId, singer, songSinger };
+};
+
+test("SET_SINGERで未設定の歌い方を同じキャラクターから補完する", async () => {
+  const { trackId, singer } = setupSingers();
   store.mutations.SET_SINGER({ trackId, singer });
 
   expect(getOrThrow(store.state.tracks, trackId).singingTeacher).toEqual({
@@ -108,6 +124,64 @@ test("COMMAND_SET_SINGING_TEACHER", async () => {
   expect(getOrThrow(store.state.tracks, trackId).singingTeacher).toEqual(
     singingTeacher,
   );
+});
+
+test("同じシンガーの再選択で未設定の歌い方を補完する", async () => {
+  const { trackId, songSinger } = setupSingers();
+  store.mutations.SET_ENGINE_INFOS({
+    engineIds: [songSinger.engineId],
+    engineInfos: [{ ...defaultEngine, uuid: songSinger.engineId }],
+  });
+  store.mutations.SET_TRACK({
+    trackId,
+    track: { ...createDefaultTrack(), singer: songSinger },
+  });
+
+  await store.actions.COMMAND_SET_SINGER({
+    trackId,
+    singer: songSinger,
+    withRelated: true,
+  });
+
+  expect(getOrThrow(store.state.tracks, trackId).singingTeacher).toEqual({
+    styleId: songSinger.styleId,
+  });
+});
+
+test("同じソングの再選択では手動で変更した歌い方と音域を維持する", async () => {
+  const { trackId, songSinger } = setupSingers();
+  store.mutations.SET_SINGER({ trackId, singer: songSinger });
+  const singingTeacher = { styleId: StyleId(6000) };
+  store.mutations.SET_SINGING_TEACHER({ trackId, singingTeacher });
+  store.mutations.SET_KEY_RANGE_ADJUSTMENT({ trackId, keyRangeAdjustment: 3 });
+
+  await store.actions.COMMAND_SET_SINGER({
+    trackId,
+    singer: songSinger,
+    withRelated: true,
+  });
+  expect(getOrThrow(store.state.tracks, trackId)).toMatchObject({
+    singingTeacher,
+    keyRangeAdjustment: 3,
+  });
+  expect(store.getters.CAN_UNDO("song")).toBe(false);
+});
+
+test("別エンジンのハミングに変更した場合は同じIDの歌い方があっても引き継がない", () => {
+  const { trackId, singer, songSinger } = setupSingers();
+  const otherEngineId = EngineId(uuid4());
+  store.mutations.SET_SINGER({
+    trackId,
+    singer: { engineId: otherEngineId, styleId: singer.styleId },
+  });
+  store.mutations.SET_SINGING_TEACHER({
+    trackId,
+    singingTeacher: { styleId: songSinger.styleId },
+  });
+  store.mutations.COMMAND_SET_SINGER({ trackId, singer, withRelated: true });
+  expect(getOrThrow(store.state.tracks, trackId).singingTeacher).toEqual({
+    styleId: StyleId(6000),
+  });
 });
 
 describe("COMMAND_UPSERT_PHONEME_TIMING_EDIT", () => {

@@ -1,6 +1,7 @@
 import { parseArgs } from "node:util";
 import { app } from "electron";
 import yargs from "yargs";
+import { isMac, isProduction } from "@/helpers/platform";
 import { runtimeTargetSchema } from "@/domain/defaultEngine/latestDefaultEngine";
 
 export function parseArgv(argv: string[], ignorePath: boolean) {
@@ -75,4 +76,16 @@ export function parseArgv(argv: string[], ignorePath: boolean) {
     process.exit(1);
   }
   return { type: "install-engine" as const, target: target.data };
+}
+
+export type LaunchMode = ReturnType<typeof parseArgv>;
+
+export function resolveLaunchMode(): LaunchMode {
+  const index = process.argv.indexOf("--");
+  const argv = isProduction
+    ? process.argv.slice(1)
+    : index === -1
+      ? []
+      : process.argv.slice(index + 1);
+  return parseArgv(argv, isProduction && isMac);
 }
