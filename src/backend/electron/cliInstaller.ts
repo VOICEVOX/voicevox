@@ -25,7 +25,7 @@ export async function installEngineFromCli({
   const controller = getEngineAndVvppController();
   let lastProgress: InstallProgress | undefined;
   let lastLogTime = 0;
-  // 最新情報の取得とダウンロードにElectronのnet.fetchを使う。
+  // 最新情報の取得とダウンロードにElectronのnet.fetchを使うので、ここでelectronのappがreadyになるまで待つ必要がある。
   await app.whenReady();
   await controller.downloadAndInstallVvppEngine(
     app.getPath("downloads"),
