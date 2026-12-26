@@ -970,7 +970,7 @@ export type SongStoreTypes = {
   SET_SINGER: {
     mutation: { singer?: Singer; withRelated?: boolean; trackId: TrackId };
     action(payload: {
-      singer?: Singer;
+      singer: Singer | "default";
       withRelated?: boolean;
       trackId: TrackId;
     }): void;

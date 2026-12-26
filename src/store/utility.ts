@@ -7,7 +7,7 @@ import type {
   StyleType,
   ToolbarButtonTagType,
 } from "@/type/preload";
-import type { SingingTeacher } from "@/domain/project/type";
+import type { Singer, SingingTeacher } from "@/domain/project/type";
 import type { AccentPhrase, Mora } from "@/openapi";
 import { cloneWithUnwrapProxy } from "@/helpers/cloneWithUnwrapProxy";
 import { DEFAULT_TRACK_NAME, isVowel } from "@/song/domain";
@@ -523,6 +523,24 @@ export const isSingingTeacherStyle = (styleInfo: StyleInfo) => {
   return (
     styleInfo.styleType === "singing_teacher" || styleInfo.styleType === "sing"
   );
+};
+
+/**
+ * トラックに初期値として設定する歌手を返します。無ければundefinedを返します。
+ * 最初にソングの歌声を試してもらえるように、ハミングよりもソングのスタイルを優先します。
+ */
+export const findInitialSinger = (
+  singerLikeCharacterInfos: CharacterInfo[],
+): Singer | undefined => {
+  const styles = singerLikeCharacterInfos.flatMap(
+    (characterInfo) => characterInfo.metas.styles,
+  );
+  const initialStyle =
+    styles.find((styleInfo) => styleInfo.styleType === "sing") ?? styles.at(0);
+
+  return initialStyle == undefined
+    ? undefined
+    : { engineId: initialStyle.engineId, styleId: initialStyle.styleId };
 };
 
 /**

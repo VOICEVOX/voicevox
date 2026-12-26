@@ -4,6 +4,7 @@ import {
   currentDateString,
   DEFAULT_PROJECT_NAME,
   DEFAULT_STYLE_NAME,
+  findInitialSinger,
   findInitialSingingTeacher,
   generateLabelFileData,
   type PhonemeTimingLabel,
@@ -836,7 +837,7 @@ export const songStore = createPartialStore<SongStoreTypes>({
   },
 
   SET_SINGER: {
-    // 歌手をセットする。
+    // 歌手をセットする。singerがundefinedの場合は未設定にする。
     // withRelatedがtrueの場合、関連する情報もセットする。
     mutation(state, { singer, withRelated, trackId }) {
       const track = getOrThrow(state.tracks, trackId);
@@ -869,6 +870,9 @@ export const songStore = createPartialStore<SongStoreTypes>({
         track.keyRangeAdjustment = keyRangeAdjustment;
       }
     },
+    // 歌手をセットし、エンジン側の初期化を行う。
+    // singerが"default"の場合は、初期値の歌手をセットする。歌手が１人もいない場合は未設定にする。
+    // キャラクター情報の読み込みが終わってから呼ぶ必要がある。
     async action(
       { state, getters, actions, mutations },
       { singer, withRelated, trackId },
@@ -880,18 +884,15 @@ export const songStore = createPartialStore<SongStoreTypes>({
       if (userOrderedCharacterInfos == undefined)
         throw new Error("userOrderedCharacterInfos == undefined");
 
-      const engineId = singer?.engineId ?? state.engineIds[0];
+      const singerToSet =
+        singer === "default"
+          ? findInitialSinger(userOrderedCharacterInfos)
+          : singer;
 
-      const defaultStyleId =
-        userOrderedCharacterInfos[0].metas.styles[0].styleId;
-      const styleId = singer?.styleId ?? defaultStyleId;
-
-      void actions.SETUP_SINGER({ singer: { engineId, styleId } });
-      mutations.SET_SINGER({
-        singer: { engineId, styleId },
-        withRelated,
-        trackId,
-      });
+      if (singerToSet != undefined) {
+        void actions.SETUP_SINGER({ singer: singerToSet });
+      }
+      mutations.SET_SINGER({ singer: singerToSet, withRelated, trackId });
     },
   },
 
