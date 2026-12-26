@@ -72,13 +72,22 @@ async function runCli(mode: Exclude<LaunchMode, { type: "start" }>) {
   await app.whenReady();
   await getConfigManager().initialize();
   const controller = getEngineAndVvppController();
-  if (mode.type === "nsis-fetch-engine-infos") {
-    await writeNsisEngineList(mode.nsisListPath);
+  if (
+    mode.type === "nsis-fetch-engine-infos" &&
+    !controller.needsDefaultEngineInstall()
+  ) {
+    await writeNsisEngineList(mode.nsisListPath, undefined);
     app.exit(0);
     return;
   }
-  const engineId = controller.getSingleDownloadableDefaultEngineId();
-  if (mode.type === "nsis-install-engine") {
+  const engineIds = controller.getDownloadableDefaultEnginePackageIds();
+  if (engineIds.length !== 1) {
+    throw new Error("Expected exactly one engine to be available");
+  }
+  const [engineId] = engineIds;
+  if (mode.type === "nsis-fetch-engine-infos") {
+    await writeNsisEngineList(mode.nsisListPath, engineId);
+  } else if (mode.type === "nsis-install-engine") {
     await installEngineFromCli({
       engineId,
       target: mode.target,

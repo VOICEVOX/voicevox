@@ -234,15 +234,6 @@ export class EngineAndVvppController {
     );
   }
 
-  // TODO: 引数でエンジンを指定してインストールできるようにする
-  getSingleDownloadableDefaultEngineId(): EngineId {
-    const ids = this.getDownloadableDefaultEnginePackageIds();
-    if (ids.length !== 1) {
-      throw new Error("Expected exactly one engine to be available");
-    }
-    return ids[0];
-  }
-
   /**
    * ダウンロード式のデフォルトエンジンのIDを取得する。
    */

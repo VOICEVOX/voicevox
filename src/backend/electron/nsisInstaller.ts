@@ -1,9 +1,21 @@
 import { writeFileSync } from "node:fs";
 import { getEngineAndVvppController } from "./engineAndVvppController";
 import type { ProgressCallback } from "@/helpers/progressHelper";
+import type { EngineId } from "@/type/preload";
 
-export async function writeNsisEngineList(nsisListPath: string) {
-  const lines = await getEngineListLines();
+/**
+ * NSIS のインストーラで使用するエンジンリストを作成する。
+ * @param nsisListPath 作成するファイルのパス
+ * @param engineId エンジンID。undefined の場合はインストールページを表示しない。
+ */
+export async function writeNsisEngineList(
+  nsisListPath: string,
+  engineId: EngineId | undefined,
+) {
+  const lines =
+    engineId == undefined
+      ? ["showInstallPage=0"]
+      : await getEngineListLines(engineId);
   // ReadINIStr 用に UTF-16LE (BOM付き) で書く。
   writeFileSync(nsisListPath, [`\uFEFF[engines]`, ...lines].join("\r\n"), {
     encoding: "utf16le",
@@ -11,12 +23,8 @@ export async function writeNsisEngineList(nsisListPath: string) {
   });
 }
 
-async function getEngineListLines() {
+async function getEngineListLines(engineId: EngineId) {
   const controller = getEngineAndVvppController();
-  if (!controller.needsDefaultEngineInstall()) {
-    return ["showInstallPage=0"];
-  }
-  const engineId = controller.getSingleDownloadableDefaultEngineId();
   const { availableRuntimeTargets } =
     await controller.fetchEnginePackageLatestInfo(engineId);
   const selected = availableRuntimeTargets.findIndex(
