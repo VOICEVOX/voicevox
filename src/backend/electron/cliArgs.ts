@@ -1,0 +1,56 @@
+import { parseArgs } from "node:util";
+import { app } from "electron";
+import {
+  runtimeTargetSchema,
+  type RuntimeTarget,
+} from "@/domain/defaultEngine/latestDefaultEngine";
+import { isMac, isProduction } from "@/helpers/platform";
+
+export type LaunchMode =
+  // GUIでエディタを起動する、あるいは指定されたVVPPをインストールする。
+  // TODO: GUIでのVVPPインストールに関してLaunchModeを新設してもいいかも？
+  | { type: "start"; path: string | undefined }
+  // CLIでデフォルトエンジンをインストールして終了する。
+  | { type: "install-engine"; target: RuntimeTarget };
+
+function getArgv(): string[] {
+  if (isProduction) return process.argv.slice(1);
+
+  // 開発版では `--` 以降だけをアプリの引数として扱う。
+  const index = process.argv.indexOf("--");
+  return index === -1 ? [] : process.argv.slice(index + 1);
+}
+
+export function resolveLaunchMode(): LaunchMode {
+  const argv = getArgv();
+  const { values } = parseArgs({
+    args: argv,
+    // Electronのスイッチや未パッケージ版のエントリーパスも渡されるため、strictモードを無効化する
+    strict: false,
+    options: {
+      "install-engine": { type: "boolean" },
+      target: { type: "string" },
+      help: { type: "boolean" },
+    },
+  });
+  if (values["install-engine"] == undefined) {
+    // macOSの製品版ではopen-fileイベントからパスを受け取る。
+    return { type: "start", path: isProduction && isMac ? undefined : argv[0] };
+  }
+
+  const usage = `${app.getName()} --install-engine --target <os-arch-runtime>`;
+  if (values["install-engine"] !== true) {
+    console.error(usage);
+    process.exit(1);
+  }
+  if (values.help) {
+    console.log(usage);
+    process.exit(0);
+  }
+  const target = runtimeTargetSchema.safeParse(values.target);
+  if (!target.success) {
+    console.error(usage);
+    process.exit(1);
+  }
+  return { type: "install-engine", target: target.data };
+}

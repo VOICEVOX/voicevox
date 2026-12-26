@@ -6,7 +6,6 @@ import { getAppStateController } from "../appStateController";
 import { getWelcomeWindowManager } from "./windowManager/welcome";
 import type { WelcomeIpcIHData } from "@/welcome/backend/ipcType";
 import { createLogger } from "@/helpers/log";
-import { assertNonNullable } from "@/type/utility";
 
 const log = createLogger("WelcomeIpcMainHandle");
 
@@ -62,25 +61,15 @@ class WelcomeIpcMainHandleManager {
       },
       DOWNLOAD_AND_INSTALL_ENGINE: async (_, obj) => {
         const welcomeWindowManager = getWelcomeWindowManager();
-        const status =
-          await engineAndVvppController.fetchEnginePackageLatestInfo(
-            obj.engineId,
-          );
 
         // ダウンロードしてインストールする
         let lastUpdateTime = 0;
         let lastLogTime = 0;
-        const targetPackageInfo = status.availableRuntimeTargets.find(
-          (targetInfo) => targetInfo.target === obj.target,
-        );
-        assertNonNullable(
-          targetPackageInfo,
-          `Runtime target not found for engineId: ${obj.engineId}, target: ${obj.target}`,
-        );
 
         await engineAndVvppController.downloadAndInstallVvppEngine(
           app.getPath("downloads"),
-          targetPackageInfo.packageInfo,
+          obj.engineId,
+          obj.target,
           {
             onProgress: ({ type, progress }) => {
               if (Date.now() - lastUpdateTime > 100) {

@@ -15,7 +15,7 @@ import {
   UrlString,
 } from "@/type/preload";
 import {
-  type PackageInfo,
+  type RuntimeTarget,
   fetchLatestDefaultEngineInfo,
 } from "@/domain/defaultEngine/latestDefaultEngine";
 import { loadEnvEngineInfos } from "@/domain/defaultEngine/envEngineInfo";
@@ -354,9 +354,19 @@ export class EngineAndVvppController {
   /** VVPPパッケージをダウンロードし、インストールする */
   async downloadAndInstallVvppEngine(
     downloadDir: string,
-    packageInfo: PackageInfo,
+    engineId: EngineId,
+    target: RuntimeTarget,
     callbacks: { onProgress: ProgressCallback<"download" | "install"> },
   ) {
+    const status = await this.fetchEnginePackageLatestInfo(engineId);
+    const targetPackage = status.availableRuntimeTargets.find(
+      (info) => info.target === target,
+    );
+    assertNonNullable(
+      targetPackage,
+      `Runtime target not found for engineId: ${engineId}, target: ${target}`,
+    );
+    const { packageInfo } = targetPackage;
     if (packageInfo.files.length === 0) {
       throw new Error("No packages to download");
     }
@@ -375,6 +385,7 @@ export class EngineAndVvppController {
     // インストール
     await this.installVvppEngine({
       vvppPath: downloader.downloadedPaths[0],
+      expectedEngineId: engineId,
       asDefaultVvppEngine: true,
       immediate: true,
       callbacks: {
