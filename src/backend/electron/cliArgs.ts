@@ -81,24 +81,24 @@ export function resolveLaunchMode(): LaunchMode {
       nsisStatusPath: values["nsis-status-path"],
     };
   }
-  if (values["install-engine"] == undefined) {
-    // macOSの製品版ではopen-fileイベントからパスを受け取る。
-    return { type: "start", path: isProduction && isMac ? undefined : argv[0] };
+  if (values["install-engine"] != undefined) {
+    const usage = `${app.getName()} --install-engine --target <os-arch-runtime>`;
+    if (values["install-engine"] !== true) {
+      console.error(usage);
+      process.exit(1);
+    }
+    if (values.help) {
+      console.log(usage);
+      process.exit(0);
+    }
+    const target = runtimeTargetSchema.safeParse(values.target);
+    if (!target.success) {
+      console.error(usage);
+      process.exit(1);
+    }
+    return { type: "install-engine", target: target.data };
   }
 
-  const usage = `${app.getName()} --install-engine --target <os-arch-runtime>`;
-  if (values["install-engine"] !== true) {
-    console.error(usage);
-    process.exit(1);
-  }
-  if (values.help) {
-    console.log(usage);
-    process.exit(0);
-  }
-  const target = runtimeTargetSchema.safeParse(values.target);
-  if (!target.success) {
-    console.error(usage);
-    process.exit(1);
-  }
-  return { type: "install-engine", target: target.data };
+  // macOSの製品版ではopen-fileイベントからパスを受け取る。
+  return { type: "start", path: isProduction && isMac ? undefined : argv[0] };
 }
