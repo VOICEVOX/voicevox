@@ -69,6 +69,7 @@ async function runInstaller(mode: Exclude<LaunchMode, { type: "start" }>) {
   }
   // 最新情報の取得とダウンロードには Electron の準備が必要。
   await app.whenReady();
+  await getConfigManager().initialize();
   if (mode.type === "nsis-fetch-engine-infos") {
     await writeNsisEngineList(mode);
   } else {
@@ -154,7 +155,10 @@ function initializeCommon() {
   if (!fs.existsSync(vvppEngineDir)) fs.mkdirSync(vvppEngineDir);
   initializeEngineInfoManager({ defaultEngineDir: appDirPath, vvppEngineDir });
   initializeVvppManager({ vvppEngineDir, tmpDir: app.getPath("temp") });
-  return { appDirPath, staticDir, fixedUserDataDir, beforeUserDataDir };
+  if (!isDevelopment) {
+    configMigration014({ fixedUserDataDir, beforeUserDataDir });
+  }
+  return { appDirPath, staticDir };
 }
 
 function startEditor(argv: Extract<LaunchMode, { type: "start" }>) {
@@ -183,11 +187,7 @@ function startEditor(argv: Extract<LaunchMode, { type: "start" }>) {
   if (isDevelopment && !isTest) {
     app.commandLine.appendSwitch("remote-debugging-port", "9222");
   }
-  const { appDirPath, staticDir, fixedUserDataDir, beforeUserDataDir } =
-    initializeCommon();
-  if (!isDevelopment) {
-    configMigration014({ fixedUserDataDir, beforeUserDataDir });
-  }
+  const { appDirPath, staticDir } = initializeCommon();
 
   protocol.registerSchemesAsPrivileged([
     {

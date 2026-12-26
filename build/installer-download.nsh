@@ -24,9 +24,13 @@ Var engineStatus
     DetailPrint "エンジンの情報を読み込み中です。"
     fetchEngineListRetry:
     StrCpy $0 "$appExe"
-    !insertmacro UAC_AsUser_Call Function fetchEngineList ${UAC_SYNCREGISTERS}
+    ${If} ${UAC_IsInnerInstance}
+      !insertmacro UAC_AsUser_Call Function fetchEngineList ${UAC_SYNCREGISTERS}
+    ${Else}
+      Call fetchEngineList
+    ${EndIf}
     ${If} $1 == "error"
-      MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "エンジンの情報を取得できませんでした。インターネット接続を確認してください。$\r$\n再試行しますか？" IDRETRY fetchEngineListRetry
+      MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "エンジンの情報を取得できませんでした。$\r$\n$3$\r$\n再試行しますか？" IDRETRY fetchEngineListRetry
       StrCpy $1 ""
     ${EndIf}
     StrCpy $engineListPath $1
@@ -56,13 +60,16 @@ FunctionEnd
 ; 全ユーザー向けのインストールでも、エンジンは昇格前のユーザーに導入する。
 Function fetchEngineList
   InitPluginsDir
-  ${StdUtils.ExecShellWaitEx} $1 $2 "$0" "open" 'nsis-fetch-engine-infos --if-missing --nsis-list-path "$PLUGINSDIR\engines.ini"'
+  ${StdUtils.ExecShellWaitEx} $1 $2 "$0" "open" '--nsis-fetch-engine-infos --if-missing --nsis-list-path "$PLUGINSDIR\engines.ini"'
   ${If} $1 == "ok"
     ${StdUtils.WaitForProcEx} $1 $2
     ${If} $1 == 0
       StrCpy $1 "$PLUGINSDIR\engines.ini"
       Return
     ${EndIf}
+    StrCpy $3 "VOICEVOX の終了コード: $1"
+  ${Else}
+    StrCpy $3 "VOICEVOX の起動結果: $1 ($2)"
   ${EndIf}
   StrCpy $1 "error"
 FunctionEnd
@@ -134,7 +141,11 @@ Function engineProgressShow
   Pop $engineProgress
   StrCpy $0 "$appExe"
   StrCpy $7 $engineTarget
-  !insertmacro UAC_AsUser_Call Function startEngineInstall ${UAC_SYNCREGISTERS}
+  ${If} ${UAC_IsInnerInstance}
+    !insertmacro UAC_AsUser_Call Function startEngineInstall ${UAC_SYNCREGISTERS}
+  ${Else}
+    Call startEngineInstall
+  ${EndIf}
   ${If} $1 != "ok"
     Abort
   ${EndIf}
@@ -147,7 +158,11 @@ FunctionEnd
 
 Function updateEngineProgress
   StrCpy $2 $engineProcess
-  !insertmacro UAC_AsUser_Call Function pollEngineInstall ${UAC_SYNCREGISTERS}
+  ${If} ${UAC_IsInnerInstance}
+    !insertmacro UAC_AsUser_Call Function pollEngineInstall ${UAC_SYNCREGISTERS}
+  ${Else}
+    Call pollEngineInstall
+  ${EndIf}
   ${If} $1 == "done"
     ${NSD_KillTimer} updateEngineProgress
     GetDlgItem $0 $HWNDPARENT 1
@@ -170,7 +185,7 @@ FunctionEnd
 ; プロセスハンドルと $PLUGINSDIR は起動した側のプロセスでのみ使う。
 Function startEngineInstall
   InitPluginsDir
-  ${StdUtils.ExecShellWaitEx} $1 $2 "$0" "open" 'nsis-install-engine --target $7 --if-missing --nsis-status-path "$PLUGINSDIR\engine-status"'
+  ${StdUtils.ExecShellWaitEx} $1 $2 "$0" "open" '--nsis-install-engine --target $7 --if-missing --nsis-status-path "$PLUGINSDIR\engine-status"'
 FunctionEnd
 
 Function pollEngineInstall

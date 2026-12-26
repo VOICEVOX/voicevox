@@ -1,6 +1,5 @@
 import { parseArgs } from "node:util";
 import { app } from "electron";
-import yargs from "yargs";
 import { isMac, isProduction } from "@/helpers/platform";
 import {
   runtimeTargetSchema,
@@ -28,57 +27,59 @@ export type LaunchMode =
     };
 
 export function parseArgv(argv: string[], ignorePath: boolean): LaunchMode {
-  if (argv[0] === "nsis-fetch-engine-infos") {
-    const { ifMissing, nsisListPath } = yargs(argv.slice(1))
-      .exitProcess(false)
-      .strict()
-      .option("if-missing", { type: "boolean", default: false })
-      .option("nsis-list-path", {
-        type: "string",
-        demandOption: true,
-        requiresArg: true,
-      })
-      .parseSync();
-    return {
-      type: "nsis-fetch-engine-infos",
-      ifMissing,
-      nsisListPath,
-    };
-  }
-  if (argv[0] === "nsis-install-engine") {
-    const { target, ifMissing, nsisStatusPath } = yargs(argv.slice(1))
-      .exitProcess(false)
-      .strict()
-      .option("target", {
-        type: "string",
-        demandOption: true,
-        requiresArg: true,
-        coerce: (arg: string) => (arg === "default" ? arg : runtimeTargetSchema.parse(arg)),
-      })
-      .option("if-missing", { type: "boolean", default: false })
-      .option("nsis-status-path", {
-        type: "string",
-        demandOption: true,
-        requiresArg: true,
-      })
-      .parseSync();
-    return {
-      type: "nsis-install-engine",
-      target,
-      ifMissing,
-      nsisStatusPath,
-    };
-  }
   const { values } = parseArgs({
     args: argv,
     // Electronのスイッチや未パッケージ版のエントリーパスも渡されるため、strictモードを無効化する
     strict: false,
     options: {
       "install-engine": { type: "boolean" },
+      "nsis-fetch-engine-infos": { type: "boolean" },
+      "nsis-install-engine": { type: "boolean" },
+      "if-missing": { type: "boolean", default: false },
+      "nsis-list-path": { type: "string" },
+      "nsis-status-path": { type: "string" },
       target: { type: "string" },
       help: { type: "boolean" },
     },
   });
+  if (values["nsis-fetch-engine-infos"] != undefined) {
+    const usage = `${app.getName()} --nsis-fetch-engine-infos --nsis-list-path <path> [--if-missing]`;
+    if (
+      values["nsis-fetch-engine-infos"] !== true ||
+      typeof values["nsis-list-path"] !== "string" ||
+      !values["nsis-list-path"]
+    ) {
+      console.error(usage);
+      process.exit(1);
+    }
+    return {
+      type: "nsis-fetch-engine-infos",
+      ifMissing: values["if-missing"] === true,
+      nsisListPath: values["nsis-list-path"],
+    };
+  }
+  if (values["nsis-install-engine"] != undefined) {
+    const usage = `${app.getName()} --nsis-install-engine --target <os-arch-runtime|default> --nsis-status-path <path> [--if-missing]`;
+    const target =
+      values.target === "default"
+        ? { success: true, data: "default" as const }
+        : runtimeTargetSchema.safeParse(values.target);
+    if (
+      values["nsis-install-engine"] !== true ||
+      typeof values["nsis-status-path"] !== "string" ||
+      !values["nsis-status-path"] ||
+      !target.success
+    ) {
+      console.error(usage);
+      process.exit(1);
+    }
+    return {
+      type: "nsis-install-engine",
+      target: target.data,
+      ifMissing: values["if-missing"] === true,
+      nsisStatusPath: values["nsis-status-path"],
+    };
+  }
   if (values["install-engine"] == undefined) {
     return { type: "start", path: ignorePath ? undefined : argv[0] };
   }
