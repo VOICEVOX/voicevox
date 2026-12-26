@@ -328,7 +328,9 @@ export const migrateProjectFileObject = async (
     // 音素単位のシード値のソースの追加
     for (const trackId in projectData.song.tracks) {
       for (const note of projectData.song.tracks[trackId].notes) {
-        note.phonemeSeedSource = randomInt32();
+        if (note.phonemeSeedSource == undefined) {
+          note.phonemeSeedSource = randomInt32();
+        }
       }
     }
   }
