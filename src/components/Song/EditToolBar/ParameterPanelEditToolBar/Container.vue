@@ -58,7 +58,7 @@ const isTensionSupported = computed(() => {
   }
   return (
     store.state.engineManifests[singer.engineId]?.supportedFeatures
-      .singTension === true
+      .adjustSongFrameTension === true
   );
 });
 

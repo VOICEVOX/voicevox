@@ -2397,7 +2397,8 @@ export const songStore = createPartialStore<SongStoreTypes>({
             Object.entries(state.engineManifests).map(
               ([engineId, engineManifest]) => [
                 engineId as EngineId,
-                engineManifest.supportedFeatures.singTension === true,
+                engineManifest.supportedFeatures.adjustSongFrameTension ===
+                  true,
               ],
             ),
           ),
