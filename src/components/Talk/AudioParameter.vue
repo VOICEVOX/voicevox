@@ -5,7 +5,10 @@
   >
     <QBadge
       v-if="
-        !disable && (valueLabel.visible || previewSlider.state.isPanning.value)
+        !disable &&
+        (valueLabel.visible ||
+          previewSlider.state.isPanning.value ||
+          previewSlider.state.isKeyOperating.value)
       "
       class="value-label"
       color="primary"
@@ -50,6 +53,9 @@
       @change="previewSlider.qSliderProps.onChange"
       @wheel="previewSlider.qSliderProps.onWheel"
       @pan="previewSlider.qSliderProps.onPan"
+      @keydown.capture="previewSlider.qSliderProps.onKeydownCapture"
+      @keyup="previewSlider.qSliderProps.onKeyup"
+      @focusout="previewSlider.qSliderProps.onFocusout"
     />
   </div>
 </template>

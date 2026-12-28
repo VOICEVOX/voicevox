@@ -35,6 +35,7 @@ export type PreviewSliderHelper = {
     currentValue: Ref<number | null>;
     isPanning: Ref<boolean>;
     isScrolling: Ref<boolean>;
+    isKeyOperating: Ref<boolean>;
     isAwaiting: Ref<boolean>;
   };
   qSliderProps: {
@@ -47,8 +48,23 @@ export type PreviewSliderHelper = {
     onChange: (value: number) => void;
     onWheel: (event: Events["onWheel"]) => void;
     onPan: QSliderProps["onPan"];
+    onKeydownCapture: (event: Events["onKeydown"]) => void;
+    onKeyup: (event: Events["onKeyup"]) => void;
+    onFocusout: () => void;
   };
 };
+
+/** q-sliderが値の変更に使うキー */
+const SLIDER_KEYS = [
+  "ArrowUp",
+  "ArrowDown",
+  "ArrowLeft",
+  "ArrowRight",
+  "PageUp",
+  "PageDown",
+  "Home",
+  "End",
+];
 
 class CancelableFinary {
   isCanceled: boolean;
@@ -93,11 +109,17 @@ export const previewSliderHelper = (props: Props): PreviewSliderHelper => {
   const previewValue = ref(modelValue.value);
   const isPanning = ref(false);
   const isScrolling = ref(false);
+  const isKeyOperating = ref(false);
   const isAwaiting = ref(false);
 
   // Displayed value
   const currentValue = computed(() => {
-    if (isPanning.value || isScrolling.value || isAwaiting.value) {
+    if (
+      isPanning.value ||
+      isScrolling.value ||
+      isKeyOperating.value ||
+      isAwaiting.value
+    ) {
       return previewValue.value;
     } else {
       return modelValue.value;
@@ -181,6 +203,31 @@ export const previewSliderHelper = (props: Props): PreviewSliderHelper => {
     debounceScroll();
   };
 
+  // isKeyOperating
+  // NOTE: q-sliderがkeydownの伝播を止めるため、captureで受け取る必要がある。
+  const onKeydownCapture = (event: Events["onKeydown"]) => {
+    if (disable.value || currentValue.value == null) return;
+    if (!SLIDER_KEYS.includes(event.key) || isKeyOperating.value) return;
+    // 前回の操作のプレビュー値が残っていると、その値から操作が始まってしまうため、今の値に揃える
+    updatePreviewValue(currentValue.value);
+    isKeyOperating.value = true;
+  };
+  const endKeyOperating = () => {
+    if (!isKeyOperating.value) return;
+    fireChange();
+    isKeyOperating.value = false;
+  };
+  const onKeyup = (event: Events["onKeyup"]) => {
+    // NOTE: macOSではCmdキーを押している間、他のキーのkeyupが届かないため、Cmdキーを離したときも操作の終わりとみなす。
+    if (SLIDER_KEYS.includes(event.key) || event.key === "Meta") {
+      endKeyOperating();
+    }
+  };
+  const onChange = () => {
+    // キー操作はendKeyOperatingで確定するため、二重に確定しないようにする
+    if (!isKeyOperating.value) fireChange();
+  };
+
   // Properties to pass to `q-slider`.
   const qSliderProps = {
     min: min,
@@ -189,9 +236,13 @@ export const previewSliderHelper = (props: Props): PreviewSliderHelper => {
     disable: disable,
     modelValue: currentValue,
     "onUpdate:modelValue": updatePreviewValue,
-    onChange: fireChange,
+    onChange,
     onWheel,
     onPan,
+    onKeydownCapture,
+    onKeyup,
+    // キーを押したままフォーカスが外れると、keyupが届かないため
+    onFocusout: endKeyOperating,
   };
 
   return {
@@ -199,6 +250,7 @@ export const previewSliderHelper = (props: Props): PreviewSliderHelper => {
       currentValue,
       isPanning,
       isScrolling,
+      isKeyOperating,
       isAwaiting,
     },
     qSliderProps,
