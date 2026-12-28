@@ -17,7 +17,7 @@ beforeAll(() => {
   tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), uuid4()));
 });
 afterAll(() => {
-  fs.rmdirSync(tmpDir, { recursive: true });
+  fs.rmSync(tmpDir, { recursive: true });
 });
 
 beforeEach<Context>(async (context) => {

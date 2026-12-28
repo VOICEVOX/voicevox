@@ -10,7 +10,7 @@ import { retryFetch, verifySha256 } from "./helper.js";
 const vendoredPath = path.join(import.meta.dirname, "..", "vendored");
 const distPath = path.join(vendoredPath, "jactionlint");
 const versionFilePath = path.join(distPath, "version.txt");
-const jactionlintVersion = "2.2.0";
+const jactionlintVersion = "2.7.1";
 const jactionlintReleaseBaseUrl = `https://github.com/jdx/jactionlint/releases/download/v${jactionlintVersion}`;
 
 const platformNames: Partial<Record<NodeJS.Platform, string>> = {
@@ -25,17 +25,17 @@ const archNames: Partial<Record<string, string>> = {
 // jactionlint_{バージョン}_checksums.txt に記載されているSHA256
 const sha256s: Partial<Record<string, string>> = {
   windows_amd64:
-    "97300770d2bea28110736e34edfc9a21d80840090af64dc4b6116b6467f537a4",
+    "acf967bc9d07d2094ceb5b7a66f437cc5621dd9d58e3f3b63834e682ef72c21d",
   windows_arm64:
-    "c23e76e2382f9d5ae6b2a0d74df80b2e13179a62bee4885f5ca4eedf2a85b588",
+    "94b50464dcea1b498cad7b73de09cc50e40f1d4313c175a8038707a36a6122da",
   linux_amd64:
-    "8137d5bfe266dd5e48d2af2306827785ce07c6988e04b1c3d6ad4776e97d27d2",
+    "4aea8bb6a67b0a08820d6990a9abcede410ceff0b357d51ae6c854840a53fdbb",
   linux_arm64:
-    "6d4c3831cc360b14550fb2f4605b4de9d2761515cd3fd5c1da718528b314647d",
+    "a299fff0ccb1aafe4b34ad28912ba0325a45f712ead9cff7ed1a833f3ba78f74",
   darwin_amd64:
-    "74efa76b1c200a2b7778c28e9aa0c3ba1c843863006a2f8916f252f8c048d42b",
+    "4da430868f461f8bff338bf2abadbbae1b7efe2b69113df2cd8f2c01c3fbcdd8",
   darwin_arm64:
-    "622b29b15a59618bc032163073209ffc434252e9a19eafd451e69207a50f266a",
+    "963e891df3b04f4144ce1add18fcb3e7d54d2b56c9d8f2f4546eaadd29960bd7",
 };
 
 function getPlatformDownloadInfo(): {

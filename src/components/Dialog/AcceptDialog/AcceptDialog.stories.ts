@@ -39,7 +39,7 @@ export const Accept: Story = {
     await userEvent.click(button);
 
     // 承諾イベントが呼ばれる
-    await expect(args["onAccept"]).toBeCalledWith();
+    await expect(args["onAccept"]).toHaveBeenCalledWith();
   },
 };
 
@@ -55,7 +55,7 @@ export const Reject: Story = {
     await userEvent.click(button);
 
     // 拒否イベントが呼ばれる
-    await expect(args["onReject"]).toBeCalledWith();
+    await expect(args["onReject"]).toHaveBeenCalledWith();
   },
 };
 

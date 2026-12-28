@@ -779,12 +779,12 @@ export interface DefaultApiInterface {
      * @throws {RequiredError}
      * @memberof DefaultApiInterface
      */
-    cancellableSynthesisRaw(requestParameters: CancellableSynthesisRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Blob>>;
+    cancellableSynthesisRaw(requestParameters: CancellableSynthesisRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<runtime.HttpFile>>;
 
     /**
      * 音声合成する（キャンセル可能）
      */
-    cancellableSynthesis(requestParameters: CancellableSynthesisRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Blob>;
+    cancellableSynthesis(requestParameters: CancellableSynthesisRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.HttpFile>;
 
     /**
      * Creates request options for connectWaves without sending the request
@@ -802,13 +802,13 @@ export interface DefaultApiInterface {
      * @throws {RequiredError}
      * @memberof DefaultApiInterface
      */
-    connectWavesRaw(requestParameters: ConnectWavesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Blob>>;
+    connectWavesRaw(requestParameters: ConnectWavesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<runtime.HttpFile>>;
 
     /**
      * base64エンコードされたwavデータを一纏めにし、wavファイルで返します。
      * base64エンコードされた複数のwavデータを一つに結合する
      */
-    connectWaves(requestParameters: ConnectWavesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Blob>;
+    connectWaves(requestParameters: ConnectWavesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.HttpFile>;
 
     /**
      * Creates request options for coreVersions without sending the request
@@ -944,13 +944,13 @@ export interface DefaultApiInterface {
      * @throws {RequiredError}
      * @memberof DefaultApiInterface
      */
-    frameSynthesisRaw(requestParameters: FrameSynthesisRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Blob>>;
+    frameSynthesisRaw(requestParameters: FrameSynthesisRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<runtime.HttpFile>>;
 
     /**
      * 歌唱音声合成を行います。
      * Frame Synthesis
      */
-    frameSynthesis(requestParameters: FrameSynthesisRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Blob>;
+    frameSynthesis(requestParameters: FrameSynthesisRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.HttpFile>;
 
     /**
      * Creates request options for getPortalPage without sending the request
@@ -1273,12 +1273,12 @@ export interface DefaultApiInterface {
      * @throws {RequiredError}
      * @memberof DefaultApiInterface
      */
-    multiSynthesisRaw(requestParameters: MultiSynthesisRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Blob>>;
+    multiSynthesisRaw(requestParameters: MultiSynthesisRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<runtime.HttpFile>>;
 
     /**
      * 複数まとめて音声合成する
      */
-    multiSynthesis(requestParameters: MultiSynthesisRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Blob>;
+    multiSynthesis(requestParameters: MultiSynthesisRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.HttpFile>;
 
     /**
      * Creates request options for rewriteUserDictWord without sending the request
@@ -1574,12 +1574,12 @@ export interface DefaultApiInterface {
      * @throws {RequiredError}
      * @memberof DefaultApiInterface
      */
-    streamingSynthesisRaw(requestParameters: StreamingSynthesisRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Blob>>;
+    streamingSynthesisRaw(requestParameters: StreamingSynthesisRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<runtime.HttpFile>>;
 
     /**
      * ストリーミングで音声合成する
      */
-    streamingSynthesis(requestParameters: StreamingSynthesisRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Blob>;
+    streamingSynthesis(requestParameters: StreamingSynthesisRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.HttpFile>;
 
     /**
      * Creates request options for supportedDevices without sending the request
@@ -1627,12 +1627,12 @@ export interface DefaultApiInterface {
      * @throws {RequiredError}
      * @memberof DefaultApiInterface
      */
-    synthesisRaw(requestParameters: SynthesisRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Blob>>;
+    synthesisRaw(requestParameters: SynthesisRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<runtime.HttpFile>>;
 
     /**
      * 音声合成する
      */
-    synthesis(requestParameters: SynthesisRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Blob>;
+    synthesis(requestParameters: SynthesisRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.HttpFile>;
 
     /**
      * Creates request options for synthesisMorphing without sending the request
@@ -1660,13 +1660,13 @@ export interface DefaultApiInterface {
      * @throws {RequiredError}
      * @memberof DefaultApiInterface
      */
-    synthesisMorphingRaw(requestParameters: SynthesisMorphingRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Blob>>;
+    synthesisMorphingRaw(requestParameters: SynthesisMorphingRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<runtime.HttpFile>>;
 
     /**
      * 指定された2種類のスタイルで音声を合成、指定した割合でモーフィングした音声を得ます。  モーフィングの割合は`morph_rate`で指定でき、0.0でベースのスタイル、1.0でターゲットのスタイルに近づきます。
      * 2種類のスタイルでモーフィングした音声を合成する
      */
-    synthesisMorphing(requestParameters: SynthesisMorphingRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Blob>;
+    synthesisMorphing(requestParameters: SynthesisMorphingRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.HttpFile>;
 
     /**
      * Creates request options for uninstallLibrary without sending the request
@@ -2168,7 +2168,7 @@ export class DefaultApi extends runtime.BaseAPI implements DefaultApiInterface {
     /**
      * 音声合成する（キャンセル可能）
      */
-    async cancellableSynthesisRaw(requestParameters: CancellableSynthesisRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Blob>> {
+    async cancellableSynthesisRaw(requestParameters: CancellableSynthesisRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<runtime.HttpFile>> {
         const requestOptions = await this.cancellableSynthesisRequestOpts(requestParameters);
         const response = await this.request(requestOptions, initOverrides);
 
@@ -2178,7 +2178,7 @@ export class DefaultApi extends runtime.BaseAPI implements DefaultApiInterface {
     /**
      * 音声合成する（キャンセル可能）
      */
-    async cancellableSynthesis(requestParameters: CancellableSynthesisRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Blob> {
+    async cancellableSynthesis(requestParameters: CancellableSynthesisRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.HttpFile> {
         const response = await this.cancellableSynthesisRaw(requestParameters, initOverrides);
         return await response.value();
     }
@@ -2216,7 +2216,7 @@ export class DefaultApi extends runtime.BaseAPI implements DefaultApiInterface {
      * base64エンコードされたwavデータを一纏めにし、wavファイルで返します。
      * base64エンコードされた複数のwavデータを一つに結合する
      */
-    async connectWavesRaw(requestParameters: ConnectWavesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Blob>> {
+    async connectWavesRaw(requestParameters: ConnectWavesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<runtime.HttpFile>> {
         const requestOptions = await this.connectWavesRequestOpts(requestParameters);
         const response = await this.request(requestOptions, initOverrides);
 
@@ -2227,7 +2227,7 @@ export class DefaultApi extends runtime.BaseAPI implements DefaultApiInterface {
      * base64エンコードされたwavデータを一纏めにし、wavファイルで返します。
      * base64エンコードされた複数のwavデータを一つに結合する
      */
-    async connectWaves(requestParameters: ConnectWavesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Blob> {
+    async connectWaves(requestParameters: ConnectWavesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.HttpFile> {
         const response = await this.connectWavesRaw(requestParameters, initOverrides);
         return await response.value();
     }
@@ -2492,7 +2492,7 @@ export class DefaultApi extends runtime.BaseAPI implements DefaultApiInterface {
      * 歌唱音声合成を行います。
      * Frame Synthesis
      */
-    async frameSynthesisRaw(requestParameters: FrameSynthesisRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Blob>> {
+    async frameSynthesisRaw(requestParameters: FrameSynthesisRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<runtime.HttpFile>> {
         const requestOptions = await this.frameSynthesisRequestOpts(requestParameters);
         const response = await this.request(requestOptions, initOverrides);
 
@@ -2503,7 +2503,7 @@ export class DefaultApi extends runtime.BaseAPI implements DefaultApiInterface {
      * 歌唱音声合成を行います。
      * Frame Synthesis
      */
-    async frameSynthesis(requestParameters: FrameSynthesisRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Blob> {
+    async frameSynthesis(requestParameters: FrameSynthesisRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.HttpFile> {
         const response = await this.frameSynthesisRaw(requestParameters, initOverrides);
         return await response.value();
     }
@@ -3178,7 +3178,7 @@ export class DefaultApi extends runtime.BaseAPI implements DefaultApiInterface {
     /**
      * 複数まとめて音声合成する
      */
-    async multiSynthesisRaw(requestParameters: MultiSynthesisRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Blob>> {
+    async multiSynthesisRaw(requestParameters: MultiSynthesisRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<runtime.HttpFile>> {
         const requestOptions = await this.multiSynthesisRequestOpts(requestParameters);
         const response = await this.request(requestOptions, initOverrides);
 
@@ -3188,7 +3188,7 @@ export class DefaultApi extends runtime.BaseAPI implements DefaultApiInterface {
     /**
      * 複数まとめて音声合成する
      */
-    async multiSynthesis(requestParameters: MultiSynthesisRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Blob> {
+    async multiSynthesis(requestParameters: MultiSynthesisRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.HttpFile> {
         const response = await this.multiSynthesisRaw(requestParameters, initOverrides);
         return await response.value();
     }
@@ -3835,7 +3835,7 @@ export class DefaultApi extends runtime.BaseAPI implements DefaultApiInterface {
     /**
      * ストリーミングで音声合成する
      */
-    async streamingSynthesisRaw(requestParameters: StreamingSynthesisRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Blob>> {
+    async streamingSynthesisRaw(requestParameters: StreamingSynthesisRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<runtime.HttpFile>> {
         const requestOptions = await this.streamingSynthesisRequestOpts(requestParameters);
         const response = await this.request(requestOptions, initOverrides);
 
@@ -3845,7 +3845,7 @@ export class DefaultApi extends runtime.BaseAPI implements DefaultApiInterface {
     /**
      * ストリーミングで音声合成する
      */
-    async streamingSynthesis(requestParameters: StreamingSynthesisRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Blob> {
+    async streamingSynthesis(requestParameters: StreamingSynthesisRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.HttpFile> {
         const response = await this.streamingSynthesisRaw(requestParameters, initOverrides);
         return await response.value();
     }
@@ -3944,7 +3944,7 @@ export class DefaultApi extends runtime.BaseAPI implements DefaultApiInterface {
     /**
      * 音声合成する
      */
-    async synthesisRaw(requestParameters: SynthesisRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Blob>> {
+    async synthesisRaw(requestParameters: SynthesisRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<runtime.HttpFile>> {
         const requestOptions = await this.synthesisRequestOpts(requestParameters);
         const response = await this.request(requestOptions, initOverrides);
 
@@ -3954,7 +3954,7 @@ export class DefaultApi extends runtime.BaseAPI implements DefaultApiInterface {
     /**
      * 音声合成する
      */
-    async synthesis(requestParameters: SynthesisRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Blob> {
+    async synthesis(requestParameters: SynthesisRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.HttpFile> {
         const response = await this.synthesisRaw(requestParameters, initOverrides);
         return await response.value();
     }
@@ -4033,7 +4033,7 @@ export class DefaultApi extends runtime.BaseAPI implements DefaultApiInterface {
      * 指定された2種類のスタイルで音声を合成、指定した割合でモーフィングした音声を得ます。  モーフィングの割合は`morph_rate`で指定でき、0.0でベースのスタイル、1.0でターゲットのスタイルに近づきます。
      * 2種類のスタイルでモーフィングした音声を合成する
      */
-    async synthesisMorphingRaw(requestParameters: SynthesisMorphingRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Blob>> {
+    async synthesisMorphingRaw(requestParameters: SynthesisMorphingRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<runtime.HttpFile>> {
         const requestOptions = await this.synthesisMorphingRequestOpts(requestParameters);
         const response = await this.request(requestOptions, initOverrides);
 
@@ -4044,7 +4044,7 @@ export class DefaultApi extends runtime.BaseAPI implements DefaultApiInterface {
      * 指定された2種類のスタイルで音声を合成、指定した割合でモーフィングした音声を得ます。  モーフィングの割合は`morph_rate`で指定でき、0.0でベースのスタイル、1.0でターゲットのスタイルに近づきます。
      * 2種類のスタイルでモーフィングした音声を合成する
      */
-    async synthesisMorphing(requestParameters: SynthesisMorphingRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Blob> {
+    async synthesisMorphing(requestParameters: SynthesisMorphingRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.HttpFile> {
         const response = await this.synthesisMorphingRaw(requestParameters, initOverrides);
         return await response.value();
     }

@@ -45,9 +45,7 @@ const props = withDefaults(
   },
 );
 
-// NOTE: Vueのバグにより型エラーが発生するため`useDialogPluginComponent`を使わずに直接定義する
-// ref: https://github.com/vuejs/language-tools/issues/6324
-defineEmits<{ ok: []; hide: [] }>();
+defineEmits({ ...useDialogPluginComponent.emitsObject });
 
 const iconName = computed(() => getIcon(props.type));
 const color = computed(() => getColor(props.type));
