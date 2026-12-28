@@ -802,20 +802,6 @@ FunctionEnd
     ${if} $installMode == "all"
       SetShellVarContext all
     ${endif}
-
-    ; 通常ユーザーとしてアプリを自動起動する
-    ; https://github.com/electron-userland/electron-builder/blob/a6117b3011a105204af8cc2eca02a56976d1ef29/packages/app-builder-lib/templates/nsis/assistedInstaller.nsh#L50
-    !ifdef VOICEVOX_AUTO_START_APP
-      ${ifNot} ${Silent}
-        HideWindow
-        ${if} ${isUpdated}
-          StrCpy $1 "--updated"
-        ${else}
-          StrCpy $1 ""
-        ${endif}
-        ${StdUtils.ExecShellAsUser} $0 "$launchLink" "open" "$1"
-      ${endif}
-    !endif
   FunctionEnd
 !macroend
 
@@ -892,7 +878,8 @@ FunctionEnd
       Abort
     ${EndIf}
 
-    ; 既にアンインストールは完了してしまっているためキャンセルボタンは無効化する
+    ; アンインストール後は戻るボタンとキャンセルボタンを無効化する
+    Call un.disableBack
     GetDlgItem $0 $HWNDPARENT 2
     EnableWindow $0 0
 

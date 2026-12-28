@@ -19,10 +19,21 @@
  */
 export const CorsPolicyMode = {
     All: 'all',
-    Localapps: 'localapps'
+    Localapps: 'localapps',
 } as const;
 export type CorsPolicyMode = typeof CorsPolicyMode[keyof typeof CorsPolicyMode];
 
+
+export function instanceOfCorsPolicyMode(value: any): boolean {
+    for (const key in CorsPolicyMode) {
+        if (Object.prototype.hasOwnProperty.call(CorsPolicyMode, key)) {
+            if (CorsPolicyMode[key as keyof typeof CorsPolicyMode] === value) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
 
 export function CorsPolicyModeFromJSON(json: any): CorsPolicyMode {
     return CorsPolicyModeFromJSONTyped(json, false);
@@ -34,5 +45,9 @@ export function CorsPolicyModeFromJSONTyped(json: any, ignoreDiscriminator: bool
 
 export function CorsPolicyModeToJSON(value?: CorsPolicyMode | null): any {
     return value as any;
+}
+
+export function CorsPolicyModeToJSONTyped(value: any, ignoreDiscriminator: boolean): CorsPolicyMode {
+    return value as CorsPolicyMode;
 }
 

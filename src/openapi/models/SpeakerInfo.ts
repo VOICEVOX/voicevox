@@ -12,12 +12,13 @@
  * Do not edit the class manually.
  */
 
-import { exists, mapValues } from '../runtime';
+import { mapValues } from '../runtime';
 import type { StyleInfo } from './StyleInfo';
 import {
     StyleInfoFromJSON,
     StyleInfoFromJSONTyped,
     StyleInfoToJSON,
+    StyleInfoToJSONTyped,
 } from './StyleInfo';
 
 /**
@@ -28,20 +29,14 @@ import {
 export interface SpeakerInfo {
     /**
      * policy.md
-     * @type {string}
-     * @memberof SpeakerInfo
      */
     policy: string;
     /**
      * 立ち絵画像をbase64エンコードしたもの、あるいはURL
-     * @type {string}
-     * @memberof SpeakerInfo
      */
     portrait: string;
     /**
      * スタイルの追加情報
-     * @type {Array<StyleInfo>}
-     * @memberof SpeakerInfo
      */
     styleInfos: Array<StyleInfo>;
 }
@@ -49,13 +44,11 @@ export interface SpeakerInfo {
 /**
  * Check if a given object implements the SpeakerInfo interface.
  */
-export function instanceOfSpeakerInfo(value: object): boolean {
-    let isInstance = true;
-    isInstance = isInstance && "policy" in value;
-    isInstance = isInstance && "portrait" in value;
-    isInstance = isInstance && "styleInfos" in value;
-
-    return isInstance;
+export function instanceOfSpeakerInfo(value: object): value is SpeakerInfo {
+    if (!('policy' in value) || value['policy'] === undefined) return false;
+    if (!('portrait' in value) || value['portrait'] === undefined) return false;
+    if ((!('styleInfos' in (value as Record<string, any>)) && !('style_infos' in (value as Record<string, any>))) || ((value as Record<string, any>)['styleInfos'] === undefined && (value as Record<string, any>)['style_infos'] === undefined)) return false;
+    return true;
 }
 
 export function SpeakerInfoFromJSON(json: any): SpeakerInfo {
@@ -63,7 +56,7 @@ export function SpeakerInfoFromJSON(json: any): SpeakerInfo {
 }
 
 export function SpeakerInfoFromJSONTyped(json: any, ignoreDiscriminator: boolean): SpeakerInfo {
-    if ((json === undefined) || (json === null)) {
+    if (json == null) {
         return json;
     }
     return {
@@ -74,18 +67,20 @@ export function SpeakerInfoFromJSONTyped(json: any, ignoreDiscriminator: boolean
     };
 }
 
-export function SpeakerInfoToJSON(value?: SpeakerInfo | null): any {
-    if (value === undefined) {
-        return undefined;
+export function SpeakerInfoToJSON(json: any): SpeakerInfo {
+    return SpeakerInfoToJSONTyped(json, false);
+}
+
+export function SpeakerInfoToJSONTyped(value?: SpeakerInfo | null, ignoreDiscriminator: boolean = false): any {
+    if (value == null) {
+        return value;
     }
-    if (value === null) {
-        return null;
-    }
+
     return {
         
-        'policy': value.policy,
-        'portrait': value.portrait,
-        'style_infos': ((value.styleInfos as Array<any>).map(StyleInfoToJSON)),
+        'policy': value['policy'],
+        'portrait': value['portrait'],
+        'style_infos': ((value['styleInfos'] as Array<any>).map(StyleInfoToJSON)),
     };
 }
 

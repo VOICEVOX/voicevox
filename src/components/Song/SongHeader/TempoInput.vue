@@ -18,7 +18,6 @@
           ref="content"
           class="tempo-popover-content"
           @keydown.enter="onEnter"
-          @keydown.esc="onEscape"
         >
           <SongNumberInput v-model="bpm" label="テンポ" :min="MIN_BPM" />
         </div>
@@ -56,13 +55,6 @@ const onEnter = (event: KeyboardEvent) => {
   // フォーカスが戻ったボタン側でEnterが処理され、再び開くのを防ぐ
   event.preventDefault();
   setOpen(false);
-};
-
-// Escで閉じる際に変更が確定されないよう、入力値を元に戻す
-const onEscape = (event: KeyboardEvent) => {
-  if (event.target instanceof HTMLInputElement) {
-    event.target.value = String(bpm.value);
-  }
 };
 </script>
 

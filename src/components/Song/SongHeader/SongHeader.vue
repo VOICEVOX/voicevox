@@ -8,7 +8,7 @@
           @click="toggleSidebar"
         />
       </div>
-      <SingerRow :trackId="selectedTrackId" />
+      <SingerRow :isSingerLoading :trackId="selectedTrackId" />
     </div>
     <div class="center">
       <div class="song-settings">
@@ -79,6 +79,8 @@ import {
 import { SEQUENCER_KEYS_WIDTH } from "@/song/viewHelper";
 import { useHotkeyManager } from "@/plugins/hotkeyPlugin";
 import { UnreachableError } from "@/type/utility";
+
+defineProps<{ isSingerLoading: boolean }>();
 
 const store = useStore();
 

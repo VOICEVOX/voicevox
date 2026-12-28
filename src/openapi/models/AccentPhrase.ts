@@ -12,12 +12,13 @@
  * Do not edit the class manually.
  */
 
-import { exists, mapValues } from '../runtime';
+import { mapValues } from '../runtime';
 import type { Mora } from './Mora';
 import {
     MoraFromJSON,
     MoraFromJSONTyped,
     MoraToJSON,
+    MoraToJSONTyped,
 } from './Mora';
 
 /**
@@ -28,26 +29,18 @@ import {
 export interface AccentPhrase {
     /**
      * モーラのリスト
-     * @type {Array<Mora>}
-     * @memberof AccentPhrase
      */
     moras: Array<Mora>;
     /**
      * アクセント箇所
-     * @type {number}
-     * @memberof AccentPhrase
      */
     accent: number;
     /**
      * アクセント句の末尾につく無音モーラ。null の場合は無音モーラを付けない。
-     * @type {Mora}
-     * @memberof AccentPhrase
      */
     pauseMora?: Mora;
     /**
      * 疑問系かどうか
-     * @type {boolean}
-     * @memberof AccentPhrase
      */
     isInterrogative?: boolean;
 }
@@ -55,12 +48,10 @@ export interface AccentPhrase {
 /**
  * Check if a given object implements the AccentPhrase interface.
  */
-export function instanceOfAccentPhrase(value: object): boolean {
-    let isInstance = true;
-    isInstance = isInstance && "moras" in value;
-    isInstance = isInstance && "accent" in value;
-
-    return isInstance;
+export function instanceOfAccentPhrase(value: object): value is AccentPhrase {
+    if (!('moras' in value) || value['moras'] === undefined) return false;
+    if (!('accent' in value) || value['accent'] === undefined) return false;
+    return true;
 }
 
 export function AccentPhraseFromJSON(json: any): AccentPhrase {
@@ -68,31 +59,33 @@ export function AccentPhraseFromJSON(json: any): AccentPhrase {
 }
 
 export function AccentPhraseFromJSONTyped(json: any, ignoreDiscriminator: boolean): AccentPhrase {
-    if ((json === undefined) || (json === null)) {
+    if (json == null) {
         return json;
     }
     return {
         
         'moras': ((json['moras'] as Array<any>).map(MoraFromJSON)),
         'accent': json['accent'],
-        'pauseMora': !exists(json, 'pause_mora') ? undefined : MoraFromJSON(json['pause_mora']),
-        'isInterrogative': !exists(json, 'is_interrogative') ? undefined : json['is_interrogative'],
+        'pauseMora': json['pause_mora'] == null ? undefined : MoraFromJSON(json['pause_mora']),
+        'isInterrogative': json['is_interrogative'] == null ? undefined : json['is_interrogative'],
     };
 }
 
-export function AccentPhraseToJSON(value?: AccentPhrase | null): any {
-    if (value === undefined) {
-        return undefined;
+export function AccentPhraseToJSON(json: any): AccentPhrase {
+    return AccentPhraseToJSONTyped(json, false);
+}
+
+export function AccentPhraseToJSONTyped(value?: AccentPhrase | null, ignoreDiscriminator: boolean = false): any {
+    if (value == null) {
+        return value;
     }
-    if (value === null) {
-        return null;
-    }
+
     return {
         
-        'moras': ((value.moras as Array<any>).map(MoraToJSON)),
-        'accent': value.accent,
-        'pause_mora': MoraToJSON(value.pauseMora),
-        'is_interrogative': value.isInterrogative,
+        'moras': ((value['moras'] as Array<any>).map(MoraToJSON)),
+        'accent': value['accent'],
+        'pause_mora': MoraToJSON(value['pauseMora']),
+        'is_interrogative': value['isInterrogative'],
     };
 }
 

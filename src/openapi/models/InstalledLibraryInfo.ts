@@ -12,12 +12,13 @@
  * Do not edit the class manually.
  */
 
-import { exists, mapValues } from '../runtime';
+import { mapValues } from '../runtime';
 import type { LibrarySpeaker } from './LibrarySpeaker';
 import {
     LibrarySpeakerFromJSON,
     LibrarySpeakerFromJSONTyped,
     LibrarySpeakerToJSON,
+    LibrarySpeakerToJSONTyped,
 } from './LibrarySpeaker';
 
 /**
@@ -28,44 +29,30 @@ import {
 export interface InstalledLibraryInfo {
     /**
      * 音声ライブラリの名前
-     * @type {string}
-     * @memberof InstalledLibraryInfo
      */
     name: string;
     /**
      * 音声ライブラリのUUID
-     * @type {string}
-     * @memberof InstalledLibraryInfo
      */
     uuid: string;
     /**
      * 音声ライブラリのバージョン
-     * @type {string}
-     * @memberof InstalledLibraryInfo
      */
     version: string;
     /**
      * 音声ライブラリのダウンロードURL
-     * @type {string}
-     * @memberof InstalledLibraryInfo
      */
     downloadUrl: string;
     /**
      * 音声ライブラリのバイト数
-     * @type {number}
-     * @memberof InstalledLibraryInfo
      */
     bytes: number;
     /**
      * 音声ライブラリに含まれるキャラクターのリスト
-     * @type {Array<LibrarySpeaker>}
-     * @memberof InstalledLibraryInfo
      */
     speakers: Array<LibrarySpeaker>;
     /**
      * アンインストール可能かどうか
-     * @type {boolean}
-     * @memberof InstalledLibraryInfo
      */
     uninstallable: boolean;
 }
@@ -73,17 +60,15 @@ export interface InstalledLibraryInfo {
 /**
  * Check if a given object implements the InstalledLibraryInfo interface.
  */
-export function instanceOfInstalledLibraryInfo(value: object): boolean {
-    let isInstance = true;
-    isInstance = isInstance && "name" in value;
-    isInstance = isInstance && "uuid" in value;
-    isInstance = isInstance && "version" in value;
-    isInstance = isInstance && "downloadUrl" in value;
-    isInstance = isInstance && "bytes" in value;
-    isInstance = isInstance && "speakers" in value;
-    isInstance = isInstance && "uninstallable" in value;
-
-    return isInstance;
+export function instanceOfInstalledLibraryInfo(value: object): value is InstalledLibraryInfo {
+    if (!('name' in value) || value['name'] === undefined) return false;
+    if (!('uuid' in value) || value['uuid'] === undefined) return false;
+    if (!('version' in value) || value['version'] === undefined) return false;
+    if ((!('downloadUrl' in (value as Record<string, any>)) && !('download_url' in (value as Record<string, any>))) || ((value as Record<string, any>)['downloadUrl'] === undefined && (value as Record<string, any>)['download_url'] === undefined)) return false;
+    if (!('bytes' in value) || value['bytes'] === undefined) return false;
+    if (!('speakers' in value) || value['speakers'] === undefined) return false;
+    if (!('uninstallable' in value) || value['uninstallable'] === undefined) return false;
+    return true;
 }
 
 export function InstalledLibraryInfoFromJSON(json: any): InstalledLibraryInfo {
@@ -91,7 +76,7 @@ export function InstalledLibraryInfoFromJSON(json: any): InstalledLibraryInfo {
 }
 
 export function InstalledLibraryInfoFromJSONTyped(json: any, ignoreDiscriminator: boolean): InstalledLibraryInfo {
-    if ((json === undefined) || (json === null)) {
+    if (json == null) {
         return json;
     }
     return {
@@ -106,22 +91,24 @@ export function InstalledLibraryInfoFromJSONTyped(json: any, ignoreDiscriminator
     };
 }
 
-export function InstalledLibraryInfoToJSON(value?: InstalledLibraryInfo | null): any {
-    if (value === undefined) {
-        return undefined;
+export function InstalledLibraryInfoToJSON(json: any): InstalledLibraryInfo {
+    return InstalledLibraryInfoToJSONTyped(json, false);
+}
+
+export function InstalledLibraryInfoToJSONTyped(value?: InstalledLibraryInfo | null, ignoreDiscriminator: boolean = false): any {
+    if (value == null) {
+        return value;
     }
-    if (value === null) {
-        return null;
-    }
+
     return {
         
-        'name': value.name,
-        'uuid': value.uuid,
-        'version': value.version,
-        'download_url': value.downloadUrl,
-        'bytes': value.bytes,
-        'speakers': ((value.speakers as Array<any>).map(LibrarySpeakerToJSON)),
-        'uninstallable': value.uninstallable,
+        'name': value['name'],
+        'uuid': value['uuid'],
+        'version': value['version'],
+        'download_url': value['downloadUrl'],
+        'bytes': value['bytes'],
+        'speakers': ((value['speakers'] as Array<any>).map(LibrarySpeakerToJSON)),
+        'uninstallable': value['uninstallable'],
     };
 }
 

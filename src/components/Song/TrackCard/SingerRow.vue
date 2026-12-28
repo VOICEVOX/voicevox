@@ -1,58 +1,68 @@
 <template>
-  <div class="singer-row">
-    <QBtn flat noCaps class="zone singer-zone" :disable="uiLocked">
-      <QSkeleton v-if="showSkeleton" type="QAvatar" size="36px" />
-      <SingerIcon
-        v-else-if="singerStyle"
-        round
-        size="36px"
-        :style="singerStyle"
-      />
-      <QAvatar v-else round size="36px" color="primary">
-        <span class="unknown-singer-mark">?</span>
-      </QAvatar>
-      <div class="singer-info">
-        <template v-if="showSkeleton">
-          <QSkeleton type="rect" width="64px" height="13px" />
-          <QSkeleton type="rect" width="48px" height="9px" />
-        </template>
-        <template v-else>
-          <div class="singer-name">{{ singerName }}</div>
-          <div class="singer-style">{{ styleDescription }}</div>
-        </template>
-      </div>
-      <CharacterSelectMenu :trackId="props.trackId" />
-    </QBtn>
-    <QSeparator vertical />
-    <QBtn flat noCaps class="zone settings-zone" :disable="uiLocked">
-      <div class="settings-summary">
-        <div class="summary-line">
-          歌い方
-          <span class="summary-value teacher-value">{{
-            singingTeacherName
-          }}</span>
-        </div>
-        <div class="summary-line">
-          声量
-          <span class="summary-value adjustment-value">{{
-            formatAdjustment(track.volumeRangeAdjustment)
-          }}</span>
-          音域
-          <span class="summary-value adjustment-value">{{
-            formatAdjustment(track.keyRangeAdjustment)
-          }}</span>
-        </div>
-      </div>
-      <SingingSettingsPopover :trackId="props.trackId" />
-    </QBtn>
+  <div class="singer-row" :aria-busy="props.isSingerLoading">
+    <CharacterSelectMenu :trackId="props.trackId">
+      <button
+        type="button"
+        class="zone singer-zone"
+        :disabled="uiLocked || props.isSingerLoading"
+        :aria-label="props.isSingerLoading ? 'シンガー読み込み中' : undefined"
+      >
+        <SongSkeleton v-if="props.isSingerLoading" width="32px" height="32px" />
+        <SongAvatar v-else size="32px" :src="singerStyle?.iconPath" />
+        <span class="singer-info">
+          <template v-if="props.isSingerLoading">
+            <SongSkeleton width="80px" height="12px" />
+            <SongSkeleton width="56px" height="9px" />
+          </template>
+          <template v-else>
+            <span class="singer-name">{{ singerName }}</span>
+            <span class="singer-style">{{ styleDescription }}</span>
+          </template>
+        </span>
+      </button>
+    </CharacterSelectMenu>
+    <SingingSettingsPopover :trackId="props.trackId">
+      <button
+        type="button"
+        class="zone settings-zone"
+        :disabled="uiLocked || props.isSingerLoading"
+        :aria-label="props.isSingerLoading ? '歌い方読み込み中' : undefined"
+      >
+        <span class="settings-summary">
+          <span class="summary-line">
+            歌い方
+            <SongSkeleton
+              v-if="props.isSingerLoading"
+              class="teacher-skeleton"
+              width="48px"
+              height="10px"
+            />
+            <span v-else class="summary-value teacher-value">{{
+              singingTeacherName
+            }}</span>
+          </span>
+          <span class="summary-line">
+            声量
+            <span class="summary-value adjustment-value">{{
+              formatAdjustment(track.volumeRangeAdjustment)
+            }}</span>
+            音域
+            <span class="summary-value adjustment-value">{{
+              formatAdjustment(track.keyRangeAdjustment)
+            }}</span>
+          </span>
+        </span>
+      </button>
+    </SingingSettingsPopover>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed } from "vue";
 import CharacterSelectMenu from "../CharacterMenuButton/CharacterSelectMenu.vue";
-import SingerIcon from "../SingerIcon.vue";
 import SingingSettingsPopover from "../SingingSettings/Popover.vue";
+import SongAvatar from "@/components/SongBase/SongAvatar.vue";
+import SongSkeleton from "@/components/SongBase/SongSkeleton.vue";
 import { getOrThrow } from "@/helpers/mapHelper";
 import { getStyleDescription } from "@/song/viewHelper";
 import { useStore } from "@/store";
@@ -64,6 +74,7 @@ defineOptions({
 
 const props = defineProps<{
   trackId: TrackId;
+  isSingerLoading: boolean;
 }>();
 
 const store = useStore();
@@ -72,7 +83,10 @@ const track = computed(() => getOrThrow(store.state.tracks, props.trackId));
 
 const singer = computed(() => track.value.singer);
 const characterInfo = computed(() => {
-  if (singer.value == undefined) {
+  if (
+    singer.value == undefined ||
+    store.state.characterInfos[singer.value.engineId] == undefined
+  ) {
     return undefined;
   }
   return store.getters.CHARACTER_INFO(
@@ -80,11 +94,6 @@ const characterInfo = computed(() => {
     singer.value.styleId,
   );
 });
-
-// シンガー設定済みでキャラクター情報が未ロードの間だけスケルトンを表示する
-const showSkeleton = computed(
-  () => singer.value != undefined && characterInfo.value == undefined,
-);
 
 const singerStyle = computed(() => {
   const currentSinger = singer.value;
@@ -98,9 +107,12 @@ const singerStyle = computed(() => {
   );
 });
 
-const singerName = computed(
-  () => characterInfo.value?.metas.speakerName ?? "未設定",
-);
+const singerName = computed(() => {
+  if (singer.value == undefined) {
+    return "未設定";
+  }
+  return characterInfo.value?.metas.speakerName ?? "不明なキャラクター";
+});
 
 const styleDescription = computed(() => {
   const style = singerStyle.value;
@@ -114,12 +126,15 @@ const singingTeacherName = computed(() => {
     return "未設定";
   }
 
+  if (store.state.characterInfos[currentSinger.engineId] == undefined) {
+    return "不明なキャラクター";
+  }
   const teacherCharacterInfo = store.getters.CHARACTER_INFO(
     currentSinger.engineId,
     singingTeacher.styleId,
   );
   if (teacherCharacterInfo == undefined) {
-    return "読み込み中";
+    return "不明なキャラクター";
   }
 
   return teacherCharacterInfo.metas.speakerName;
@@ -131,132 +146,105 @@ const formatAdjustment = (value: number) => {
 </script>
 
 <style scoped lang="scss">
-.singer-row {
-  display: grid;
-  grid-template-columns: 160px auto minmax(0, 1fr);
-  flex: 0 0 280px;
-  align-items: stretch;
-  height: 48px;
-  border: 1px solid var(--scheme-color-outline-variant);
-  border-radius: 4px;
-  background: var(--scheme-color-surface-container-highest);
-  overflow: hidden;
+@use "@/styles/v2/song-variables" as song-vars;
+@use "@/styles/v2/song-mixin" as song-mixin;
 
-  &:hover {
-    border-color: var(--scheme-color-outline);
-  }
+.singer-row {
+  display: flex;
+  align-items: center;
+  height: 48px;
 }
 
 .zone {
-  width: 100%;
+  display: flex;
+  align-items: center;
   height: 100%;
   min-width: 0;
-  padding: 0;
-  border-radius: 0;
-
-  :deep(.q-btn__content) {
-    height: 100%;
-    flex-wrap: nowrap;
-  }
+  padding: 0 song-vars.$space-12 0 song-vars.$space-8;
+  border: none;
+  border-radius: song-vars.$radius-12;
+  background-color: transparent;
+  color: var(--scheme-color-on-surface);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  @include song-mixin.state-layer;
+  @include song-mixin.focus-ring;
+  @include song-mixin.disabled;
 }
 
-.singer-zone :deep(.q-btn__content) {
-  gap: 8px;
-  padding: 0 8px 0 4px;
+.singer-row[aria-busy="true"] .zone {
+  opacity: 1;
 }
 
-.settings-zone :deep(.q-btn__content) {
-  min-width: 0;
-  gap: 2px;
-  padding: 0 8px;
+.teacher-skeleton {
+  align-self: center;
 }
 
-.unknown-singer-mark {
-  color: var(--scheme-color-on-primary);
+.singer-zone {
+  gap: song-vars.$space-8;
+  width: 160px;
+}
+
+.settings-zone {
+  width: 112px;
+  padding: 0 song-vars.$space-6;
 }
 
 .singer-info,
 .settings-summary {
   display: grid;
-  grid-template-rows: 16px 12px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 18px 14px;
   align-items: center;
-  justify-items: start;
-  gap: 2px;
+  gap: song-vars.$space-2;
+  min-width: 0;
 }
 
-.singer-info {
-  width: 100%;
-  min-width: 0;
-  text-align: left;
+.singer-name,
+.singer-style {
+  max-width: 100%;
+  white-space: nowrap;
   overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .singer-name {
-  width: 100%;
-  max-width: 100%;
-  color: var(--scheme-color-on-surface);
-  font-size: 13px;
-  font-weight: bold;
-  line-height: 16px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font-size: song-vars.$font-size-value;
+  font-weight: 700;
+  line-height: 18px;
 }
 
 .singer-style {
-  width: 100%;
-  max-width: 100%;
-  color: var(--scheme-color-on-surface-variant);
-  font-size: 10px;
-  line-height: 12px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.settings-summary {
-  width: 100%;
-  min-width: 0;
-  overflow: hidden;
+  color: var(--scheme-color-song-on-surface-sub);
+  font-size: song-vars.$font-size-caption;
+  line-height: 14px;
 }
 
 .summary-line {
   display: flex;
-  width: 100%;
-  min-width: 0;
+  max-width: 100%;
   align-items: baseline;
-  gap: 4px;
-  color: var(--scheme-color-on-surface-variant);
-  font-size: 10px;
+  gap: song-vars.$space-4;
+  color: var(--scheme-color-song-on-surface-sub);
+  font-size: song-vars.$font-size-caption;
   white-space: nowrap;
-
-  &:first-child {
-    line-height: 16px;
-  }
-
-  &:last-child {
-    line-height: 12px;
-  }
 }
 
 .summary-value {
   color: var(--scheme-color-on-surface);
-  font-size: 10px;
-  font-weight: bold;
+  @include song-mixin.font-medium;
 }
 
 .teacher-value {
-  flex: 1;
   min-width: 0;
-  max-width: 112px;
-  text-align: left;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 // 値の増減で「音域」ラベルの位置が動かないように幅を確保する
 .adjustment-value {
-  min-width: 16px;
-  text-align: left;
+  min-width: 22px;
+  font-variant-numeric: tabular-nums;
 }
 </style>

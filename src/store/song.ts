@@ -4,6 +4,7 @@ import {
   currentDateString,
   DEFAULT_PROJECT_NAME,
   DEFAULT_STYLE_NAME,
+  findInitialSinger,
   findInitialSingingTeacher,
   generateLabelFileData,
   type PhonemeTimingLabel,
@@ -31,6 +32,7 @@ import {
   type TrackParameters,
   type SingingPitchKey,
   type SingingPitch,
+  type State,
 } from "./type";
 import { createUILockAction } from "./ui";
 import { createPartialStore, type StorePlugins } from "./vuex";
@@ -77,6 +79,7 @@ import {
   VALUE_INDICATING_NO_DATA,
   isValidPitchEditData,
   isValidVolumeEditData,
+  isValidTensionEditData,
   DEFAULT_TPQN,
   DEPRECATED_DEFAULT_EDITOR_FRAME_RATE,
   createDefaultTrack,
@@ -91,6 +94,11 @@ import {
   adjustPhonemeTimings,
   isValidLoopRange,
 } from "@/song/domain";
+import {
+  convertPitchEditDataForTempoChange,
+  convertVolumeEditDataForTempoChange,
+  type TempoMap,
+} from "@/song/editDataConversion";
 import { getOverlappingNoteIds } from "@/song/storeHelper";
 import {
   AnimationTimer,
@@ -105,7 +113,7 @@ import { showAlertDialog } from "@/components/Dialog/Dialog";
 import { getOrThrow } from "@/helpers/mapHelper";
 import { cloneWithUnwrapProxy } from "@/helpers/cloneWithUnwrapProxy";
 import { ufProjectToVoicevox } from "@/song/utaformatixProject/toVoicevox";
-import { uuid4 } from "@/helpers/random";
+import { randomInt32, uuid4 } from "@/helpers/random";
 import { generateWriteErrorMessage } from "@/helpers/fileHelper";
 import { generateWavFileData } from "@/helpers/fileDataGenerator";
 import path from "@/helpers/path";
@@ -768,8 +776,9 @@ export const songStoreState: SongStoreState = {
   sequencerNoteTool: "EDIT_FIRST",
   sequencerPitchTool: "DRAW",
   sequencerVolumeTool: "DRAW",
+  sequencerTensionTool: "DRAW",
   sequencerPhonemeTimingTool: "MOVE",
-  parameterPanelEditTarget: "VOLUME",
+  parameterPanelEditTarget: "PHONEME_TIMING",
   sequencerVolumeVisible: false,
   _selectedNoteIds: new Set(),
   nowPlaying: false,
@@ -828,19 +837,29 @@ export const songStore = createPartialStore<SongStoreTypes>({
   },
 
   SET_SINGER: {
-    // 歌手をセットする。
+    // 歌手をセットする。singerがundefinedの場合は未設定にする。
     // withRelatedがtrueの場合、関連する情報もセットする。
-    // 歌い方が未設定の場合は初期値を補完する。設定済みの歌い方は上書きしない。
     mutation(state, { singer, withRelated, trackId }) {
       const track = getOrThrow(state.tracks, trackId);
-      track.singer = singer;
-
-      if (singer != undefined && track.singingTeacher == undefined) {
+      // TODO: 仕様を理解しやすくする・可読性を上げる
+      // ソング用のシンガーなら、そのシンガーの歌い方を使う。
+      // ハミング用のシンガーなら、現在の歌い方が使える場合は引き継ぐ。
+      if (
+        singer != undefined &&
+        (withRelated || track.singingTeacher == undefined)
+      ) {
+        // 歌い方のスタイルIDは同じエンジン内でのみ引き継げる。
+        const currentTeacher =
+          track.singer?.engineId === singer.engineId
+            ? track.singingTeacher
+            : undefined;
         track.singingTeacher = findInitialSingingTeacher(
           singer.styleId,
           state.characterInfos[singer.engineId] ?? [],
+          currentTeacher,
         );
       }
+      track.singer = singer;
 
       if (withRelated == true && singer != undefined) {
         // 音域調整量マジックナンバーを設定するワークアラウンド
@@ -851,6 +870,9 @@ export const songStore = createPartialStore<SongStoreTypes>({
         track.keyRangeAdjustment = keyRangeAdjustment;
       }
     },
+    // 歌手をセットし、エンジン側の初期化を行う。
+    // singerが"default"の場合は、初期値の歌手をセットする。歌手が１人もいない場合は未設定にする。
+    // キャラクター情報の読み込みが終わってから呼ぶ必要がある。
     async action(
       { state, getters, actions, mutations },
       { singer, withRelated, trackId },
@@ -862,18 +884,15 @@ export const songStore = createPartialStore<SongStoreTypes>({
       if (userOrderedCharacterInfos == undefined)
         throw new Error("userOrderedCharacterInfos == undefined");
 
-      const engineId = singer?.engineId ?? state.engineIds[0];
+      const singerToSet =
+        singer === "default"
+          ? findInitialSinger(userOrderedCharacterInfos)
+          : singer;
 
-      const defaultStyleId =
-        userOrderedCharacterInfos[0].metas.styles[0].styleId;
-      const styleId = singer?.styleId ?? defaultStyleId;
-
-      void actions.SETUP_SINGER({ singer: { engineId, styleId } });
-      mutations.SET_SINGER({
-        singer: { engineId, styleId },
-        withRelated,
-        trackId,
-      });
+      if (singerToSet != undefined) {
+        void actions.SETUP_SINGER({ singer: singerToSet });
+      }
+      mutations.SET_SINGER({ singer: singerToSet, withRelated, trackId });
     },
   },
 
@@ -1323,6 +1342,38 @@ export const songStore = createPartialStore<SongStoreTypes>({
     },
   },
 
+  SET_TENSION_EDIT_DATA: {
+    // テンション編集データをセットする。
+    // track.tensionEditDataの長さが足りない場合は、伸長も行う。
+    mutation(state, { tensionArray, startFrame, trackId }) {
+      const track = getOrThrow(state.tracks, trackId);
+      const tensionEditData = track.tensionEditData;
+      const tempData = [...tensionEditData];
+      const endFrame = startFrame + tensionArray.length;
+      if (tempData.length < endFrame) {
+        const valuesToPush = new Array<null>(endFrame - tempData.length).fill(
+          null,
+        );
+        tempData.push(...valuesToPush);
+      }
+      tempData.splice(startFrame, tensionArray.length, ...tensionArray);
+      track.tensionEditData = tempData;
+    },
+    async action({ mutations }, { tensionArray, startFrame, trackId }) {
+      if (startFrame < 0) {
+        throw new Error("startFrame must be greater than or equal to 0.");
+      }
+      if (!isValidTensionEditData(tensionArray)) {
+        throw new Error("The tension edit data is invalid.");
+      }
+      mutations.SET_TENSION_EDIT_DATA({
+        tensionArray,
+        startFrame,
+        trackId,
+      });
+    },
+  },
+
   ERASE_PITCH_EDIT_DATA: {
     mutation(state, { startFrame, frameLength, trackId }) {
       const track = getOrThrow(state.tracks, trackId);
@@ -1344,6 +1395,19 @@ export const songStore = createPartialStore<SongStoreTypes>({
         tempData.fill(null, range.startFrame, endFrame);
       }
       track.volumeEditData = tempData;
+    },
+  },
+
+  ERASE_TENSION_EDIT_DATA: {
+    mutation(state, { ranges, trackId }) {
+      const track = getOrThrow(state.tracks, trackId);
+      const tensionEditData = track.tensionEditData;
+      const tempData = [...tensionEditData];
+      for (const range of ranges) {
+        const endFrame = Math.min(range.endFrame, tempData.length);
+        tempData.fill(null, range.startFrame, endFrame);
+      }
+      track.tensionEditData = tempData;
     },
   },
 
@@ -1986,6 +2050,15 @@ export const songStore = createPartialStore<SongStoreTypes>({
     },
   },
 
+  SET_SEQUENCER_TENSION_TOOL: {
+    mutation(state, { sequencerTensionTool }) {
+      state.sequencerTensionTool = sequencerTensionTool;
+    },
+    async action({ mutations }, { sequencerTensionTool }) {
+      mutations.SET_SEQUENCER_TENSION_TOOL({ sequencerTensionTool });
+    },
+  },
+
   SET_SEQUENCER_PHONEME_TIMING_TOOL: {
     mutation(state, { sequencerPhonemeTimingTool }) {
       state.sequencerPhonemeTimingTool = sequencerPhonemeTimingTool;
@@ -2324,6 +2397,15 @@ export const songStore = createPartialStore<SongStoreTypes>({
               ([engineId, engineManifest]) => [
                 engineId as EngineId,
                 engineManifest.frameRate,
+              ],
+            ),
+          ),
+          engineTensionSupports: new Map(
+            Object.entries(state.engineManifests).map(
+              ([engineId, engineManifest]) => [
+                engineId as EngineId,
+                engineManifest.supportedFeatures.adjustSongFrameTension ===
+                  true,
               ],
             ),
           ),
@@ -3106,9 +3188,9 @@ export const songStore = createPartialStore<SongStoreTypes>({
       const selectedNotes = selectedTrack.notes
         .filter((note: Note) => noteIds.has(note.id))
         .map((note: Note) => {
-          // idのみコピーしない
-          const { id, ...noteWithoutId } = note;
-          return noteWithoutId;
+          // idとシード値のソースはコピーしない
+          const { id, phonemeSeedSource, ...noteToCopy } = note;
+          return noteToCopy;
         });
       // ノートをJSONにシリアライズしてクリップボードにコピーする
       const serializedNotes = JSON.stringify(selectedNotes);
@@ -3142,7 +3224,7 @@ export const songStore = createPartialStore<SongStoreTypes>({
       let notes;
       try {
         notes = noteSchema
-          .omit({ id: true })
+          .omit({ id: true, phonemeSeedSource: true })
           .array()
           .parse(JSON.parse(clipboardText));
       } catch (error) {
@@ -3176,6 +3258,7 @@ export const songStore = createPartialStore<SongStoreTypes>({
           duration: note.duration,
           noteNumber: note.noteNumber,
           lyric: note.lyric,
+          phonemeSeedSource: randomInt32(),
         };
       });
       const pastedNoteIds = notesToPaste.map((note) => note.id);
@@ -3494,6 +3577,7 @@ export const songStorePlugins: StorePlugins = [
           track.phonemeTimingEditData,
           track.pitchEditData,
           track.volumeEditData,
+          track.tensionEditData,
         ]),
         state.defaultLyricMode,
       ],
@@ -3527,6 +3611,39 @@ export const songStorePlugins: StorePlugins = [
 
 export const songCommandStoreState: SongCommandStoreState = {};
 
+/**
+ * テンポを変更し、全トラックのピッチとボリュームの編集データを、変更後のテンポに合わせて変換する。
+ */
+const changeTemposAndConvertEditData = (
+  state: State,
+  changeTempos: () => void,
+) => {
+  // NOTE: stateはImmerのdraftで、要素を読むたびにProxyを経由して遅いため、コピーして使う
+  const copyTempoMap = (): TempoMap => ({
+    tempos: state.tempos.map((tempo) => ({ ...tempo })),
+    tpqn: state.tpqn,
+  });
+
+  const oldTempoMap = copyTempoMap();
+  changeTempos();
+  const conversionArgs = {
+    oldTempoMap,
+    newTempoMap: copyTempoMap(),
+    frameRate: state.editorFrameRate,
+  };
+
+  for (const track of state.tracks.values()) {
+    track.pitchEditData = convertPitchEditDataForTempoChange(
+      track.pitchEditData,
+      conversionArgs,
+    );
+    track.volumeEditData = convertVolumeEditDataForTempoChange(
+      track.volumeEditData,
+      conversionArgs,
+    );
+  }
+};
+
 export const songCommandStore = transformCommandStore(
   createPartialStore<SongCommandStoreTypes>({
     COMMAND_SET_SINGER: {
@@ -3537,7 +3654,20 @@ export const songCommandStore = transformCommandStore(
           trackId,
         });
       },
-      async action({ actions, mutations }, { singer, withRelated, trackId }) {
+      async action(
+        { state, actions, mutations },
+        { singer, withRelated, trackId },
+      ) {
+        const track = getOrThrow(state.tracks, trackId);
+        // 同じシンガーの再選択では、変更済みの歌い方や音域調整値を維持する。
+        // ただし、歌い方が未設定の場合は、シンガーに応じた歌い方を設定する。
+        if (
+          track.singer?.engineId === singer.engineId &&
+          track.singer.styleId === singer.styleId &&
+          track.singingTeacher != undefined
+        ) {
+          return;
+        }
         void actions.SETUP_SINGER({ singer });
         mutations.COMMAND_SET_SINGER({ singer, withRelated, trackId });
       },
@@ -3592,7 +3722,9 @@ export const songCommandStore = transformCommandStore(
     },
     COMMAND_SET_TEMPO: {
       mutation(draft, { tempo }) {
-        songStore.mutations.SET_TEMPO(draft, { tempo });
+        changeTemposAndConvertEditData(draft, () => {
+          songStore.mutations.SET_TEMPO(draft, { tempo });
+        });
       },
       // テンポを設定する。既に同じ位置にテンポが存在する場合は置き換える。
       action({ state, getters, mutations }, { tempo }: { tempo: Tempo }) {
@@ -3609,7 +3741,9 @@ export const songCommandStore = transformCommandStore(
     },
     COMMAND_REMOVE_TEMPO: {
       mutation(draft, { position }) {
-        songStore.mutations.REMOVE_TEMPO(draft, { position });
+        changeTemposAndConvertEditData(draft, () => {
+          songStore.mutations.REMOVE_TEMPO(draft, { position });
+        });
       },
       // テンポを削除する。先頭のテンポの場合はデフォルトのテンポに置き換える。
       action(
@@ -3833,6 +3967,28 @@ export const songCommandStore = transformCommandStore(
         });
       },
     },
+    COMMAND_SET_TENSION_EDIT_DATA: {
+      mutation(draft, { tensionArray, startFrame, trackId }) {
+        songStore.mutations.SET_TENSION_EDIT_DATA(draft, {
+          tensionArray,
+          startFrame,
+          trackId,
+        });
+      },
+      action({ mutations }, { tensionArray, startFrame, trackId }) {
+        if (startFrame < 0) {
+          throw new Error("startFrame must be greater than or equal to 0.");
+        }
+        if (!isValidTensionEditData(tensionArray)) {
+          throw new Error("The tension edit data is invalid.");
+        }
+        mutations.COMMAND_SET_TENSION_EDIT_DATA({
+          tensionArray,
+          startFrame,
+          trackId,
+        });
+      },
+    },
     COMMAND_ERASE_PITCH_EDIT_DATA: {
       mutation(draft, { startFrame, frameLength, trackId }) {
         songStore.mutations.ERASE_PITCH_EDIT_DATA(draft, {
@@ -3880,6 +4036,31 @@ export const songCommandStore = transformCommandStore(
         });
       },
     },
+    COMMAND_ERASE_TENSION_EDIT_DATA: {
+      mutation(draft, { ranges, trackId }) {
+        songStore.mutations.ERASE_TENSION_EDIT_DATA(draft, {
+          ranges,
+          trackId,
+        });
+      },
+      action({ mutations }, { ranges, trackId }) {
+        if (ranges.length === 0) {
+          throw new Error("The ranges must not be empty.");
+        }
+        for (const range of ranges) {
+          if (range.startFrame < 0) {
+            throw new Error("startFrame must be greater than or equal to 0.");
+          }
+          if (range.endFrame <= range.startFrame) {
+            throw new Error("endFrame must be greater than startFrame.");
+          }
+        }
+        mutations.COMMAND_ERASE_TENSION_EDIT_DATA({
+          ranges,
+          trackId,
+        });
+      },
+    },
 
     COMMAND_INSERT_EMPTY_TRACK: {
       mutation(draft, { trackId, track, prevTrackId }) {
@@ -3920,8 +4101,8 @@ export const songCommandStore = transformCommandStore(
     COMMAND_DUPLICATE_TRACK: {
       /**
        * 指定されたトラックを複製し、元のトラックの直後に挿入する。
-       * ノートやピッチ／ボリューム編集データ、音素タイミング編集データなど
-       * トラックに紐付く情報を引き継いだうえで、ノートIDを新しく振り直す。
+       * ノートやピッチ／ボリューム／テンション編集データ、音素タイミング編集データなど
+       * トラックに紐付く情報を引き継いだうえで、ノートIDとシード値のソースを新しく振り直す。
        */
       async action({ state, actions, mutations }, { trackId }) {
         const sourceTrack = getOrThrow(state.tracks, trackId);
@@ -3931,12 +4112,12 @@ export const songCommandStore = transformCommandStore(
         newTrack.name = `${newTrack.name} - コピー`;
         // NOTE: ソロ、ミュート状態も複製元から引き継ぐ
 
-        // ノートIDを新しく振り直し、音素タイミング編集データを対応させる
+        // ノートIDとシード値のソースを新しく振り直し、音素タイミング編集データを対応させる
         const oldNoteIdToNewNoteId = new Map<NoteId, NoteId>();
         newTrack.notes = newTrack.notes.map((note) => {
           const newNoteId = NoteId(uuid4());
           oldNoteIdToNewNoteId.set(note.id, newNoteId);
-          return { ...note, id: newNoteId };
+          return { ...note, id: newNoteId, phonemeSeedSource: randomInt32() };
         });
 
         // 音素タイミング編集データを新しいノートIDに紐付け直す
@@ -4024,8 +4205,11 @@ export const songCommandStore = transformCommandStore(
 
     COMMAND_IMPORT_TRACKS: {
       mutation(draft, { tpqn, tempos, timeSignatures, tracks }) {
-        songStore.mutations.SET_TPQN(draft, { tpqn });
-        songStore.mutations.SET_TEMPOS(draft, { tempos });
+        // 既にあるトラックの編集データだけを変換するため、トラックを追加する前にテンポを変更する
+        changeTemposAndConvertEditData(draft, () => {
+          songStore.mutations.SET_TPQN(draft, { tpqn });
+          songStore.mutations.SET_TEMPOS(draft, { tempos });
+        });
         songStore.mutations.SET_TIME_SIGNATURES(draft, { timeSignatures });
         for (const { track, trackId, overwrite, prevTrackId } of tracks) {
           if (overwrite) {
@@ -4092,7 +4276,7 @@ export const songCommandStore = transformCommandStore(
       action: createUILockAction(
         async ({ state, getters, actions }, { project, trackIndexes }) => {
           const { tempos, timeSignatures, tracks, tpqn } =
-            ufProjectToVoicevox(project);
+            await ufProjectToVoicevox(project);
 
           if (tpqn !== state.tpqn) {
             throw new Error("TPQN does not match. Must be converted.");
@@ -4146,11 +4330,12 @@ export const songCommandStore = transformCommandStore(
             return toEditorTrack(importedTrack);
           });
 
-          // インポートなので、ノートIDは新しく振り直す
+          // インポートなので、ノートIDとシード値のソースは新しく振り直す
           for (const track of filteredTracks) {
             track.notes = track.notes.map((note) => ({
               ...note,
               id: NoteId(uuid4()),
+              phonemeSeedSource: randomInt32(),
             }));
           }
 

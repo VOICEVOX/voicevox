@@ -12,19 +12,21 @@
  * Do not edit the class manually.
  */
 
-import { exists, mapValues } from '../runtime';
-import type { Speaker } from './Speaker';
-import {
-    SpeakerFromJSON,
-    SpeakerFromJSONTyped,
-    SpeakerToJSON,
-} from './Speaker';
+import { mapValues } from '../runtime';
 import type { SpeakerInfo } from './SpeakerInfo';
 import {
     SpeakerInfoFromJSON,
     SpeakerInfoFromJSONTyped,
     SpeakerInfoToJSON,
+    SpeakerInfoToJSONTyped,
 } from './SpeakerInfo';
+import type { Speaker } from './Speaker';
+import {
+    SpeakerFromJSON,
+    SpeakerFromJSONTyped,
+    SpeakerToJSON,
+    SpeakerToJSONTyped,
+} from './Speaker';
 
 /**
  * 音声ライブラリに含まれるキャラクターの情報。
@@ -34,14 +36,10 @@ import {
 export interface LibrarySpeaker {
     /**
      * 
-     * @type {Speaker}
-     * @memberof LibrarySpeaker
      */
     speaker: Speaker;
     /**
      * 
-     * @type {SpeakerInfo}
-     * @memberof LibrarySpeaker
      */
     speakerInfo: SpeakerInfo;
 }
@@ -49,12 +47,10 @@ export interface LibrarySpeaker {
 /**
  * Check if a given object implements the LibrarySpeaker interface.
  */
-export function instanceOfLibrarySpeaker(value: object): boolean {
-    let isInstance = true;
-    isInstance = isInstance && "speaker" in value;
-    isInstance = isInstance && "speakerInfo" in value;
-
-    return isInstance;
+export function instanceOfLibrarySpeaker(value: object): value is LibrarySpeaker {
+    if (!('speaker' in value) || value['speaker'] === undefined) return false;
+    if ((!('speakerInfo' in (value as Record<string, any>)) && !('speaker_info' in (value as Record<string, any>))) || ((value as Record<string, any>)['speakerInfo'] === undefined && (value as Record<string, any>)['speaker_info'] === undefined)) return false;
+    return true;
 }
 
 export function LibrarySpeakerFromJSON(json: any): LibrarySpeaker {
@@ -62,7 +58,7 @@ export function LibrarySpeakerFromJSON(json: any): LibrarySpeaker {
 }
 
 export function LibrarySpeakerFromJSONTyped(json: any, ignoreDiscriminator: boolean): LibrarySpeaker {
-    if ((json === undefined) || (json === null)) {
+    if (json == null) {
         return json;
     }
     return {
@@ -72,17 +68,19 @@ export function LibrarySpeakerFromJSONTyped(json: any, ignoreDiscriminator: bool
     };
 }
 
-export function LibrarySpeakerToJSON(value?: LibrarySpeaker | null): any {
-    if (value === undefined) {
-        return undefined;
+export function LibrarySpeakerToJSON(json: any): LibrarySpeaker {
+    return LibrarySpeakerToJSONTyped(json, false);
+}
+
+export function LibrarySpeakerToJSONTyped(value?: LibrarySpeaker | null, ignoreDiscriminator: boolean = false): any {
+    if (value == null) {
+        return value;
     }
-    if (value === null) {
-        return null;
-    }
+
     return {
         
-        'speaker': SpeakerToJSON(value.speaker),
-        'speaker_info': SpeakerInfoToJSON(value.speakerInfo),
+        'speaker': SpeakerToJSON(value['speaker']),
+        'speaker_info': SpeakerInfoToJSON(value['speakerInfo']),
     };
 }
 

@@ -12,7 +12,7 @@
  * Do not edit the class manually.
  */
 
-import { exists, mapValues } from '../runtime';
+import { mapValues } from '../runtime';
 /**
  * 辞書のコンパイルに使われる情報。
  * @export
@@ -21,92 +21,62 @@ import { exists, mapValues } from '../runtime';
 export interface UserDictWord {
     /**
      * 表層形
-     * @type {string}
-     * @memberof UserDictWord
      */
     surface: string;
     /**
      * 優先度
-     * @type {number}
-     * @memberof UserDictWord
      */
     priority: number;
     /**
      * 文脈ID
-     * @type {number}
-     * @memberof UserDictWord
      */
     contextId?: number;
     /**
      * 品詞
-     * @type {string}
-     * @memberof UserDictWord
      */
     partOfSpeech: string;
     /**
      * 品詞細分類1
-     * @type {string}
-     * @memberof UserDictWord
      */
     partOfSpeechDetail1: string;
     /**
      * 品詞細分類2
-     * @type {string}
-     * @memberof UserDictWord
      */
     partOfSpeechDetail2: string;
     /**
      * 品詞細分類3
-     * @type {string}
-     * @memberof UserDictWord
      */
     partOfSpeechDetail3: string;
     /**
      * 活用型
-     * @type {string}
-     * @memberof UserDictWord
      */
     inflectionalType: string;
     /**
      * 活用形
-     * @type {string}
-     * @memberof UserDictWord
      */
     inflectionalForm: string;
     /**
      * 原形
-     * @type {string}
-     * @memberof UserDictWord
      */
     stem: string;
     /**
      * 読み
-     * @type {string}
-     * @memberof UserDictWord
      */
     yomi: string;
     /**
      * 発音
-     * @type {string}
-     * @memberof UserDictWord
      */
     pronunciation: string;
     /**
      * アクセント型
-     * @type {number}
-     * @memberof UserDictWord
      */
     accentType: number;
     /**
      * モーラ数
-     * @type {number}
-     * @memberof UserDictWord
      */
     moraCount?: number;
     /**
      * アクセント結合規則
-     * @type {string}
-     * @memberof UserDictWord
      */
     accentAssociativeRule: string;
 }
@@ -114,23 +84,21 @@ export interface UserDictWord {
 /**
  * Check if a given object implements the UserDictWord interface.
  */
-export function instanceOfUserDictWord(value: object): boolean {
-    let isInstance = true;
-    isInstance = isInstance && "surface" in value;
-    isInstance = isInstance && "priority" in value;
-    isInstance = isInstance && "partOfSpeech" in value;
-    isInstance = isInstance && "partOfSpeechDetail1" in value;
-    isInstance = isInstance && "partOfSpeechDetail2" in value;
-    isInstance = isInstance && "partOfSpeechDetail3" in value;
-    isInstance = isInstance && "inflectionalType" in value;
-    isInstance = isInstance && "inflectionalForm" in value;
-    isInstance = isInstance && "stem" in value;
-    isInstance = isInstance && "yomi" in value;
-    isInstance = isInstance && "pronunciation" in value;
-    isInstance = isInstance && "accentType" in value;
-    isInstance = isInstance && "accentAssociativeRule" in value;
-
-    return isInstance;
+export function instanceOfUserDictWord(value: object): value is UserDictWord {
+    if (!('surface' in value) || value['surface'] === undefined) return false;
+    if (!('priority' in value) || value['priority'] === undefined) return false;
+    if ((!('partOfSpeech' in (value as Record<string, any>)) && !('part_of_speech' in (value as Record<string, any>))) || ((value as Record<string, any>)['partOfSpeech'] === undefined && (value as Record<string, any>)['part_of_speech'] === undefined)) return false;
+    if ((!('partOfSpeechDetail1' in (value as Record<string, any>)) && !('part_of_speech_detail_1' in (value as Record<string, any>))) || ((value as Record<string, any>)['partOfSpeechDetail1'] === undefined && (value as Record<string, any>)['part_of_speech_detail_1'] === undefined)) return false;
+    if ((!('partOfSpeechDetail2' in (value as Record<string, any>)) && !('part_of_speech_detail_2' in (value as Record<string, any>))) || ((value as Record<string, any>)['partOfSpeechDetail2'] === undefined && (value as Record<string, any>)['part_of_speech_detail_2'] === undefined)) return false;
+    if ((!('partOfSpeechDetail3' in (value as Record<string, any>)) && !('part_of_speech_detail_3' in (value as Record<string, any>))) || ((value as Record<string, any>)['partOfSpeechDetail3'] === undefined && (value as Record<string, any>)['part_of_speech_detail_3'] === undefined)) return false;
+    if ((!('inflectionalType' in (value as Record<string, any>)) && !('inflectional_type' in (value as Record<string, any>))) || ((value as Record<string, any>)['inflectionalType'] === undefined && (value as Record<string, any>)['inflectional_type'] === undefined)) return false;
+    if ((!('inflectionalForm' in (value as Record<string, any>)) && !('inflectional_form' in (value as Record<string, any>))) || ((value as Record<string, any>)['inflectionalForm'] === undefined && (value as Record<string, any>)['inflectional_form'] === undefined)) return false;
+    if (!('stem' in value) || value['stem'] === undefined) return false;
+    if (!('yomi' in value) || value['yomi'] === undefined) return false;
+    if (!('pronunciation' in value) || value['pronunciation'] === undefined) return false;
+    if ((!('accentType' in (value as Record<string, any>)) && !('accent_type' in (value as Record<string, any>))) || ((value as Record<string, any>)['accentType'] === undefined && (value as Record<string, any>)['accent_type'] === undefined)) return false;
+    if ((!('accentAssociativeRule' in (value as Record<string, any>)) && !('accent_associative_rule' in (value as Record<string, any>))) || ((value as Record<string, any>)['accentAssociativeRule'] === undefined && (value as Record<string, any>)['accent_associative_rule'] === undefined)) return false;
+    return true;
 }
 
 export function UserDictWordFromJSON(json: any): UserDictWord {
@@ -138,14 +106,14 @@ export function UserDictWordFromJSON(json: any): UserDictWord {
 }
 
 export function UserDictWordFromJSONTyped(json: any, ignoreDiscriminator: boolean): UserDictWord {
-    if ((json === undefined) || (json === null)) {
+    if (json == null) {
         return json;
     }
     return {
         
         'surface': json['surface'],
         'priority': json['priority'],
-        'contextId': !exists(json, 'context_id') ? undefined : json['context_id'],
+        'contextId': json['context_id'] == null ? undefined : json['context_id'],
         'partOfSpeech': json['part_of_speech'],
         'partOfSpeechDetail1': json['part_of_speech_detail_1'],
         'partOfSpeechDetail2': json['part_of_speech_detail_2'],
@@ -156,35 +124,37 @@ export function UserDictWordFromJSONTyped(json: any, ignoreDiscriminator: boolea
         'yomi': json['yomi'],
         'pronunciation': json['pronunciation'],
         'accentType': json['accent_type'],
-        'moraCount': !exists(json, 'mora_count') ? undefined : json['mora_count'],
+        'moraCount': json['mora_count'] == null ? undefined : json['mora_count'],
         'accentAssociativeRule': json['accent_associative_rule'],
     };
 }
 
-export function UserDictWordToJSON(value?: UserDictWord | null): any {
-    if (value === undefined) {
-        return undefined;
+export function UserDictWordToJSON(json: any): UserDictWord {
+    return UserDictWordToJSONTyped(json, false);
+}
+
+export function UserDictWordToJSONTyped(value?: UserDictWord | null, ignoreDiscriminator: boolean = false): any {
+    if (value == null) {
+        return value;
     }
-    if (value === null) {
-        return null;
-    }
+
     return {
         
-        'surface': value.surface,
-        'priority': value.priority,
-        'context_id': value.contextId,
-        'part_of_speech': value.partOfSpeech,
-        'part_of_speech_detail_1': value.partOfSpeechDetail1,
-        'part_of_speech_detail_2': value.partOfSpeechDetail2,
-        'part_of_speech_detail_3': value.partOfSpeechDetail3,
-        'inflectional_type': value.inflectionalType,
-        'inflectional_form': value.inflectionalForm,
-        'stem': value.stem,
-        'yomi': value.yomi,
-        'pronunciation': value.pronunciation,
-        'accent_type': value.accentType,
-        'mora_count': value.moraCount,
-        'accent_associative_rule': value.accentAssociativeRule,
+        'surface': value['surface'],
+        'priority': value['priority'],
+        'context_id': value['contextId'],
+        'part_of_speech': value['partOfSpeech'],
+        'part_of_speech_detail_1': value['partOfSpeechDetail1'],
+        'part_of_speech_detail_2': value['partOfSpeechDetail2'],
+        'part_of_speech_detail_3': value['partOfSpeechDetail3'],
+        'inflectional_type': value['inflectionalType'],
+        'inflectional_form': value['inflectionalForm'],
+        'stem': value['stem'],
+        'yomi': value['yomi'],
+        'pronunciation': value['pronunciation'],
+        'accent_type': value['accentType'],
+        'mora_count': value['moraCount'],
+        'accent_associative_rule': value['accentAssociativeRule'],
     };
 }
 

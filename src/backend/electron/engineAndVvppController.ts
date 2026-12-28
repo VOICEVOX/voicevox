@@ -15,7 +15,7 @@ import {
   UrlString,
 } from "@/type/preload";
 import {
-  type PackageInfo,
+  type RuntimeTarget,
   fetchLatestDefaultEngineInfo,
 } from "@/domain/defaultEngine/latestDefaultEngine";
 import { loadEnvEngineInfos } from "@/domain/defaultEngine/envEngineInfo";
@@ -222,21 +222,16 @@ export class EngineAndVvppController {
   }
 
   /**
-   * ダウンロード式のデフォルトエンジンがインストール済みかどうかを確認する。
+   * ダウンロード式のデフォルトエンジンの導入が必要かどうかを確認する。
    */
-  hasInstalledDefaultEngine(): boolean {
-    return this.getDownloadableDefaultEnginePackageIds().some(
-      (engineId) =>
-        this.getEnginePackageCurrentInfo(engineId).status !== "notInstalled",
+  needsDefaultEngineInstall(): boolean {
+    const ids = this.getDownloadableDefaultEnginePackageIds();
+    return (
+      ids.length > 0 &&
+      ids.every(
+        (id) => this.getEnginePackageCurrentInfo(id).status === "notInstalled",
+      )
     );
-  }
-
-  /**
-   * ダウンロード式のデフォルトエンジンが存在するかどうかを確認する。
-   */
-  hasDownloadableDefaultEngine(): boolean {
-    const downloadableEngines = this.getDownloadableEnvEngineInfos();
-    return downloadableEngines.length > 0;
   }
 
   /**
@@ -354,9 +349,19 @@ export class EngineAndVvppController {
   /** VVPPパッケージをダウンロードし、インストールする */
   async downloadAndInstallVvppEngine(
     downloadDir: string,
-    packageInfo: PackageInfo,
+    engineId: EngineId,
+    target: RuntimeTarget,
     callbacks: { onProgress: ProgressCallback<"download" | "install"> },
   ) {
+    const status = await this.fetchEnginePackageLatestInfo(engineId);
+    const targetPackage = status.availableRuntimeTargets.find(
+      (info) => info.target === target,
+    );
+    assertNonNullable(
+      targetPackage,
+      `Runtime target not found for engineId: ${engineId}, target: ${target}`,
+    );
+    const { packageInfo } = targetPackage;
     if (packageInfo.files.length === 0) {
       throw new Error("No packages to download");
     }
@@ -375,6 +380,7 @@ export class EngineAndVvppController {
     // インストール
     await this.installVvppEngine({
       vvppPath: downloader.downloadedPaths[0],
+      expectedEngineId: engineId,
       asDefaultVvppEngine: true,
       immediate: true,
       callbacks: {

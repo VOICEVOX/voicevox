@@ -1,5 +1,5 @@
 <template>
-  <ToggleGroupItem :value class="song-toggle-group-item">
+  <ToggleGroupItem :value :disabled class="song-toggle-group-item">
     {{ label }}
   </ToggleGroupItem>
 </template>
@@ -11,6 +11,7 @@ import { type AcceptableValue, ToggleGroupItem } from "reka-ui";
 defineProps<{
   label: string;
   value: T;
+  disabled?: boolean;
 }>();
 </script>
 

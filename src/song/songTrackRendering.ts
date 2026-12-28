@@ -2,7 +2,10 @@ import {
   adjustPhonemeTimings,
   applyPhonemeTimingEdit,
   applyPitchEdit,
+  applyTensionEdit,
   applyVolumeEdit,
+  assignSeedingOffsets,
+  assignSeedingToPhonemes,
   calculatePhraseKey,
   toPhonemeTimings,
   toPhonemes,
@@ -50,6 +53,7 @@ export type SnapshotForRender = Readonly<{
   tracks: Map<TrackId, Track>;
   trackOverlappingNoteIds: Map<TrackId, Set<NoteId>>;
   engineFrameRates: Map<EngineId, number>;
+  engineTensionSupports: Map<EngineId, boolean>;
   editorFrameRate: number;
   defaultLyricMode: "doremi" | "la";
 }>;
@@ -83,6 +87,7 @@ type QuerySource = Readonly<{
   engineId: EngineId;
   singingTeacher: SingingTeacher;
   engineFrameRate: number;
+  isTensionSupported: boolean;
   tpqn: number;
   tempos: Tempo[];
   firstRestDuration: number;
@@ -619,10 +624,15 @@ const generateQuerySource = (
     snapshot.engineFrameRates,
     track.singer.engineId,
   );
+  const isTensionSupported = getOrThrow(
+    snapshot.engineTensionSupports,
+    track.singer.engineId,
+  );
   return {
     engineId: track.singer.engineId,
     singingTeacher: track.singingTeacher,
     engineFrameRate,
+    isTensionSupported,
     tpqn: snapshot.tpqn,
     tempos: snapshot.tempos,
     firstRestDuration: phrase.firstRestDuration,
@@ -652,6 +662,7 @@ const generateSingingPitchSource = (
   // phrase のデータを直接変更しないよう、作業用コピーを作る
   const clonedQuery = structuredClone(phrase.query);
 
+  const phonemeTimingsBeforeEdit = toPhonemeTimings(phrase.query.phonemes);
   const phonemeTimings = toPhonemeTimings(clonedQuery.phonemes);
   applyPhonemeTimingEdit(
     phonemeTimings,
@@ -663,6 +674,7 @@ const generateSingingPitchSource = (
     phrase.minNonPauseStartFrame,
     phrase.maxNonPauseEndFrame,
   );
+  assignSeedingOffsets(phonemeTimings, phonemeTimingsBeforeEdit);
   clonedQuery.phonemes = toPhonemes(phonemeTimings);
 
   return {
@@ -696,6 +708,10 @@ const generateSingingVolumeSource = (
   if (phrase.singingPitch == undefined) {
     throw new Error("phrase.singingPitch is undefined.");
   }
+  const isTensionSupported = getOrThrow(
+    snapshot.engineTensionSupports,
+    track.singer.engineId,
+  );
 
   // phrase のデータを直接変更しないよう、作業用コピーを作る
   // （clonedQuery に代入後も編集適用で変更されるため、singingPitch もクローンが必要）
@@ -704,6 +720,7 @@ const generateSingingVolumeSource = (
 
   clonedQuery.f0 = clonedSingingPitch;
 
+  const phonemeTimingsBeforeEdit = toPhonemeTimings(phrase.query.phonemes);
   const phonemeTimings = toPhonemeTimings(clonedQuery.phonemes);
   applyPhonemeTimingEdit(
     phonemeTimings,
@@ -715,6 +732,7 @@ const generateSingingVolumeSource = (
     phrase.minNonPauseStartFrame,
     phrase.maxNonPauseEndFrame,
   );
+  assignSeedingOffsets(phonemeTimings, phonemeTimingsBeforeEdit);
   clonedQuery.phonemes = toPhonemes(phonemeTimings);
 
   applyPitchEdit(
@@ -723,6 +741,15 @@ const generateSingingVolumeSource = (
     track.pitchEditData,
     snapshot.editorFrameRate,
   );
+
+  if (isTensionSupported) {
+    applyTensionEdit(
+      clonedQuery,
+      phrase.startTime,
+      track.tensionEditData,
+      snapshot.editorFrameRate,
+    );
+  }
 
   return {
     engineId: track.singer.engineId,
@@ -756,6 +783,10 @@ const generateSingingVoiceSource = (
   if (phrase.singingVolume == undefined) {
     throw new Error("phrase.singingVolume is undefined.");
   }
+  const isTensionSupported = getOrThrow(
+    snapshot.engineTensionSupports,
+    track.singer.engineId,
+  );
 
   // phrase のデータを直接変更しないよう、作業用コピーを作る
   // （clonedQuery に代入後も編集適用で変更されるため、singingPitch/Volume もクローンが必要）
@@ -766,6 +797,7 @@ const generateSingingVoiceSource = (
   clonedQuery.f0 = clonedSingingPitch;
   clonedQuery.volume = clonedSingingVolume;
 
+  const phonemeTimingsBeforeEdit = toPhonemeTimings(phrase.query.phonemes);
   const phonemeTimings = toPhonemeTimings(clonedQuery.phonemes);
   applyPhonemeTimingEdit(
     phonemeTimings,
@@ -777,6 +809,7 @@ const generateSingingVoiceSource = (
     phrase.minNonPauseStartFrame,
     phrase.maxNonPauseEndFrame,
   );
+  assignSeedingOffsets(phonemeTimings, phonemeTimingsBeforeEdit);
   clonedQuery.phonemes = toPhonemes(phonemeTimings);
 
   applyPitchEdit(
@@ -785,6 +818,15 @@ const generateSingingVoiceSource = (
     track.pitchEditData,
     snapshot.editorFrameRate,
   );
+
+  if (isTensionSupported) {
+    applyTensionEdit(
+      clonedQuery,
+      phrase.startTime,
+      track.tensionEditData,
+      snapshot.editorFrameRate,
+    );
+  }
 
   applyVolumeEdit(
     clonedQuery,
@@ -836,6 +878,8 @@ const generateQuery = async (
     querySource.maxNonPauseEndFrame,
   );
   query.phonemes = toPhonemes(phonemeTimings);
+
+  assignSeedingToPhonemes(query.phonemes, querySource.notes);
 
   return query;
 };

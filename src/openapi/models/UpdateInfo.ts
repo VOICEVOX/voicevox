@@ -12,7 +12,7 @@
  * Do not edit the class manually.
  */
 
-import { exists, mapValues } from '../runtime';
+import { mapValues } from '../runtime';
 /**
  * エンジンのアップデート情報。
  * @export
@@ -21,20 +21,14 @@ import { exists, mapValues } from '../runtime';
 export interface UpdateInfo {
     /**
      * エンジンのバージョン名
-     * @type {string}
-     * @memberof UpdateInfo
      */
     version: string;
     /**
      * アップデートの詳細についての説明
-     * @type {Array<string>}
-     * @memberof UpdateInfo
      */
     descriptions: Array<string>;
     /**
      * 貢献者名
-     * @type {Array<string>}
-     * @memberof UpdateInfo
      */
     contributors?: Array<string>;
 }
@@ -42,12 +36,10 @@ export interface UpdateInfo {
 /**
  * Check if a given object implements the UpdateInfo interface.
  */
-export function instanceOfUpdateInfo(value: object): boolean {
-    let isInstance = true;
-    isInstance = isInstance && "version" in value;
-    isInstance = isInstance && "descriptions" in value;
-
-    return isInstance;
+export function instanceOfUpdateInfo(value: object): value is UpdateInfo {
+    if (!('version' in value) || value['version'] === undefined) return false;
+    if (!('descriptions' in value) || value['descriptions'] === undefined) return false;
+    return true;
 }
 
 export function UpdateInfoFromJSON(json: any): UpdateInfo {
@@ -55,29 +47,31 @@ export function UpdateInfoFromJSON(json: any): UpdateInfo {
 }
 
 export function UpdateInfoFromJSONTyped(json: any, ignoreDiscriminator: boolean): UpdateInfo {
-    if ((json === undefined) || (json === null)) {
+    if (json == null) {
         return json;
     }
     return {
         
         'version': json['version'],
         'descriptions': json['descriptions'],
-        'contributors': !exists(json, 'contributors') ? undefined : json['contributors'],
+        'contributors': json['contributors'] == null ? undefined : json['contributors'],
     };
 }
 
-export function UpdateInfoToJSON(value?: UpdateInfo | null): any {
-    if (value === undefined) {
-        return undefined;
+export function UpdateInfoToJSON(json: any): UpdateInfo {
+    return UpdateInfoToJSONTyped(json, false);
+}
+
+export function UpdateInfoToJSONTyped(value?: UpdateInfo | null, ignoreDiscriminator: boolean = false): any {
+    if (value == null) {
+        return value;
     }
-    if (value === null) {
-        return null;
-    }
+
     return {
         
-        'version': value.version,
-        'descriptions': value.descriptions,
-        'contributors': value.contributors,
+        'version': value['version'],
+        'descriptions': value['descriptions'],
+        'contributors': value['contributors'],
     };
 }
 

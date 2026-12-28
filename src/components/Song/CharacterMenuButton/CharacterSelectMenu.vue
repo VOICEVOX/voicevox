@@ -1,232 +1,126 @@
 <template>
-  <QMenu
-    class="character-menu"
-    transitionShow="none"
-    transitionHide="none"
-    touchPosition
-  >
-    <QList>
-      <QItem
-        v-for="(characterInfo, characterIndex) in userOrderedCharacterInfos"
-        :key="characterIndex"
-        class="q-pa-none"
+  <SongDropdownMenu>
+    <template #trigger>
+      <slot />
+    </template>
+    <template v-for="(section, sectionIndex) in sections" :key="section.label">
+      <SongMenuSeparator v-if="sectionIndex > 0" />
+      <SongMenuLabel :label="section.label" />
+      <template
+        v-for="character in section.characters"
+        :key="character.speakerUuid"
       >
-        <QBtnGroup flat class="col full-width">
-          <QBtn
-            v-close-popup
-            flat
-            noCaps
-            class="col-grow"
-            :class="
-              characterInfo.metas.speakerUuid === selectedSpeakerUuid &&
-              'selected-character-item'
-            "
-            @click="
-              changeStyleId(
-                characterInfo.metas.speakerUuid,
-                getDefaultStyle(characterInfo.metas.speakerUuid).styleId,
-              )
-            "
-            @mouseover="reassignSubMenuOpen(-1)"
-            @mouseleave="reassignSubMenuOpen.cancel()"
-          >
-            <SingerIcon
-              class="q-mr-md"
-              rounded
-              :style="getDefaultStyle(characterInfo.metas.speakerUuid)"
-              :showEngineIcon="isMultipleEngine"
-              :engineIcons
+        <SongSubMenu
+          v-if="character.styles.length >= 2"
+          :label="character.speakerName"
+          :selected="character.styles.some(isSelectedStyle)"
+        >
+          <template #icon>
+            <SongAvatar
+              :size="ICON_SIZE"
+              :src="character.styles[0].iconPath"
+              :badgeSrc="getEngineIcon(character.styles[0])"
             />
-            <div>{{ characterInfo.metas.speakerName }}</div>
-          </QBtn>
-
-          <!-- スタイルが2つ以上あるものだけ、スタイル選択ボタンを表示する-->
-          <template v-if="characterInfo.metas.styles.length >= 2">
-            <QSeparator vertical />
-
-            <div
-              class="flex items-center q-px-sm q-py-none cursor-pointer"
-              :class="
-                subMenuOpenFlags[characterIndex] && 'opened-character-item'
-              "
-              @mouseover="reassignSubMenuOpen(characterIndex)"
-              @mouseleave="reassignSubMenuOpen.cancel()"
-            >
-              <QIcon name="keyboard_arrow_right" color="grey-6" size="sm" />
-
-              <QMenu
-                v-model="subMenuOpenFlags[characterIndex]"
-                noParentEvent
-                anchor="top end"
-                self="top start"
-                transitionShow="none"
-                transitionHide="none"
-                class="character-menu"
-              >
-                <QList>
-                  <QItem
-                    v-for="(style, styleIndex) in characterInfo.metas.styles"
-                    :key="styleIndex"
-                    v-close-popup
-                    clickable
-                    activeClass="selected-character-item"
-                    :active="style.styleId === selectedStyleId"
-                    @click="
-                      changeStyleId(
-                        characterInfo.metas.speakerUuid,
-                        style.styleId,
-                      )
-                    "
-                  >
-                    <SingerIcon
-                      class="q-mr-md"
-                      rounded
-                      :style
-                      :showEngineIcon="isMultipleEngine"
-                      :engineIcons
-                    />
-                    <QItemSection v-if="style.styleName">
-                      {{ characterInfo.metas.speakerName }} ({{
-                        getStyleDescription(style)
-                      }})
-                    </QItemSection>
-                    <QItemSection v-else>{{
-                      characterInfo.metas.speakerName
-                    }}</QItemSection>
-                  </QItem>
-                </QList>
-              </QMenu>
-            </div>
           </template>
-        </QBtnGroup>
-      </QItem>
-    </QList>
-  </QMenu>
+          <SongMenuItem
+            v-for="style in character.styles"
+            :key="`${style.engineId}-${style.styleId}`"
+            :label="style.styleName ?? DEFAULT_STYLE_NAME"
+            :selected="isSelectedStyle(style)"
+            @select="selectStyle(style)"
+          >
+            <template #icon>
+              <SongAvatar
+                :size="ICON_SIZE"
+                :src="style.iconPath"
+                :badgeSrc="getEngineIcon(style)"
+              />
+            </template>
+          </SongMenuItem>
+        </SongSubMenu>
+        <SongMenuItem
+          v-else
+          :label="character.speakerName"
+          :selected="isSelectedStyle(character.styles[0])"
+          @select="selectStyle(character.styles[0])"
+        >
+          <template #icon>
+            <SongAvatar
+              :size="ICON_SIZE"
+              :src="character.styles[0].iconPath"
+              :badgeSrc="getEngineIcon(character.styles[0])"
+            />
+          </template>
+        </SongMenuItem>
+      </template>
+    </template>
+  </SongDropdownMenu>
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from "vue";
-import { debounce } from "quasar";
-import SingerIcon from "../SingerIcon.vue";
-import { useStore } from "@/store";
-import type { SpeakerId, StyleId, TrackId } from "@/type/preload";
-import { getStyleDescription } from "@/song/viewHelper";
+import { computed } from "vue";
+import SongAvatar from "@/components/SongBase/SongAvatar.vue";
+import SongDropdownMenu from "@/components/SongBase/SongDropdownMenu.vue";
+import SongMenuItem from "@/components/SongBase/SongMenuItem.vue";
+import SongMenuLabel from "@/components/SongBase/SongMenuLabel.vue";
+import SongMenuSeparator from "@/components/SongBase/SongMenuSeparator.vue";
+import SongSubMenu from "@/components/SongBase/SongSubMenu.vue";
 import { useEngineIcons } from "@/composables/useEngineIcons";
+import { getOrThrow } from "@/helpers/mapHelper";
+import { useStore } from "@/store";
+import {
+  DEFAULT_STYLE_NAME,
+  filterCharacterInfosByStyleType,
+} from "@/store/utility";
+import type { StyleInfo, StyleType, TrackId } from "@/type/preload";
 
-defineOptions({
-  name: "CharacterMenuButton",
-});
-
-const store = useStore();
 const props = defineProps<{
   trackId: TrackId;
 }>();
 
-const userOrderedCharacterInfos = computed(() => {
-  return store.getters.USER_ORDERED_CHARACTER_INFOS("singerLike");
+const store = useStore();
+
+const ICON_SIZE = "28px";
+
+const SECTIONS: { label: string; styleType: StyleType }[] = [
+  { label: "ソング", styleType: "sing" },
+  { label: "ハミング", styleType: "frame_decode" },
+];
+
+const sections = computed(() => {
+  const characterInfos =
+    store.getters.USER_ORDERED_CHARACTER_INFOS("singerLike") ?? [];
+
+  // シンガー選択メニューをソングとハミングのセクションに分けて表示する
+  const sectionsByStyleType = SECTIONS.map(({ label, styleType }) => ({
+    label,
+    characters: filterCharacterInfosByStyleType(characterInfos, styleType).map(
+      (character) => character.metas,
+    ),
+  }));
+
+  return sectionsByStyleType.filter((section) => section.characters.length > 0);
 });
 
-const subMenuOpenFlags = ref(
-  [...Array(userOrderedCharacterInfos.value?.length)].map(() => false),
+const singer = computed(
+  () => getOrThrow(store.state.tracks, props.trackId).singer,
 );
 
-const reassignSubMenuOpen = debounce((idx: number) => {
-  if (subMenuOpenFlags.value[idx]) return;
-  const arr = [...Array(userOrderedCharacterInfos.value?.length)].map(
-    () => false,
-  );
-  arr[idx] = true;
-  subMenuOpenFlags.value = arr;
-}, 100);
+const isSelectedStyle = (style: StyleInfo) =>
+  style.engineId === singer.value?.engineId &&
+  style.styleId === singer.value?.styleId;
 
-const changeStyleId = (speakerUuid: SpeakerId, styleId: StyleId) => {
-  const engineId = store.state.engineIds.find((_engineId) =>
-    (store.state.characterInfos[_engineId] ?? []).some(
-      (characterInfo) =>
-        characterInfo.metas.speakerUuid === speakerUuid &&
-        characterInfo.metas.styles.some((style) => style.styleId === styleId),
-    ),
-  );
-  if (engineId == undefined)
-    throw new Error(
-      `No engineId for target character style (speakerUuid == ${speakerUuid}, styleId == ${styleId})`,
-    );
-
+const selectStyle = (style: StyleInfo) => {
   void store.actions.COMMAND_SET_SINGER({
     trackId: props.trackId,
-    singer: { engineId, styleId },
+    singer: { engineId: style.engineId, styleId: style.styleId },
     withRelated: true,
   });
 };
 
-const getDefaultStyle = (speakerUuid: string) => {
-  // FIXME: 同一キャラが複数エンジンにまたがっているとき、順番が先のエンジンが必ず選択される
-  const characterInfo = userOrderedCharacterInfos.value?.find(
-    (info) => info.metas.speakerUuid === speakerUuid,
-  );
-
-  // ここで取得されるcharacterInfoには、ソングエディタ向けのスタイルのみ含まれるので、
-  // その中の最初のスタイルをソングエディタにおける仮のデフォルトスタイルとする
-  const defaultStyleId = characterInfo?.metas.styles[0].styleId;
-
-  const defaultStyle = characterInfo?.metas.styles.find(
-    (style) => style.styleId === defaultStyleId,
-  );
-
-  if (defaultStyle == undefined) throw new Error("defaultStyle == undefined");
-
-  return defaultStyle;
-};
-
-const selectedCharacterInfo = computed(() => {
-  const singer = store.getters.SELECTED_TRACK.singer;
-  if (userOrderedCharacterInfos.value == undefined || !singer) {
-    return undefined;
-  }
-  return store.getters.CHARACTER_INFO(singer.engineId, singer.styleId);
-});
-
-const selectedSpeakerUuid = computed(() => {
-  return selectedCharacterInfo.value?.metas.speakerUuid;
-});
-
-const selectedStyleId = computed(
-  () =>
-    selectedCharacterInfo.value?.metas.styles.find(
-      (style) =>
-        style.styleId === store.getters.SELECTED_TRACK.singer?.styleId &&
-        style.engineId === store.getters.SELECTED_TRACK.singer?.engineId,
-    )?.styleId,
-);
-
-// 複数エンジン
-const isMultipleEngine = computed(() => store.state.engineIds.length > 1);
-
 const engineIcons = useEngineIcons(() => store.state.engineManifests);
+const getEngineIcon = (style: StyleInfo) =>
+  store.state.engineIds.length > 1
+    ? engineIcons.value[style.engineId]
+    : undefined;
 </script>
-
-<style scoped lang="scss">
-@use "@/styles/variables" as vars;
-@use "@/styles/colors" as colors;
-
-.character-menu {
-  .q-item {
-    color: colors.$display;
-  }
-  .q-btn-group {
-    > .q-btn:first-child > :deep(.q-btn__content) {
-      justify-content: flex-start;
-    }
-    > div:last-child:hover {
-      background-color: rgba(colors.$primary-rgb, 0.1);
-    }
-  }
-  .engine-icon {
-    position: absolute;
-    width: 13px;
-    height: 13px;
-    bottom: -6px;
-    right: -6px;
-  }
-}
-</style>

@@ -12,7 +12,7 @@
  * Do not edit the class manually.
  */
 
-import { exists, mapValues } from '../runtime';
+import { mapValues } from '../runtime';
 /**
  * 依存ライブラリのライセンス情報。
  * @export
@@ -21,26 +21,18 @@ import { exists, mapValues } from '../runtime';
 export interface LicenseInfo {
     /**
      * 依存ライブラリ名
-     * @type {string}
-     * @memberof LicenseInfo
      */
     name: string;
     /**
      * 依存ライブラリのバージョン
-     * @type {string}
-     * @memberof LicenseInfo
      */
     version?: string;
     /**
      * 依存ライブラリのライセンス名
-     * @type {string}
-     * @memberof LicenseInfo
      */
     license?: string;
     /**
      * 依存ライブラリのライセンス本文
-     * @type {string}
-     * @memberof LicenseInfo
      */
     text: string;
 }
@@ -48,12 +40,10 @@ export interface LicenseInfo {
 /**
  * Check if a given object implements the LicenseInfo interface.
  */
-export function instanceOfLicenseInfo(value: object): boolean {
-    let isInstance = true;
-    isInstance = isInstance && "name" in value;
-    isInstance = isInstance && "text" in value;
-
-    return isInstance;
+export function instanceOfLicenseInfo(value: object): value is LicenseInfo {
+    if (!('name' in value) || value['name'] === undefined) return false;
+    if (!('text' in value) || value['text'] === undefined) return false;
+    return true;
 }
 
 export function LicenseInfoFromJSON(json: any): LicenseInfo {
@@ -61,31 +51,33 @@ export function LicenseInfoFromJSON(json: any): LicenseInfo {
 }
 
 export function LicenseInfoFromJSONTyped(json: any, ignoreDiscriminator: boolean): LicenseInfo {
-    if ((json === undefined) || (json === null)) {
+    if (json == null) {
         return json;
     }
     return {
         
         'name': json['name'],
-        'version': !exists(json, 'version') ? undefined : json['version'],
-        'license': !exists(json, 'license') ? undefined : json['license'],
+        'version': json['version'] == null ? undefined : json['version'],
+        'license': json['license'] == null ? undefined : json['license'],
         'text': json['text'],
     };
 }
 
-export function LicenseInfoToJSON(value?: LicenseInfo | null): any {
-    if (value === undefined) {
-        return undefined;
+export function LicenseInfoToJSON(json: any): LicenseInfo {
+    return LicenseInfoToJSONTyped(json, false);
+}
+
+export function LicenseInfoToJSONTyped(value?: LicenseInfo | null, ignoreDiscriminator: boolean = false): any {
+    if (value == null) {
+        return value;
     }
-    if (value === null) {
-        return null;
-    }
+
     return {
         
-        'name': value.name,
-        'version': value.version,
-        'license': value.license,
-        'text': value.text,
+        'name': value['name'],
+        'version': value['version'],
+        'license': value['license'],
+        'text': value['text'],
     };
 }
 

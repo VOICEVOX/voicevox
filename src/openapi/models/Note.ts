@@ -12,7 +12,7 @@
  * Do not edit the class manually.
  */
 
-import { exists, mapValues } from '../runtime';
+import { mapValues } from '../runtime';
 /**
  * 音符ごとの情報。
  * @export
@@ -20,27 +20,19 @@ import { exists, mapValues } from '../runtime';
  */
 export interface Note {
     /**
-     * 
-     * @type {string}
-     * @memberof Note
+     * ID
      */
     id?: string | null;
     /**
      * 音階
-     * @type {number}
-     * @memberof Note
      */
     key?: number;
     /**
      * 音符のフレーム長
-     * @type {number}
-     * @memberof Note
      */
     frameLength: number;
     /**
      * 音符の歌詞
-     * @type {string}
-     * @memberof Note
      */
     lyric: string;
 }
@@ -48,12 +40,10 @@ export interface Note {
 /**
  * Check if a given object implements the Note interface.
  */
-export function instanceOfNote(value: object): boolean {
-    let isInstance = true;
-    isInstance = isInstance && "frameLength" in value;
-    isInstance = isInstance && "lyric" in value;
-
-    return isInstance;
+export function instanceOfNote(value: object): value is Note {
+    if ((!('frameLength' in (value as Record<string, any>)) && !('frame_length' in (value as Record<string, any>))) || ((value as Record<string, any>)['frameLength'] === undefined && (value as Record<string, any>)['frame_length'] === undefined)) return false;
+    if (!('lyric' in value) || value['lyric'] === undefined) return false;
+    return true;
 }
 
 export function NoteFromJSON(json: any): Note {
@@ -61,31 +51,33 @@ export function NoteFromJSON(json: any): Note {
 }
 
 export function NoteFromJSONTyped(json: any, ignoreDiscriminator: boolean): Note {
-    if ((json === undefined) || (json === null)) {
+    if (json == null) {
         return json;
     }
     return {
         
-        'id': !exists(json, 'id') ? undefined : json['id'],
-        'key': !exists(json, 'key') ? undefined : json['key'],
+        'id': json['id'] === undefined ? undefined : json['id'] === null ? null : json['id'],
+        'key': json['key'] == null ? undefined : json['key'],
         'frameLength': json['frame_length'],
         'lyric': json['lyric'],
     };
 }
 
-export function NoteToJSON(value?: Note | null): any {
-    if (value === undefined) {
-        return undefined;
+export function NoteToJSON(json: any): Note {
+    return NoteToJSONTyped(json, false);
+}
+
+export function NoteToJSONTyped(value?: Note | null, ignoreDiscriminator: boolean = false): any {
+    if (value == null) {
+        return value;
     }
-    if (value === null) {
-        return null;
-    }
+
     return {
         
-        'id': value.id,
-        'key': value.key,
-        'frame_length': value.frameLength,
-        'lyric': value.lyric,
+        'id': value['id'],
+        'key': value['key'],
+        'frame_length': value['frameLength'],
+        'lyric': value['lyric'],
     };
 }
 

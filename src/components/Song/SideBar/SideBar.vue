@@ -54,7 +54,7 @@
       @update:modelValue="reorderTracks"
     >
       <template #item="{ element: trackId }">
-        <TrackItem :trackId draggableClass="track-handle" />
+        <TrackItem :isSingerLoading :trackId draggableClass="track-handle" />
       </template>
     </Draggable>
     <div class="tracks-footer"></div>
@@ -73,6 +73,8 @@ import type { TrackId } from "@/type/preload";
 // @ts-expect-error 型エラーが出るが、ちゃんと動くので無視。
 Draggable.components = { ...Draggable.components, QList };
 const itemKey = (trackId: TrackId) => trackId;
+
+defineProps<{ isSingerLoading: boolean }>();
 
 const store = useStore();
 

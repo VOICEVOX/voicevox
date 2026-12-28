@@ -7,7 +7,7 @@ import type {
   StyleType,
   ToolbarButtonTagType,
 } from "@/type/preload";
-import type { SingingTeacher } from "@/domain/project/type";
+import type { Singer, SingingTeacher } from "@/domain/project/type";
 import type { AccentPhrase, Mora } from "@/openapi";
 import { cloneWithUnwrapProxy } from "@/helpers/cloneWithUnwrapProxy";
 import { DEFAULT_TRACK_NAME, isVowel } from "@/song/domain";
@@ -526,11 +526,30 @@ export const isSingingTeacherStyle = (styleInfo: StyleInfo) => {
 };
 
 /**
+ * トラックに初期値として設定する歌手を返します。無ければundefinedを返します。
+ * 最初にソングの歌声を試してもらえるように、ハミングよりもソングのスタイルを優先します。
+ */
+export const findInitialSinger = (
+  singerLikeCharacterInfos: CharacterInfo[],
+): Singer | undefined => {
+  const styles = singerLikeCharacterInfos.flatMap(
+    (characterInfo) => characterInfo.metas.styles,
+  );
+  const initialStyle =
+    styles.find((styleInfo) => styleInfo.styleType === "sing") ?? styles.at(0);
+
+  return initialStyle == undefined
+    ? undefined
+    : { engineId: initialStyle.engineId, styleId: initialStyle.styleId };
+};
+
+/**
  * 歌手に対して初期値として設定する歌い方を返します。無ければundefinedを返します。
  */
 export const findInitialSingingTeacher = (
   singerStyleId: StyleId,
   engineCharacterInfos: CharacterInfo[],
+  currentTeacher?: SingingTeacher,
 ): SingingTeacher | undefined => {
   const singerCharacterStyles =
     engineCharacterInfos.find((characterInfo) =>
@@ -542,10 +561,13 @@ export const findInitialSingingTeacher = (
     (characterInfo) => characterInfo.metas.styles,
   );
 
-  // 優先順: 歌手自身のスタイル → 同じキャラクターのスタイル → 同じエンジンの他キャラクターのスタイル
+  // 優先順: 歌手自身のスタイル → 現在の歌い方 → 同じキャラクターのスタイル → 同じエンジンの他キャラクターのスタイル
   const teacherStyle = [
     ...singerCharacterStyles.filter(
       (styleInfo) => styleInfo.styleId === singerStyleId,
+    ),
+    ...engineStyles.filter(
+      (style) => style.styleId === currentTeacher?.styleId,
     ),
     ...singerCharacterStyles,
     ...engineStyles,
@@ -578,7 +600,6 @@ export const filterCharacterInfosByStyle = (
  * CharacterInfoの配列を、指定されたスタイルタイプでフィルタリングします。
  * singerLikeはソング系スタイルのみを残します。
  * talkはソング系スタイルをすべて除外します。
- * FIXME: 上記以外のフィルタリング機能はテストでしか使っていないので、しばらくそのままなら削除する
  */
 export const filterCharacterInfosByStyleType = (
   characterInfos: CharacterInfo[],

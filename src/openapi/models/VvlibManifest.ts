@@ -12,7 +12,7 @@
  * Do not edit the class manually.
  */
 
-import { exists, mapValues } from '../runtime';
+import { mapValues } from '../runtime';
 /**
  * vvlib(VOICEVOX Library)に関する情報。
  * @export
@@ -21,44 +21,30 @@ import { exists, mapValues } from '../runtime';
 export interface VvlibManifest {
     /**
      * マニフェストバージョン
-     * @type {string}
-     * @memberof VvlibManifest
      */
     manifestVersion: string;
     /**
      * 音声ライブラリ名
-     * @type {string}
-     * @memberof VvlibManifest
      */
     name: string;
     /**
      * 音声ライブラリバージョン
-     * @type {string}
-     * @memberof VvlibManifest
      */
     version: string;
     /**
      * 音声ライブラリのUUID
-     * @type {string}
-     * @memberof VvlibManifest
      */
     uuid: string;
     /**
      * エンジンのブランド名
-     * @type {string}
-     * @memberof VvlibManifest
      */
     brandName: string;
     /**
      * エンジン名
-     * @type {string}
-     * @memberof VvlibManifest
      */
     engineName: string;
     /**
      * エンジンのUUID
-     * @type {string}
-     * @memberof VvlibManifest
      */
     engineUuid: string;
 }
@@ -66,17 +52,15 @@ export interface VvlibManifest {
 /**
  * Check if a given object implements the VvlibManifest interface.
  */
-export function instanceOfVvlibManifest(value: object): boolean {
-    let isInstance = true;
-    isInstance = isInstance && "manifestVersion" in value;
-    isInstance = isInstance && "name" in value;
-    isInstance = isInstance && "version" in value;
-    isInstance = isInstance && "uuid" in value;
-    isInstance = isInstance && "brandName" in value;
-    isInstance = isInstance && "engineName" in value;
-    isInstance = isInstance && "engineUuid" in value;
-
-    return isInstance;
+export function instanceOfVvlibManifest(value: object): value is VvlibManifest {
+    if ((!('manifestVersion' in (value as Record<string, any>)) && !('manifest_version' in (value as Record<string, any>))) || ((value as Record<string, any>)['manifestVersion'] === undefined && (value as Record<string, any>)['manifest_version'] === undefined)) return false;
+    if (!('name' in value) || value['name'] === undefined) return false;
+    if (!('version' in value) || value['version'] === undefined) return false;
+    if (!('uuid' in value) || value['uuid'] === undefined) return false;
+    if ((!('brandName' in (value as Record<string, any>)) && !('brand_name' in (value as Record<string, any>))) || ((value as Record<string, any>)['brandName'] === undefined && (value as Record<string, any>)['brand_name'] === undefined)) return false;
+    if ((!('engineName' in (value as Record<string, any>)) && !('engine_name' in (value as Record<string, any>))) || ((value as Record<string, any>)['engineName'] === undefined && (value as Record<string, any>)['engine_name'] === undefined)) return false;
+    if ((!('engineUuid' in (value as Record<string, any>)) && !('engine_uuid' in (value as Record<string, any>))) || ((value as Record<string, any>)['engineUuid'] === undefined && (value as Record<string, any>)['engine_uuid'] === undefined)) return false;
+    return true;
 }
 
 export function VvlibManifestFromJSON(json: any): VvlibManifest {
@@ -84,7 +68,7 @@ export function VvlibManifestFromJSON(json: any): VvlibManifest {
 }
 
 export function VvlibManifestFromJSONTyped(json: any, ignoreDiscriminator: boolean): VvlibManifest {
-    if ((json === undefined) || (json === null)) {
+    if (json == null) {
         return json;
     }
     return {
@@ -99,22 +83,24 @@ export function VvlibManifestFromJSONTyped(json: any, ignoreDiscriminator: boole
     };
 }
 
-export function VvlibManifestToJSON(value?: VvlibManifest | null): any {
-    if (value === undefined) {
-        return undefined;
+export function VvlibManifestToJSON(json: any): VvlibManifest {
+    return VvlibManifestToJSONTyped(json, false);
+}
+
+export function VvlibManifestToJSONTyped(value?: VvlibManifest | null, ignoreDiscriminator: boolean = false): any {
+    if (value == null) {
+        return value;
     }
-    if (value === null) {
-        return null;
-    }
+
     return {
         
-        'manifest_version': value.manifestVersion,
-        'name': value.name,
-        'version': value.version,
-        'uuid': value.uuid,
-        'brand_name': value.brandName,
-        'engine_name': value.engineName,
-        'engine_uuid': value.engineUuid,
+        'manifest_version': value['manifestVersion'],
+        'name': value['name'],
+        'version': value['version'],
+        'uuid': value['uuid'],
+        'brand_name': value['brandName'],
+        'engine_name': value['engineName'],
+        'engine_uuid': value['engineUuid'],
     };
 }
 

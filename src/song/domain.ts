@@ -2,28 +2,40 @@ import { getDoremiFromNoteNumber } from "./viewHelper";
 import {
   applySmoothTransitions,
   calculateHash,
+  clamp,
+  fmix32,
+  getLast,
   getNext,
   getPrev,
+  isInt32,
+  wrapToInt32,
 } from "./utility";
 import { getRepresentableNoteTypes, isValidNotes } from "./music";
 import { decibelToLinear } from "./audio";
-import { convertLongVowel, moraPattern } from "@/domain/japanese";
+import {
+  convertHiraToKana,
+  convertLongVowel,
+  moraPattern,
+} from "@/domain/japanese";
 import {
   type Phrase,
   type PhraseSource,
   PhraseKey,
   type EditorFrameAudioQuery,
 } from "@/store/type";
-import type { FramePhoneme } from "@/openapi";
+import type { FramePhoneme, Seeding } from "@/openapi";
 import { NoteId, type TrackId } from "@/type/preload";
 import type {
+  Note,
   PhonemeTimingEditData,
   Tempo,
+  TensionEditValue,
   TimeSignature,
   Track,
   VolumeEditValue,
 } from "@/domain/project/type";
-import { ExhaustiveError } from "@/type/utility";
+import { ExhaustiveError, UnreachableError } from "@/type/utility";
+import { getOrThrow } from "@/helpers/mapHelper";
 
 const MAX_SNAP_TYPE = 32;
 
@@ -31,6 +43,8 @@ export const MIN_KEY_RANGE_ADJUSTMENT = -28;
 export const MAX_KEY_RANGE_ADJUSTMENT = 28;
 export const MIN_VOLUME_RANGE_ADJUSTMENT = -20;
 export const MAX_VOLUME_RANGE_ADJUSTMENT = 20;
+export const MIN_TENSION = -3;
+export const MAX_TENSION = 3;
 
 export const isTracksEmpty = (tracks: Track[]) =>
   tracks.length === 0 || (tracks.length === 1 && tracks[0].notes.length === 0);
@@ -41,7 +55,8 @@ export const isValidTrack = (track: Track) => {
     isValidVolumeRangeAdjustment(track.volumeRangeAdjustment) &&
     isValidNotes(track.notes) &&
     isValidPitchEditData(track.pitchEditData) &&
-    isValidVolumeEditData(track.volumeEditData)
+    isValidVolumeEditData(track.volumeEditData) &&
+    isValidTensionEditData(track.tensionEditData)
   );
 };
 
@@ -101,6 +116,7 @@ export function createDefaultTrack(): Track {
     notes: [],
     pitchEditData: [],
     volumeEditData: [],
+    tensionEditData: [],
     phonemeTimingEditData: new Map(),
 
     solo: false,
@@ -150,6 +166,14 @@ export function isValidVolumeEditData(volumeEditData: VolumeEditValue[]) {
     (value) =>
       value == null ||
       (Number.isFinite(value) && Number.isFinite(decibelToLinear(value))),
+  );
+}
+
+export function isValidTensionEditData(tensionEditData: TensionEditValue[]) {
+  return tensionEditData.every(
+    (value) =>
+      value == null ||
+      (Number.isFinite(value) && value <= MAX_TENSION && value >= MIN_TENSION),
   );
 }
 
@@ -242,6 +266,7 @@ export type PhonemeTiming = {
   startFrame: number;
   endFrame: number;
   phoneme: string;
+  seeding: Seeding | undefined;
 };
 
 /**
@@ -256,6 +281,7 @@ export function toPhonemeTimings(phonemes: FramePhoneme[]) {
       startFrame: cumulativeFrame,
       endFrame: cumulativeFrame + phoneme.frameLength,
       phoneme: phoneme.phoneme,
+      seeding: phoneme.seeding ?? undefined,
     });
     cumulativeFrame += phoneme.frameLength;
   }
@@ -270,6 +296,7 @@ export function toPhonemes(phonemeTimings: PhonemeTiming[]) {
     phoneme: value.phoneme,
     frameLength: value.endFrame - value.startFrame,
     noteId: value.noteId,
+    seeding: value.seeding,
   }));
 }
 
@@ -424,6 +451,127 @@ export function adjustPhonemeTimings(
     if (nextPhonemeTiming != undefined) {
       nextPhonemeTiming.startFrame = phonemeTiming.endFrame;
     }
+  }
+}
+
+/**
+ * 符号付き32bit整数の乱数列の、index番目の値を返す。
+ * seedが同じなら、indexが異なると値も必ず異なる。
+ *
+ * @param seed シード値。符号付き32bit整数。
+ * @param index 乱数列での位置。符号付き32bit整数。
+ */
+export function statelessRandomInt32(seed: number, index: number) {
+  if (!isInt32(seed) || !isInt32(index)) {
+    throw new Error("seed or index is not a 32-bit signed integer.");
+  }
+
+  // 奇数を掛けた値は、掛けた整数が異なれば、32bitに収まらない桁を捨てても同じ値にならないので、
+  // seedが同じでindexが異なる場合に同じ値が出ないように、奇数にしている
+  // また、黄金比から作った値は、小さな整数を掛けて32bitに収まらない桁を捨てても、0に近い値になりにくいので、
+  // seedが数値的に近い乱数列どうしで、indexを少しずらしただけで同じ値が出ないように、
+  // 2の32乗を黄金比で割って小数点以下を切り捨てた値にしている
+  const randomSequenceIncrement = 0x9e3779b9;
+
+  const hashInput = wrapToInt32(
+    seed + Math.imul(index, randomSequenceIncrement),
+  );
+  return fmix32(hashInput);
+}
+
+/**
+ * 各音素にシード値を割り当てる。
+ *
+ * 各音素のシード値は、その音素が属するノートのシード値のソースから求める。
+ * フレーズ前後のpauは、それぞれフレーズ先頭のノート、フレーズ末尾のノートに
+ * 属するものとして扱う。
+ *
+ * 学習時のシード値はランダムで、同じシード値が続く入力は学習データに無い形になって
+ * 推論の品質を下げる可能性があるため、同じノートに属する音素どうしには
+ * 必ず異なるシード値を割り当てる。
+ *
+ * pauに割り当てられるシード値は、pauが属するノートの音素の数が増減しても変わらない。
+ *
+ * @param phonemes シード値を割り当てる音素列。
+ * @param notes フレーズのノート列。
+ */
+export function assignSeedingToPhonemes(
+  phonemes: FramePhoneme[],
+  notes: Note[],
+) {
+  if (notes.length === 0) {
+    throw new UnreachableError("notes is empty.");
+  }
+  const seedSources = new Map(
+    notes.map((note) => [note.id, note.phonemeSeedSource]),
+  );
+  const phonemeIndicesInNote = computePhonemeIndicesInNote(phonemes);
+
+  for (const [i, phoneme] of phonemes.entries()) {
+    // seedSourceを基に生成される乱数列のseedIndex番目の値を、シード値として設定する
+    // pau以外の音素では、その音素が属するノートの乱数列の値を、0番目から順番に使う
+    // フレーズ先頭のpauでは、フレーズ先頭のノートの乱数列の-2番目の値を、
+    // フレーズ末尾のpauでは、フレーズ末尾のノートの乱数列の-1番目の値を使う
+    let seedSource: number;
+    let seedIndex: number;
+    if (phoneme.noteId != undefined) {
+      seedSource = getOrThrow(seedSources, NoteId(phoneme.noteId));
+      seedIndex = phonemeIndicesInNote[i];
+    } else if (i === 0) {
+      seedSource = notes[0].phonemeSeedSource;
+      seedIndex = -2;
+    } else if (i === phonemes.length - 1) {
+      seedSource = getLast(notes).phonemeSeedSource;
+      seedIndex = -1;
+    } else {
+      // フレーズ内のノートは途切れないため、pauはフレーズの前後にしか現れない
+      throw new UnreachableError(
+        "A phoneme without noteId is not at either end of the phrase.",
+      );
+    }
+    phoneme.seeding = {
+      seed: statelessRandomInt32(seedSource, seedIndex),
+      offset: 0,
+    };
+  }
+}
+
+/**
+ * 音素タイミングの編集で各音素の開始フレームが動いたフレーム数を、
+ * その音素の乱数列のオフセットとして設定する。
+ *
+ * 乱数列のオフセットは、シード値から生成される乱数列を先頭から何フレーム分ずらして使うかを表す。
+ * 開始フレームが動いたフレーム数だけ乱数列をずらすと、編集の前後どちらでもその音素に含まれるフレームでは、
+ * 編集前と同じ乱数値が使われるので、編集していない部分の歌い方が変わりにくくなる。
+ *
+ * @param phonemeTimings 音素タイミングの編集を適用した後の音素タイミング列。
+ * @param phonemeTimingsBeforeEdit 音素タイミングの編集を適用する前の音素タイミング列。
+ */
+export function assignSeedingOffsets(
+  phonemeTimings: PhonemeTiming[],
+  phonemeTimingsBeforeEdit: PhonemeTiming[],
+) {
+  if (phonemeTimings.length !== phonemeTimingsBeforeEdit.length) {
+    throw new Error(
+      "The number of phonemes differs between before and after the edit.",
+    );
+  }
+
+  for (const [i, phonemeTiming] of phonemeTimings.entries()) {
+    const phonemeTimingBeforeEdit = phonemeTimingsBeforeEdit[i];
+    if (
+      phonemeTiming.phoneme !== phonemeTimingBeforeEdit.phoneme ||
+      phonemeTiming.noteId !== phonemeTimingBeforeEdit.noteId
+    ) {
+      throw new Error("The phonemes differ between before and after the edit.");
+    }
+    if (phonemeTiming.seeding == undefined) {
+      throw new Error("phonemeTiming.seeding is undefined.");
+    }
+    phonemeTiming.seeding = {
+      ...phonemeTiming.seeding,
+      offset: phonemeTiming.startFrame - phonemeTimingBeforeEdit.startFrame,
+    };
   }
 }
 
@@ -688,6 +836,147 @@ export function applyVolumeEdit(
 }
 
 /**
+ * テンションの編集を反映するフレーム区間を返す。
+ * pauではないフレームが続く区間を、絶対時間軸のフレームで返す。0より前のフレームは含めない。
+ * endFrameは範囲に含まない。
+ *
+ * @param framePhonemes - フレーズの各フレームの音素
+ * @param phraseStartFrame - フレーズの開始フレーム（絶対時間軸）
+ */
+export function getTensionEditableFrameRanges(
+  framePhonemes: readonly string[],
+  phraseStartFrame: number,
+) {
+  const phraseEndFrame = phraseStartFrame + framePhonemes.length;
+
+  const ranges: { startFrame: number; endFrame: number }[] = [];
+  let currentStartFrame: number | undefined = undefined;
+  for (let i = Math.max(0, phraseStartFrame); i < phraseEndFrame; i++) {
+    const phoneme = framePhonemes[i - phraseStartFrame];
+
+    if (phoneme !== "pau") {
+      if (currentStartFrame == undefined) {
+        currentStartFrame = i;
+      }
+    } else {
+      if (currentStartFrame != undefined) {
+        ranges.push({ startFrame: currentStartFrame, endFrame: i });
+        currentStartFrame = undefined;
+      }
+    }
+  }
+  // 最後の区間を閉じる
+  if (currentStartFrame != undefined) {
+    ranges.push({ startFrame: currentStartFrame, endFrame: phraseEndFrame });
+  }
+  return ranges;
+}
+
+/**
+ * ユーザーが編集したテンションを、クエリのtensionに適用する。
+ * pauではないフレームのうち、編集データがあるフレームのテンションを編集値に置き換える。
+ * 編集箇所と未編集箇所の境界（つなぎ目）は滑らかにつなぐ。
+ * 適用後のテンションは、テンションの最小値から最大値までの範囲に収める。
+ *
+ * @param phraseQuery - 適用対象のクエリ
+ * @param phraseStartTime - フレーズの開始時刻（秒）
+ * @param tensionEditData - ユーザーが編集したテンションの配列
+ * @param editorFrameRate - エディターのフレームレート
+ */
+export function applyTensionEdit(
+  phraseQuery: EditorFrameAudioQuery,
+  phraseStartTime: number,
+  tensionEditData: TensionEditValue[],
+  editorFrameRate: number,
+) {
+  if (phraseQuery.frameRate !== editorFrameRate) {
+    throw new Error(
+      "The frame rate between the phrase query and the editor does not match.",
+    );
+  }
+
+  const tension = phraseQuery.tension;
+  if (tension == undefined) {
+    throw new Error("phraseQuery.tension is undefined.");
+  }
+
+  // 各フレームに対応する音素情報を生成
+  const framePhonemes = convertToFramePhonemes(phraseQuery.phonemes);
+  if (tension.length !== framePhonemes.length) {
+    throw new Error("tension.length and framePhonemes.length do not match.");
+  }
+
+  // フレーズの開始フレーム（絶対時間軸）を計算
+  const phraseQueryStartFrame = Math.round(
+    phraseStartTime * phraseQuery.frameRate,
+  );
+
+  const nonPauseRanges = getTensionEditableFrameRanges(
+    framePhonemes,
+    phraseQueryStartFrame,
+  );
+
+  // NOTE: ピッチ編集と同じ遷移長にしている
+  const TRANSITION_LENGTH_MS = 60;
+  const transitionLength = Math.round(
+    (TRANSITION_LENGTH_MS / 1000) * phraseQuery.frameRate,
+  );
+  const transitionConstraint = {
+    left: Math.floor(transitionLength / 2),
+    right: Math.floor(transitionLength / 2),
+  };
+
+  // 各区間に対してテンション編集を適用
+  for (const nonPauseRange of nonPauseRanges) {
+    const isEditedFlags: boolean[] = [];
+
+    // 元のテンションとの差分を格納する配列
+    const tensionDiff: number[] = [];
+
+    for (let i = nonPauseRange.startFrame; i < nonPauseRange.endFrame; i++) {
+      const indexInPhrase = i - phraseQueryStartFrame;
+      const editValue =
+        i < tensionEditData.length ? tensionEditData[i] : undefined;
+      const isEdited = editValue != null;
+
+      isEditedFlags.push(isEdited);
+      tensionDiff.push(isEdited ? editValue - tension[indexInPhrase] : 0);
+    }
+
+    // 編集データが一つもない場合はスキップ
+    if (!isEditedFlags.includes(true)) {
+      continue;
+    }
+
+    // 「編集済み」と「未編集」の境界を滑らかにつなぐ
+    if (transitionConstraint.left !== 0 || transitionConstraint.right !== 0) {
+      const editBoundaryIndices: number[] = [];
+      for (let i = 1; i < isEditedFlags.length; i++) {
+        if (isEditedFlags[i] !== isEditedFlags[i - 1]) {
+          editBoundaryIndices.push(i);
+        }
+      }
+      applySmoothTransitions(
+        tensionDiff,
+        editBoundaryIndices,
+        transitionConstraint,
+      );
+    }
+
+    // 処理結果をphraseQuery.tensionに書き戻す
+    for (let i = 0; i < tensionDiff.length; i++) {
+      const indexInPhrase =
+        nonPauseRange.startFrame + i - phraseQueryStartFrame;
+      tension[indexInPhrase] = clamp(
+        tension[indexInPhrase] + tensionDiff[i],
+        MIN_TENSION,
+        MAX_TENSION,
+      );
+    }
+  }
+}
+
+/**
  * 文字列をモーラと非モーラに分割する。長音は展開される。連続する非モーラはまとめる。
  * 例："カナー漢字" -> ["カ", "ナ", "ア", "漢字"]
  *
@@ -728,6 +1017,16 @@ export const splitLyricsByMoras = (
     );
   }
   return moraAndNonMoras;
+};
+
+/**
+ * 歌詞がちょうど1モーラかどうかを判定する。
+ * 長音のみの歌詞は、単独では発音が決まらないため1モーラとみなさない。
+ */
+export const isSingleMoraLyric = (lyric: string): boolean => {
+  const kana = convertHiraToKana(lyric);
+  const matches = [...kana.matchAll(moraPattern)];
+  return matches.length === 1 && matches[0][0] === kana && kana !== "ー";
 };
 
 /**

@@ -12,19 +12,21 @@
  * Do not edit the class manually.
  */
 
-import { exists, mapValues } from '../runtime';
-import type { FrameAudioQuery } from './FrameAudioQuery';
-import {
-    FrameAudioQueryFromJSON,
-    FrameAudioQueryFromJSONTyped,
-    FrameAudioQueryToJSON,
-} from './FrameAudioQuery';
+import { mapValues } from '../runtime';
 import type { Score } from './Score';
 import {
     ScoreFromJSON,
     ScoreFromJSONTyped,
     ScoreToJSON,
+    ScoreToJSONTyped,
 } from './Score';
+import type { FrameAudioQuery } from './FrameAudioQuery';
+import {
+    FrameAudioQueryFromJSON,
+    FrameAudioQueryFromJSONTyped,
+    FrameAudioQueryToJSON,
+    FrameAudioQueryToJSONTyped,
+} from './FrameAudioQuery';
 
 /**
  * 
@@ -34,14 +36,10 @@ import {
 export interface BodySingFrameF0 {
     /**
      * 
-     * @type {Score}
-     * @memberof BodySingFrameF0
      */
     score: Score;
     /**
      * 
-     * @type {FrameAudioQuery}
-     * @memberof BodySingFrameF0
      */
     frameAudioQuery: FrameAudioQuery;
 }
@@ -49,12 +47,10 @@ export interface BodySingFrameF0 {
 /**
  * Check if a given object implements the BodySingFrameF0 interface.
  */
-export function instanceOfBodySingFrameF0(value: object): boolean {
-    let isInstance = true;
-    isInstance = isInstance && "score" in value;
-    isInstance = isInstance && "frameAudioQuery" in value;
-
-    return isInstance;
+export function instanceOfBodySingFrameF0(value: object): value is BodySingFrameF0 {
+    if (!('score' in value) || value['score'] === undefined) return false;
+    if ((!('frameAudioQuery' in (value as Record<string, any>)) && !('frame_audio_query' in (value as Record<string, any>))) || ((value as Record<string, any>)['frameAudioQuery'] === undefined && (value as Record<string, any>)['frame_audio_query'] === undefined)) return false;
+    return true;
 }
 
 export function BodySingFrameF0FromJSON(json: any): BodySingFrameF0 {
@@ -62,7 +58,7 @@ export function BodySingFrameF0FromJSON(json: any): BodySingFrameF0 {
 }
 
 export function BodySingFrameF0FromJSONTyped(json: any, ignoreDiscriminator: boolean): BodySingFrameF0 {
-    if ((json === undefined) || (json === null)) {
+    if (json == null) {
         return json;
     }
     return {
@@ -72,17 +68,19 @@ export function BodySingFrameF0FromJSONTyped(json: any, ignoreDiscriminator: boo
     };
 }
 
-export function BodySingFrameF0ToJSON(value?: BodySingFrameF0 | null): any {
-    if (value === undefined) {
-        return undefined;
+export function BodySingFrameF0ToJSON(json: any): BodySingFrameF0 {
+    return BodySingFrameF0ToJSONTyped(json, false);
+}
+
+export function BodySingFrameF0ToJSONTyped(value?: BodySingFrameF0 | null, ignoreDiscriminator: boolean = false): any {
+    if (value == null) {
+        return value;
     }
-    if (value === null) {
-        return null;
-    }
+
     return {
         
-        'score': ScoreToJSON(value.score),
-        'frame_audio_query': FrameAudioQueryToJSON(value.frameAudioQuery),
+        'score': ScoreToJSON(value['score']),
+        'frame_audio_query': FrameAudioQueryToJSON(value['frameAudioQuery']),
     };
 }
 

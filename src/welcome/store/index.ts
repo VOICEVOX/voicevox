@@ -8,7 +8,6 @@ import type {
 import type { RuntimeTarget } from "@/domain/defaultEngine/latestDefaultEngine";
 import { setThemeToCss } from "@/domain/dom";
 import { themes } from "@/domain/theme";
-import { isWindows } from "@/helpers/platform";
 import type { EngineId } from "@/type/preload";
 import { assertNonNullable, UnreachableError } from "@/type/utility";
 import { showErrorDialog } from "@/components/Dialog/Dialog";
@@ -266,60 +265,6 @@ function createWelcomeStore() {
     void window.welcomeBackend.launchMainWindow();
   };
 
-  /**
-   * 条件に合う場合にエンジンを自動インストールしてメインウィンドウを起動する。
-   * 条件は、エンジン未インストールで、候補が１つで、最新情報が取得できていること。
-   */
-  const autoInstallEngineAndLaunchMainWindow = async () => {
-    if (allEngineState.value.type !== "loaded") {
-      throw new UnreachableError();
-    }
-
-    // 既にエンジン導入済みな場合は何もしない
-    const allEngineStateLoaded = allEngineState.value;
-    if (
-      allEngineStateLoaded.engineIds.some(
-        (engineId) =>
-          allEngineStateLoaded.engineStates[engineId].currentInfo.status ===
-          "installed",
-      )
-    ) {
-      return;
-    }
-
-    // 自動インストール候補が２つ以上ある場合は何もしない
-    if (allEngineStateLoaded.engineIds.length > 1) {
-      window.welcomeBackend.logWarn(
-        "Multiple default engines found. Skipping automatic installation.",
-      );
-      return;
-    }
-
-    // 最新情報を取得できていない場合は何もしない
-    if (allEngineStateLoaded.engineIds.length === 0) {
-      throw new UnreachableError();
-    }
-    const [engineId] = allEngineStateLoaded.engineIds;
-    const engineState = allEngineStateLoaded.engineStates[engineId];
-    if (engineState.latestInfo.type !== "fetched") {
-      window.welcomeBackend.logWarn(
-        `Engine package ${engineId} latest info is unavailable. Skipping automatic installation.`,
-      );
-      return;
-    }
-
-    if (engineState.installState.type !== "idle") {
-      window.welcomeBackend.logWarn(
-        `Engine package ${engineId} is already being installed. Skipping automatic installation.`,
-      );
-      return;
-    }
-    const result = await downloadAndInstallEngine(engineId);
-    if (result === "succeeded") {
-      await window.welcomeBackend.launchMainWindow();
-    }
-  };
-
   const startup = async () => {
     window.welcomeBackend.registerIpcHandler({
       updateEngineInstallProgress: ({ engineId, progress, type }) => {
@@ -331,11 +276,6 @@ function createWelcomeStore() {
     });
 
     await fetchEngineInfos();
-
-    // Windows版インストーラーでインストール開始したあと、追加操作無しでエディターを起動するためのワークアラウンド
-    if (isWindows) {
-      await autoInstallEngineAndLaunchMainWindow();
-    }
   };
 
   return {

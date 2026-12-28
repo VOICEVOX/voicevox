@@ -2,8 +2,13 @@
   <EditToolBar>
     <template #start>
       <SongToggleGroup v-model="editTarget" class="edit-target" type="single">
-        <SongToggleGroupItem label="ボリューム" value="VOLUME" />
         <SongToggleGroupItem label="音素タイミング" value="PHONEME_TIMING" />
+        <SongToggleGroupItem
+          label="テンション"
+          value="TENSION"
+          :disabled="!isTensionSupported"
+        />
+        <SongToggleGroupItem label="ボリューム" value="VOLUME" />
       </SongToggleGroup>
     </template>
     <!-- TODO: ツール名の語彙（描画・削除など）を、ピッチ・ボリューム・音素タイミングで揃える -->
@@ -22,6 +27,22 @@
           size="small"
           :pressed="volumeTool === 'ERASE'"
           @click="volumeTool = 'ERASE'"
+        />
+      </template>
+      <template v-else-if="editTarget === 'TENSION'">
+        <SongIconButton
+          icon="stylus"
+          label="テンション描画"
+          size="small"
+          :pressed="tensionTool === 'DRAW'"
+          @click="tensionTool = 'DRAW'"
+        />
+        <SongIconButton
+          icon="ink_eraser"
+          label="テンション削除"
+          size="small"
+          :pressed="tensionTool === 'ERASE'"
+          @click="tensionTool = 'ERASE'"
         />
       </template>
       <template v-else-if="editTarget === 'PHONEME_TIMING'">
@@ -53,6 +74,7 @@ import { SEQUENCER_KEYS_WIDTH } from "@/song/viewHelper";
 import type {
   ParameterPanelEditTarget,
   PhonemeTimingEditTool,
+  TensionEditTool,
   VolumeEditTool,
 } from "@/store/type";
 
@@ -60,10 +82,17 @@ defineOptions({
   name: "ParameterPanelEditToolBarPresentation",
 });
 
+defineProps<{
+  isTensionSupported: boolean;
+}>();
+
 const editTarget = defineModel<ParameterPanelEditTarget>("editTarget", {
   required: true,
 });
 const volumeTool = defineModel<VolumeEditTool>("volumeTool", {
+  required: true,
+});
+const tensionTool = defineModel<TensionEditTool>("tensionTool", {
   required: true,
 });
 const phonemeTimingTool = defineModel<PhonemeTimingEditTool>(

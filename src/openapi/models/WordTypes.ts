@@ -22,10 +22,21 @@ export const WordTypes = {
     CommonNoun: 'COMMON_NOUN',
     Verb: 'VERB',
     Adjective: 'ADJECTIVE',
-    Suffix: 'SUFFIX'
+    Suffix: 'SUFFIX',
 } as const;
 export type WordTypes = typeof WordTypes[keyof typeof WordTypes];
 
+
+export function instanceOfWordTypes(value: any): boolean {
+    for (const key in WordTypes) {
+        if (Object.prototype.hasOwnProperty.call(WordTypes, key)) {
+            if (WordTypes[key as keyof typeof WordTypes] === value) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
 
 export function WordTypesFromJSON(json: any): WordTypes {
     return WordTypesFromJSONTyped(json, false);
@@ -37,5 +48,9 @@ export function WordTypesFromJSONTyped(json: any, ignoreDiscriminator: boolean):
 
 export function WordTypesToJSON(value?: WordTypes | null): any {
     return value as any;
+}
+
+export function WordTypesToJSONTyped(value: any, ignoreDiscriminator: boolean): WordTypes {
+    return value as WordTypes;
 }
 

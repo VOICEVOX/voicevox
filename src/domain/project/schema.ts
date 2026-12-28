@@ -76,6 +76,7 @@ export const noteSchema = z.object({
   duration: z.number(),
   noteNumber: z.number(),
   lyric: z.string().nullable(), // 歌詞未入力のときはnull
+  phonemeSeedSource: z.number(), // 音素のシード値の元になる値
 });
 
 export const singerSchema = z.object({
@@ -98,6 +99,9 @@ export const phonemeTimingEditSchema = z.object({
 /** 元のボリュームからのdB変化量。データが無いところはnull。 */
 export const volumeEditValueSchema = z.number().nullable();
 
+/** テンションの値。データが無いところはnull。 */
+export const tensionEditValueSchema = z.number().nullable();
+
 export const trackSchema = z.object({
   name: z.string(),
   singer: singerSchema.optional(),
@@ -107,6 +111,7 @@ export const trackSchema = z.object({
   notes: z.array(noteSchema),
   pitchEditData: z.array(z.number()), // 値の単位はHzで、データが無いところはVALUE_INDICATING_NO_DATAの値
   volumeEditData: z.array(volumeEditValueSchema),
+  tensionEditData: z.array(tensionEditValueSchema),
   phonemeTimingEditData: z.map(noteIdSchema, z.array(phonemeTimingEditSchema)), // 音素タイミングの編集データはノートと紐づけて保持
 
   solo: z.boolean(),
