@@ -293,6 +293,7 @@ onUnmountedOrDeactivated(() => {
   grid-row: 1;
   overflow: hidden;
   position: relative;
+  touch-action: none;
 
   display: grid;
   grid-template-rows: 1fr;
