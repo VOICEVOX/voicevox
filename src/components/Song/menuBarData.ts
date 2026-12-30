@@ -16,9 +16,7 @@ export const useMenuBarData = (store: Store): MaybeComputedMenuBarContent => {
 
   const importExternalSongProject = async () => {
     if (uiLocked.value) return;
-    await store.actions.SET_DIALOG_OPEN({
-      isImportSongProjectDialogOpen: true,
-    });
+    await store.actions.SHOW_IMPORT_SONG_PROJECT_DIALOG({});
   };
 
   const exportAudioFile = async () => {
