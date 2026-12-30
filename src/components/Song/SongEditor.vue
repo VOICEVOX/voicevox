@@ -166,7 +166,8 @@ const loadDroppedFile = async (event: DragEvent) => {
     .map((ext) => `.${ext}`);
 
   if (extension === ".vvproj") {
-    // electronの場合のみファイルパスを取得できる
+    // パスで読み込むと、上書き保存や「最近使ったプロジェクト」に使える。
+    // ファイルパスを取得できるのはelectronの場合のみ
     const filePath = isElectron
       ? await window.backend.getPathForFile(file)
       : undefined;
