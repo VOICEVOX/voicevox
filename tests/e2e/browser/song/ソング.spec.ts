@@ -18,11 +18,11 @@ async function getCurrentPlayhead(page: Page) {
   return boundingBox;
 }
 
-test("パラメーターパネルを表示して起動したときにC4が上から2/3付近にある", async ({
+test("パラメーター欄を表示して起動したときにC4が上から2/3付近にある", async ({
   page,
 }) => {
   await navigateToMain(page);
-  await toggleSetting(page, "ソング：パラメーターパネルの表示");
+  await toggleSetting(page, "ソング：パラメーター欄の表示");
   await page.reload();
   await page.getByRole("button", { name: "ソング", exact: true }).click();
   await expect(

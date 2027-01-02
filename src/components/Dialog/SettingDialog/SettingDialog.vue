@@ -483,8 +483,8 @@
                   "
                 />
                 <ToggleCell
-                  title="ソング：パラメーターパネルの表示"
-                  description="ONの場合、ソングエディタでパラメーターパネルが表示されます。"
+                  title="ソング：パラメーター欄の表示"
+                  description="ONの場合、ソングエディタでパラメーター欄が表示されます。"
                   :modelValue="experimentalSetting.showSongParameterPanel"
                   @update:modelValue="
                     changeExperimentalSetting('showSongParameterPanel', $event)
