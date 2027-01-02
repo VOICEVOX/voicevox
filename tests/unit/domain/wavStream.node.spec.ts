@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
-import { WavStream } from "@/domain/wavStream";
+import { getWavDuration, WavStream } from "@/domain/wavStream";
 
 const wav = readFileSync("tests/unit/domain/fixtures/wavStream.wav");
 const expectedSamples = Float32Array.from(
@@ -83,4 +83,26 @@ test("ヘッダーの途中でストリームが終了するとエラーにな�
   await expect(parser.readHeader()).rejects.toThrow(
     "Stream ended before reading enough bytes",
   );
+});
+
+test("音声の長さを取得できる", async () => {
+  await expect(getWavDuration(new Blob([wav]))).resolves.toBe(5);
+});
+
+test("dataチャンクの前に別のチャンクがあっても音声の長さを取得できる", async () => {
+  const listChunk = new Uint8Array([
+    ...new TextEncoder().encode("LIST"),
+    ...[3, 0, 0, 0],
+    ...[1, 2, 3, 0], // 奇数バイトのチャンクの後には1バイトのパディングが入る
+  ]);
+  const fmtChunkEnd = 36;
+  await expect(
+    getWavDuration(
+      new Blob([
+        wav.subarray(0, fmtChunkEnd),
+        listChunk,
+        wav.subarray(fmtChunkEnd),
+      ]),
+    ),
+  ).resolves.toBe(5);
 });
