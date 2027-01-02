@@ -673,6 +673,7 @@ onUnmounted(() => {
   position: absolute;
   inset: 0 0 0 v-bind("`${VOLUME_EDITOR_LAYOUT.keyColumnWidthPx}px`");
   z-index: 2;
+  touch-action: none;
 }
 
 .volume-grid-labels {
