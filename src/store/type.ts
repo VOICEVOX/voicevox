@@ -2322,6 +2322,8 @@ export type UiStoreState = {
   isFullscreen: boolean;
   progress: number;
   isVuexReady: boolean;
+  /** インポート画面を開いたときに最初に読み込むファイル */
+  importSongProjectInitialFile: File | undefined;
 } & DialogStates;
 
 export type DialogStates = {
@@ -2392,6 +2394,14 @@ export type UiStoreTypes = {
   SET_DIALOG_OPEN: {
     mutation: Partial<DialogStates>;
     action(payload: Partial<DialogStates>): void;
+  };
+
+  SET_IMPORT_SONG_PROJECT_INITIAL_FILE: {
+    mutation: { file: File | undefined };
+  };
+
+  SHOW_IMPORT_SONG_PROJECT_DIALOG: {
+    action(payload: { file?: File }): void;
   };
 
   SHOW_ALERT_DIALOG: {

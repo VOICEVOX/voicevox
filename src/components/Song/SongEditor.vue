@@ -1,6 +1,12 @@
 <template>
   <SongHeader :isSingerLoading="!isCompletedInitialStartup" />
-  <div class="song-main" :class="{ 'sidebar-open': isSidebarOpen }">
+  <div
+    class="song-main"
+    :class="{ 'sidebar-open': isSidebarOpen, 'is-dragging': showDropHighlight }"
+    @dragover="onDragOver"
+    @dragleave="onDragLeave"
+    @drop="onDrop"
+  >
     <EngineStartupOverlay :isCompletedInitialStartup />
     <ExportOverlay />
 
@@ -42,6 +48,9 @@ import {
   createDefaultTempo,
   createDefaultTimeSignature,
 } from "@/song/domain";
+import { projectNameToExtensions } from "@/song/utaformatixProject/importableExtensions";
+import path from "@/helpers/path";
+import { isElectron } from "@/helpers/platform";
 
 const props = defineProps<{
   isEnginesReady: boolean;
@@ -103,6 +112,79 @@ onetimeWatch(
     immediate: true,
   },
 );
+
+// ファイルのドロップ
+const isFileDragging = ref(false);
+// 初期化の完了前に読み込むと、後から走るノートの初期化で上書きされる
+const canAcceptFile = computed(
+  () => !store.getters.UI_LOCKED && isCompletedInitialStartup.value,
+);
+const showDropHighlight = computed(
+  () => canAcceptFile.value && isFileDragging.value,
+);
+
+// トラックの並び替えや文字のドラッグは対象外
+const isFileDrag = (event: DragEvent) =>
+  event.dataTransfer?.types.includes("Files") ?? false;
+
+const onDragOver = (event: DragEvent) => {
+  if (!isFileDrag(event)) return;
+  event.preventDefault();
+  isFileDragging.value = true;
+};
+
+// NOTE: dragenterとdragleaveの回数を数える方法だと、ドラッグ中にカーソルの下のノートが
+//       画面外に出て消えたとき、dragleaveが届かずハイライトが残る
+const onDragLeave = (event: DragEvent) => {
+  const { currentTarget, relatedTarget } = event;
+  if (
+    currentTarget instanceof Node &&
+    relatedTarget instanceof Node &&
+    currentTarget.contains(relatedTarget)
+  )
+    return;
+  isFileDragging.value = false;
+};
+
+const onDrop = (event: DragEvent) => {
+  if (!isFileDrag(event)) return;
+  // 受け付けないときも、ブラウザがファイルを開くのを防ぐ
+  event.preventDefault();
+  isFileDragging.value = false;
+  if (!canAcceptFile.value) return;
+  void loadDroppedFile(event);
+};
+
+const loadDroppedFile = async (event: DragEvent) => {
+  if (!event.dataTransfer || event.dataTransfer.files.length === 0) return;
+  const file = event.dataTransfer.files[0];
+
+  // Windowsでは拡張子が大文字のこともある
+  const extension = path.extname(file.name).toLowerCase();
+  const importableExtensions: string[] = projectNameToExtensions
+    .flatMap((value) => value[1])
+    .map((ext) => `.${ext}`);
+
+  if (extension === ".vvproj") {
+    // パスで読み込むと、上書き保存や「最近使ったプロジェクト」に使える。
+    // ファイルパスを取得できるのはelectronの場合のみ
+    const filePath = isElectron
+      ? await window.backend.getPathForFile(file)
+      : undefined;
+    if (filePath) {
+      void store.actions.LOAD_PROJECT_FILE({ type: "path", filePath });
+    } else {
+      void store.actions.LOAD_PROJECT_FILE({ type: "file", file });
+    }
+  } else if (importableExtensions.includes(extension)) {
+    void store.actions.SHOW_IMPORT_SONG_PROJECT_DIALOG({ file });
+  } else {
+    void store.actions.SHOW_ALERT_DIALOG({
+      title: "対応していないファイルです",
+      message: `${importableExtensions.join(", ")} に対応しています。`,
+    });
+  }
+};
 </script>
 
 <style scoped lang="scss">
@@ -118,5 +200,15 @@ onetimeWatch(
   min-height: 0;
   overflow: hidden;
   position: relative;
+
+  // 背景色だけだとシーケンサの下に隠れるので、上に重ねる
+  &.is-dragging::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-color: rgba(colors.$display-rgb, 0.15);
+    z-index: 10;
+  }
 }
 </style>

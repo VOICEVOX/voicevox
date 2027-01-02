@@ -80,6 +80,7 @@ export const uiStoreState: UiStoreState = {
   isEngineUpdateNotificationDialogOpen: false,
   isExportSongAudioDialogOpen: false,
   isImportSongProjectDialogOpen: false,
+  importSongProjectInitialFile: undefined,
   isPresetManageDialogOpen: false,
   isHelpDialogOpen: false,
   isMaximized: false,
@@ -203,6 +204,20 @@ export const uiStore = createPartialStore<UiStoreTypes>({
       }
 
       mutations.SET_DIALOG_OPEN(dialogState);
+    },
+  },
+
+  SET_IMPORT_SONG_PROJECT_INITIAL_FILE: {
+    mutation(state, { file }: { file: File | undefined }) {
+      state.importSongProjectInitialFile = file;
+    },
+  },
+
+  SHOW_IMPORT_SONG_PROJECT_DIALOG: {
+    async action({ mutations, actions }, { file }: { file?: File }) {
+      // 前に渡したファイルが残らないように、ファイルがないときも上書きする
+      mutations.SET_IMPORT_SONG_PROJECT_INITIAL_FILE({ file });
+      await actions.SET_DIALOG_OPEN({ isImportSongProjectDialogOpen: true });
     },
   },
 
