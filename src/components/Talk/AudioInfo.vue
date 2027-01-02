@@ -215,6 +215,9 @@
           @change="handleParameterChange(parameter, $event)"
           @wheel="parameter.slider.qSliderProps.onWheel"
           @pan="parameter.slider.qSliderProps.onPan"
+          @keydown.capture="parameter.slider.qSliderProps.onKeydownCapture"
+          @keyup="parameter.slider.qSliderProps.onKeyup"
+          @focusout="parameter.slider.qSliderProps.onFocusout"
         />
       </div>
     </div>
@@ -306,6 +309,9 @@
           @change="morphingRateSlider.qSliderProps.onChange"
           @wheel="morphingRateSlider.qSliderProps.onWheel"
           @pan="morphingRateSlider.qSliderProps.onPan"
+          @keydown.capture="morphingRateSlider.qSliderProps.onKeydownCapture"
+          @keyup="morphingRateSlider.qSliderProps.onKeyup"
+          @focusout="morphingRateSlider.qSliderProps.onFocusout"
         />
       </div>
     </div>

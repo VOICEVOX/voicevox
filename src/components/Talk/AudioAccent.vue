@@ -30,6 +30,9 @@
           @change="previewAccentSlider.qSliderProps.onChange"
           @wheel="previewAccentSlider.qSliderProps.onWheel"
           @pan="previewAccentSlider.qSliderProps.onPan"
+          @keydown.capture="previewAccentSlider.qSliderProps.onKeydownCapture"
+          @keyup="previewAccentSlider.qSliderProps.onKeyup"
+          @focusout="previewAccentSlider.qSliderProps.onFocusout"
         />
       </div>
     </div>

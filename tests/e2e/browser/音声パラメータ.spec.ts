@@ -1,6 +1,7 @@
 import { test, expect, type Locator } from "@playwright/test";
 
 import { gotoHome, navigateToMain, toggleSetting } from "../navigators";
+import { undo } from "./utils";
 
 test.beforeEach(gotoHome);
 
@@ -56,4 +57,55 @@ test("音声パラメータ引き継ぎの設定", async ({ page }) => {
   );
   await page.waitForTimeout(100);
   await validateValue(inputTag, "2.00");
+});
+
+test("キーを押している間もスライダーの値が表示に反映される", async ({
+  page,
+}) => {
+  await navigateToMain(page);
+
+  const parameters = page.locator(".parameters");
+  const speedInput = parameters.getByRole("textbox").first();
+  const speedSlider = parameters.getByRole("slider").first();
+
+  await test.step("音声パラメータを表示する", async () => {
+    const input = page.getByRole("textbox", { name: "1行目" });
+    await input.fill("こんにちは");
+    await input.press("Enter");
+    await expect(speedInput).toHaveValue("1.00");
+  });
+
+  await test.step("キーを離す前から値が変わる", async () => {
+    await speedSlider.focus();
+    await page.keyboard.down("ArrowUp");
+    await expect(speedInput).toHaveValue("1.01");
+    await page.keyboard.down("ArrowUp");
+    await expect(speedInput).toHaveValue("1.02");
+  });
+
+  await test.step("キーを離すと確定し、１回の操作で元に戻せる", async () => {
+    await page.keyboard.up("ArrowUp");
+    await expect(speedInput).toHaveValue("1.02");
+    await undo(page);
+    await expect(speedInput).toHaveValue("1.00");
+    // メニューが完全に閉じるときにフォーカスが移るため、それを待つ
+    await expect(page.locator('[id^="q-portal--menu"]')).toHaveCount(0);
+  });
+
+  await test.step("キーを押したままフォーカスが外れても確定する", async () => {
+    await speedSlider.focus();
+    await page.keyboard.down("ArrowUp");
+    await expect(speedInput).toHaveValue("1.01");
+    await speedSlider.blur();
+    await page.keyboard.up("ArrowUp");
+    await expect(speedInput).toHaveValue("1.01");
+  });
+
+  await test.step("フォーカスが外れる前の値に戻す操作も確定する", async () => {
+    await speedSlider.focus();
+    await page.keyboard.press("ArrowDown");
+    await expect(speedInput).toHaveValue("1.00");
+    await undo(page);
+    await expect(speedInput).toHaveValue("1.01");
+  });
 });
