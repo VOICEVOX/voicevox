@@ -1,8 +1,9 @@
+import nodeFs from "node:fs";
 import fs from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import http from "node:http";
-import { expect, test, vi } from "vitest";
+import { expect, onTestFinished, test, vi } from "vitest";
 import { MultiDownloader } from "@/backend/electron/multiDownloader";
 
 // TODO: setTimeoutを使うとテストの実行時間が伸びたりテストが不安定になってしまうので、
@@ -71,6 +72,32 @@ class TestServer {
   }
 }
 
+/** CORSのプリフライトに応答した場合はtrueを返す */
+function respondToPreflight(
+  req: http.IncomingMessage,
+  res: http.ServerResponse,
+) {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  if (req.method !== "OPTIONS") return false;
+  res.end();
+  return true;
+}
+
+/** ディスクの空きがないときのように、ファイルへの書き込みを失敗させる */
+function mockWriteFailure() {
+  const open = nodeFs.promises.open;
+  const spy = vi
+    .spyOn(nodeFs.promises, "open")
+    .mockImplementation(async (...args) => {
+      const file = await open(...args);
+      vi.spyOn(file, "appendFile").mockRejectedValue(
+        Object.assign(new Error("ENOSPC"), { code: "ENOSPC" }),
+      );
+      return file;
+    });
+  onTestFinished(() => spy.mockRestore());
+}
+
 async function temporaryDirectory() {
   const tempDir = await fs.mkdtemp(
     path.join(tmpdir(), "multi-downloader-test-"),
@@ -110,7 +137,6 @@ test("ダウンロードしたファイルはSymbol.asyncDisposeで自動削除�
       res.end("Hello, World!!");
     },
   });
-  let downloadedPaths: string[];
   {
     await using downloader = new MultiDownloader(tempDir.path, [
       {
@@ -125,21 +151,21 @@ test("ダウンロードしたファイルはSymbol.asyncDisposeで自動削除�
       },
     ]);
     await downloader.download();
-    expect(downloader.downloadedPaths).toStrictEqual([
-      path.join(tempDir.path, "simple.txt"),
-      path.join(tempDir.path, "simple2.txt"),
-    ]);
+    expect(
+      downloader.downloadedPaths.map((p) => path.basename(p)),
+    ).toStrictEqual(["simple.txt", "simple2.txt"]);
+    // 分割VVPPを結合できるように、全ファイルが同じフォルダに並ぶ
+    expect(
+      new Set(downloader.downloadedPaths.map((p) => path.dirname(p))).size,
+    ).toBe(1);
     for (const filePath of downloader.downloadedPaths) {
       const stat = await fs.stat(filePath);
       expect(stat.isFile()).toBe(true);
     }
-    downloadedPaths = downloader.downloadedPaths;
   }
 
   // スコープを抜けると削除される
-  for (const filePath of downloadedPaths) {
-    await expect(fs.stat(filePath)).rejects.toThrow();
-  }
+  expect(await fs.readdir(tempDir.path)).toStrictEqual([]);
 });
 
 test("複数ファイルを同時にダウンロードできる", async () => {
@@ -193,8 +219,9 @@ test("一つエラーが起きると全体が失敗し、かつそのときで�
       res.statusCode = 200;
       res.end("Hello, World!\n");
     },
-    "/slow-1000": async (_req, res) => {
-      res.setHeader("Access-Control-Allow-Origin", "*");
+    "/slow-1000": async (req, res) => {
+      // happy-domはプリフライト中のabortが効かないので、プリフライトは待たせない
+      if (respondToPreflight(req, res)) return;
       slow1000State = "pending";
       await new Promise((r) => setTimeout(r, 1000));
       if (res.destroyed || res.writableEnded) {
@@ -215,8 +242,8 @@ test("一つエラーが起きると全体が失敗し、かつそのときで�
         slow1000State = "completed";
       }
     },
-    "/slow-fail": async (_req, res) => {
-      res.setHeader("Access-Control-Allow-Origin", "*");
+    "/slow-fail": async (req, res) => {
+      if (respondToPreflight(req, res)) return;
       await new Promise((r) => setTimeout(r, 500));
       res.statusCode = 500;
       res.end("Internal Server Error\n");
@@ -256,13 +283,207 @@ test("一つエラーが起きると全体が失敗し、かつそのときで�
     expect(slow1000State).toBe("pending");
   }
 
-  const downloadedPaths = [
-    path.join(tempDir.path, "slow1.txt"),
-    path.join(tempDir.path, "fail.txt"),
-    path.join(tempDir.path, "slow3.txt"),
-  ];
   // スコープを抜けると削除される
-  for (const filePath of downloadedPaths) {
-    await expect(fs.stat(filePath)).rejects.toThrow();
+  expect(await fs.readdir(tempDir.path)).toStrictEqual([]);
+});
+
+test("同名のファイルが先にある場合、ダウンロードに成功してもそのファイルは残される", async () => {
+  await using tempDir = await temporaryDirectory();
+  const existingPath = path.join(tempDir.path, "simple.txt");
+  await fs.writeFile(existingPath, "existing");
+  await using dummyServer = new TestServer({
+    "/simple": async (_req, res) => {
+      res.setHeader("Access-Control-Allow-Origin", "*");
+      res.statusCode = 200;
+      res.end("Hello, World!");
+    },
+  });
+  {
+    await using downloader = new MultiDownloader(tempDir.path, [
+      { name: "simple.txt", size: 13, url: `${dummyServer.url}/simple` },
+    ]);
+    await downloader.download();
   }
+
+  expect(await fs.readdir(tempDir.path)).toStrictEqual(["simple.txt"]);
+  expect(await fs.readFile(existingPath, "utf-8")).toBe("existing");
+});
+
+test("同名のファイルが先にある場合、ダウンロードに失敗してもそのファイルは残される", async () => {
+  await using tempDir = await temporaryDirectory();
+  const existingPath = path.join(tempDir.path, "simple.txt");
+  await fs.writeFile(existingPath, "existing");
+  const { promise: writingStarted, resolve: notifyWritingStarted } =
+    Promise.withResolvers<void>();
+  await using dummyServer = new TestServer({
+    // 本文を途中まで送って止まる
+    "/partial": async (req, res) => {
+      if (respondToPreflight(req, res)) return;
+      res.statusCode = 200;
+      res.write("Hello");
+    },
+    "/fail": async (req, res) => {
+      if (respondToPreflight(req, res)) return;
+      await writingStarted;
+      res.statusCode = 500;
+      res.end("Internal Server Error");
+    },
+  });
+  {
+    await using downloader = new MultiDownloader(
+      tempDir.path,
+      [
+        { name: "simple.txt", size: 13, url: `${dummyServer.url}/partial` },
+        { name: "fail.txt", size: 13, url: `${dummyServer.url}/fail` },
+      ],
+      {
+        onProgress: ({ progress }) => {
+          if (progress > 0) notifyWritingStarted();
+        },
+      },
+    );
+    await expect(downloader.download()).rejects.toThrow();
+  }
+
+  expect(await fs.readdir(tempDir.path)).toStrictEqual(["simple.txt"]);
+  expect(await fs.readFile(existingPath, "utf-8")).toBe("existing");
+});
+
+test("同じ名前のファイルを同時にダウンロードしても、互いに影響しない", async () => {
+  await using tempDir = await temporaryDirectory();
+  let arrivedCount = 0;
+  const { promise: bothArrived, resolve: notifyBothArrived } =
+    Promise.withResolvers<void>();
+  const respondAfterBothArrived = async (
+    req: http.IncomingMessage,
+    res: http.ServerResponse,
+    body: string,
+  ) => {
+    if (respondToPreflight(req, res)) return;
+    arrivedCount += 1;
+    if (arrivedCount === 2) notifyBothArrived();
+    await bothArrived;
+    res.statusCode = 200;
+    res.end(body);
+  };
+  await using dummyServer = new TestServer({
+    "/first": async (req, res) => respondAfterBothArrived(req, res, "first"),
+    "/second": async (req, res) => respondAfterBothArrived(req, res, "second"),
+  });
+  await using secondDownloader = new MultiDownloader(tempDir.path, [
+    { name: "same.txt", size: 6, url: `${dummyServer.url}/second` },
+  ]);
+  {
+    await using firstDownloader = new MultiDownloader(tempDir.path, [
+      { name: "same.txt", size: 5, url: `${dummyServer.url}/first` },
+    ]);
+    await Promise.all([
+      firstDownloader.download(),
+      secondDownloader.download(),
+    ]);
+    expect(await fs.readFile(firstDownloader.downloadedPaths[0], "utf-8")).toBe(
+      "first",
+    );
+  }
+
+  // 片方を削除しても、もう片方は残る
+  expect(await fs.readFile(secondDownloader.downloadedPaths[0], "utf-8")).toBe(
+    "second",
+  );
+});
+
+test("失敗した場合、書き込み中のファイルが閉じられてから元のエラーが投げられる", async () => {
+  await using tempDir = await temporaryDirectory();
+  const { promise: writingStarted, resolve: notifyWritingStarted } =
+    Promise.withResolvers<void>();
+  await using dummyServer = new TestServer({
+    // 本文を途中まで送って止まる
+    "/partial": async (req, res) => {
+      if (respondToPreflight(req, res)) return;
+      res.statusCode = 200;
+      res.write("Hello");
+    },
+    "/fail": async (req, res) => {
+      if (respondToPreflight(req, res)) return;
+      await writingStarted;
+      res.statusCode = 500;
+      res.end("Internal Server Error");
+    },
+  });
+  const openSpy = vi.spyOn(nodeFs.promises, "open");
+  try {
+    await using downloader = new MultiDownloader(
+      tempDir.path,
+      [
+        { name: "partial.txt", size: 13, url: `${dummyServer.url}/partial` },
+        { name: "fail.txt", size: 13, url: `${dummyServer.url}/fail` },
+      ],
+      {
+        onProgress: ({ progress }) => {
+          if (progress > 0) notifyWritingStarted();
+        },
+      },
+    );
+    await expect(downloader.download()).rejects.toThrow(
+      "Failed to download fail.txt",
+    );
+
+    // 閉じたFileHandleのfdは-1になる
+    expect(
+      openSpy.mock.settledResults.map(
+        (result) => (result.value as fs.FileHandle).fd,
+      ),
+    ).toStrictEqual([-1]);
+  } finally {
+    openSpy.mockRestore();
+  }
+});
+
+test("書き込みに失敗した場合、元のエラーが投げられる", async () => {
+  await using tempDir = await temporaryDirectory();
+  await using dummyServer = new TestServer({
+    "/simple": async (_req, res) => {
+      res.setHeader("Access-Control-Allow-Origin", "*");
+      res.statusCode = 200;
+      res.end("Hello, World!");
+    },
+  });
+  mockWriteFailure();
+  {
+    await using downloader = new MultiDownloader(tempDir.path, [
+      { name: "simple.txt", size: 13, url: `${dummyServer.url}/simple` },
+    ]);
+    await expect(downloader.download()).rejects.toMatchObject({
+      code: "ENOSPC",
+    });
+  }
+
+  expect(await fs.readdir(tempDir.path)).toStrictEqual([]);
+});
+
+test("受信中に書き込みに失敗した場合、本文や別の応答が止まっていても元のエラーが投げられる", async () => {
+  await using tempDir = await temporaryDirectory();
+  await using dummyServer = new TestServer({
+    // 本文を途中まで送って止まる
+    "/partial": async (req, res) => {
+      if (respondToPreflight(req, res)) return;
+      res.statusCode = 200;
+      res.write("Hello");
+    },
+    "/never": async (req, res) => {
+      respondToPreflight(req, res);
+    },
+  });
+  mockWriteFailure();
+  {
+    await using downloader = new MultiDownloader(tempDir.path, [
+      { name: "partial.txt", size: 13, url: `${dummyServer.url}/partial` },
+      { name: "never.txt", size: 13, url: `${dummyServer.url}/never` },
+    ]);
+    await expect(downloader.download()).rejects.toMatchObject({
+      code: "ENOSPC",
+    });
+  }
+
+  expect(await fs.readdir(tempDir.path)).toStrictEqual([]);
 });
