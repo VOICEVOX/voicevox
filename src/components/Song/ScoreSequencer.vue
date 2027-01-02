@@ -246,6 +246,11 @@ import SongSplitterResizeHandle from "@/components/SongBase/SongSplitterResizeHa
 import ContextMenu, {
   type ContextMenuItemData,
 } from "@/components/Menu/ContextMenu/Container.vue";
+import {
+  contextMenuToolLabel,
+  drawEraseEditToolLabels,
+  noteEditToolLabels,
+} from "@/song/editToolLabels";
 import { clamp, getLast } from "@/song/utility";
 import {
   tickToBaseX,
@@ -1121,7 +1126,7 @@ const contextMenuData = computed<ContextMenuItemData[]>(() => {
       ? [
           {
             type: "button",
-            label: "選択優先ツール",
+            label: contextMenuToolLabel(noteEditToolLabels.SELECT_FIRST),
             onClick: () => {
               contextMenu.value?.hide();
               void store.actions.SET_SEQUENCER_NOTE_TOOL({
@@ -1132,7 +1137,7 @@ const contextMenuData = computed<ContextMenuItemData[]>(() => {
           },
           {
             type: "button",
-            label: "編集優先ツール",
+            label: contextMenuToolLabel(noteEditToolLabels.EDIT_FIRST),
             onClick: () => {
               contextMenu.value?.hide();
               void store.actions.SET_SEQUENCER_NOTE_TOOL({
@@ -1146,7 +1151,7 @@ const contextMenuData = computed<ContextMenuItemData[]>(() => {
       : [
           {
             type: "button",
-            label: "ピッチ描画ツール",
+            label: contextMenuToolLabel(drawEraseEditToolLabels.DRAW),
             onClick: () => {
               contextMenu.value?.hide();
               void store.actions.SET_SEQUENCER_PITCH_TOOL({
@@ -1157,7 +1162,7 @@ const contextMenuData = computed<ContextMenuItemData[]>(() => {
           },
           {
             type: "button",
-            label: "ピッチ削除ツール",
+            label: contextMenuToolLabel(drawEraseEditToolLabels.ERASE),
             onClick: () => {
               contextMenu.value?.hide();
               void store.actions.SET_SEQUENCER_PITCH_TOOL({

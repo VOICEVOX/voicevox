@@ -6,19 +6,18 @@
         <SongToggleGroupItem label="ピッチ" value="PITCH" />
       </SongToggleGroup>
     </template>
-    <!-- TODO: ツール名の語彙（描画・削除など）を、ピッチ・ボリューム・音素タイミングで揃える -->
     <template #center>
       <template v-if="editTarget === 'NOTE'">
         <SongIconButton
           icon="arrow_selector_tool"
-          label="選択優先"
+          :label="noteEditToolLabels.SELECT_FIRST"
           size="small"
           :pressed="noteTool === 'SELECT_FIRST'"
           @click="noteTool = 'SELECT_FIRST'"
         />
         <SongIconButton
           icon="stylus"
-          label="編集優先"
+          :label="noteEditToolLabels.EDIT_FIRST"
           size="small"
           :pressed="noteTool === 'EDIT_FIRST'"
           @click="noteTool = 'EDIT_FIRST'"
@@ -27,14 +26,14 @@
       <template v-else-if="editTarget === 'PITCH'">
         <SongIconButton
           icon="stylus"
-          label="ピッチ編集"
+          :label="drawEraseEditToolLabels.DRAW"
           size="small"
           :pressed="pitchTool === 'DRAW'"
           @click="pitchTool = 'DRAW'"
         />
         <SongIconButton
           icon="ink_eraser"
-          label="ピッチ削除"
+          :label="drawEraseEditToolLabels.ERASE"
           size="small"
           :pressed="pitchTool === 'ERASE'"
           @click="pitchTool = 'ERASE'"
@@ -64,6 +63,10 @@ import SongToggleGroupItem from "@/components/SongBase/SongToggleGroupItem.vue";
 import SongIconButton from "@/components/SongBase/SongIconButton.vue";
 import SongSelect from "@/components/SongBase/SongSelect.vue";
 import SongSelectItem from "@/components/SongBase/SongSelectItem.vue";
+import {
+  drawEraseEditToolLabels,
+  noteEditToolLabels,
+} from "@/song/editToolLabels";
 import { isTriplet } from "@/song/music";
 import { SEQUENCER_KEYS_WIDTH } from "@/song/viewHelper";
 import type {
